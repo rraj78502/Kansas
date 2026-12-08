@@ -1,0 +1,5 @@
+# Set SITE_ADDRESS=kansas.edu.np, www.kansas.edu.np in production for automatic HTTPS.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
