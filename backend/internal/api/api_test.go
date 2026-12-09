@@ -14,18 +14,21 @@ import (
 	"github.com/rraj78502/Kansas/backend/internal/store"
 )
 
+// fakeStore implements the public-form parts of store.Store. Calling any
+// other method panics via the nil embedded interface.
 type fakeStore struct {
+	store.Store
 	enquiries []store.Enquiry
 	subs      map[string]bool
 }
 
+func (f *fakeStore) Ping(context.Context) error { return nil }
 func (f *fakeStore) CreateEnquiry(_ context.Context, e *store.Enquiry) error {
 	e.ID = int64(len(f.enquiries) + 1)
 	e.CreatedAt = time.Now()
 	f.enquiries = append(f.enquiries, *e)
 	return nil
 }
-func (f *fakeStore) ListEnquiries(context.Context, int) ([]store.Enquiry, error) { return f.enquiries, nil }
 func (f *fakeStore) Subscribe(_ context.Context, email string) (bool, error) {
 	if f.subs == nil {
 		f.subs = map[string]bool{}
@@ -36,8 +39,9 @@ func (f *fakeStore) Subscribe(_ context.Context, email string) (bool, error) {
 	f.subs[email] = true
 	return true, nil
 }
-func (f *fakeStore) ListSubscribers(context.Context, int) ([]store.Subscriber, error) { return nil, nil }
-func (f *fakeStore) Ping(context.Context) error                                      { return nil }
+func (f *fakeStore) SessionUser(context.Context, []byte) (store.User, error) {
+	return store.User{}, store.ErrNotFound
+}
 
 func newTestServer(cfg Config) (*fakeStore, http.Handler) {
 	fs := &fakeStore{}
@@ -131,16 +135,36 @@ func TestRateLimit(t *testing.T) {
 	}
 }
 
-func TestAdminAuth(t *testing.T) {
+func TestAdminRequiresLogin(t *testing.T) {
 	_, h := newTestServer(Config{})
-	if rec := do(h, "GET", "/api/admin/enquiries", ""); rec.Code != http.StatusNotFound {
-		t.Errorf("admin without token configured: %d, want 404", rec.Code)
+	for _, path := range []string{"/api/admin/stats", "/api/admin/enquiries", "/api/admin/users", "/api/admin/auth/me"} {
+		if rec := do(h, "GET", path, ""); rec.Code != http.StatusUnauthorized {
+			t.Errorf("%s without cookie: %d, want 401", path, rec.Code)
+		}
 	}
-	_, h = newTestServer(Config{AdminToken: "secret"})
-	if rec := do(h, "GET", "/api/admin/enquiries", "", "Authorization", "Bearer wrong"); rec.Code != http.StatusUnauthorized {
-		t.Errorf("wrong token: %d", rec.Code)
+	if rec := do(h, "GET", "/api/admin/stats", "", "Cookie", sessionCookie+"=forged"); rec.Code != http.StatusUnauthorized {
+		t.Errorf("forged cookie: %d, want 401", rec.Code)
 	}
-	if rec := do(h, "GET", "/api/admin/enquiries", "", "Authorization", "Bearer secret"); rec.Code != http.StatusOK {
-		t.Errorf("right token: %d", rec.Code)
+}
+
+func TestCrossSiteAdminRequestBlocked(t *testing.T) {
+	_, h := newTestServer(Config{})
+	rec := do(h, "POST", "/api/admin/auth/login", `{"email":"a@b.co","password":"x"}`, "Origin", "https://evil.example")
+	if rec.Code != http.StatusForbidden {
+		t.Errorf("cross-origin login: %d, want 403", rec.Code)
+	}
+	rec = do(h, "POST", "/api/admin/auth/login", `{}`, "Content-Type", "text/plain")
+	if rec.Code != http.StatusUnsupportedMediaType {
+		t.Errorf("non-JSON login: %d, want 415", rec.Code)
+	}
+}
+
+func TestSafeRow(t *testing.T) {
+	got := safeRow("=HYPERLINK(1)", "+977 9800000000", "-cmd", "@sum", "plain")
+	want := []string{"'=HYPERLINK(1)", "+977 9800000000", "'-cmd", "'@sum", "plain"}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("cell %d = %q, want %q", i, got[i], want[i])
+		}
 	}
 }

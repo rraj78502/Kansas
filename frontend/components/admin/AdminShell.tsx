@@ -1,0 +1,112 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import Icon, { type IconName } from "@/components/Icon";
+import { adminApi, type AdminUser, type Stats } from "@/lib/admin";
+
+type Ctx = { user: AdminUser; newCount: number | null; refreshCounts: () => void };
+const AdminContext = createContext<Ctx | null>(null);
+
+export function useAdmin() {
+  const ctx = useContext(AdminContext);
+  if (!ctx) throw new Error("useAdmin must be used inside AdminShell");
+  return ctx;
+}
+
+const links: { href: string; label: string; icon: IconName; badge?: boolean }[] = [
+  { href: "/admin", label: "Dashboard", icon: "dashboard" },
+  { href: "/admin/enquiries", label: "Enquiries", icon: "inbox", badge: true },
+  { href: "/admin/subscribers", label: "Subscribers", icon: "mail" },
+  { href: "/admin/users", label: "Admin users", icon: "users" },
+  { href: "/admin/account", label: "My account", icon: "key" },
+];
+
+export default function AdminShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [user, setUser] = useState<AdminUser | null>(null);
+  const [newCount, setNewCount] = useState<number | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const refreshCounts = useCallback(() => {
+    adminApi<Stats>("/stats")
+      .then((s) => setNewCount(s.newEnquiries))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    adminApi<{ user: AdminUser }>("/auth/me")
+      .then((r) => setUser(r.user))
+      .catch(() => {}); // 401 redirects to the login page
+    refreshCounts();
+  }, [refreshCounts]);
+
+  useEffect(() => setMenuOpen(false), [pathname]);
+
+  async function logout() {
+    await adminApi("/auth/logout", { method: "POST", body: {} }).catch(() => {});
+    window.location.assign("/admin/login");
+  }
+
+  if (!user) return <div className="loading">Loading…</div>;
+
+  const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
+
+  return (
+    <AdminContext.Provider value={{ user, newCount, refreshCounts }}>
+      <div className="admin-shell">
+        <aside className={`admin-side${menuOpen ? " open" : ""}`}>
+          <Link href="/admin" className="brand">
+            <span className="brand-mark" aria-hidden="true">
+              K
+            </span>
+            <span className="brand-text">
+              <strong>KANSAS</strong>
+              <small>Admin panel</small>
+            </span>
+          </Link>
+          <nav className="admin-nav" aria-label="Admin">
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} aria-current={isActive(l.href) ? "page" : undefined}>
+                <Icon name={l.icon} />
+                {l.label}
+                {l.badge && newCount ? (
+                  <span className="count" aria-label={`${newCount} new`}>
+                    {newCount}
+                  </span>
+                ) : null}
+              </Link>
+            ))}
+          </nav>
+          <div className="admin-side-foot">
+            <a href="/" target="_blank" rel="noopener">
+              View website ↗
+            </a>
+          </div>
+        </aside>
+        {menuOpen && <div className="admin-backdrop" onClick={() => setMenuOpen(false)} />}
+        <div className="admin-main">
+          <header className="admin-top">
+            <button className="btn btn-light btn-sm admin-menu-btn" onClick={() => setMenuOpen(true)} aria-label="Open menu">
+              <Icon name="menu" size={18} />
+            </button>
+            <div className="admin-user">
+              <div className="who">
+                <strong>{user.name}</strong>
+                <small>{user.email}</small>
+              </div>
+              <span className="admin-avatar" aria-hidden="true">
+                {user.name.charAt(0).toUpperCase()}
+              </span>
+              <button className="btn btn-light btn-sm" onClick={logout}>
+                <Icon name="logout" size={16} /> Log out
+              </button>
+            </div>
+          </header>
+          <div className="admin-content">{children}</div>
+        </div>
+      </div>
+    </AdminContext.Provider>
+  );
+}

@@ -1,13 +1,21 @@
 // Command server runs the Kansas website API.
+//
+//	kansas-api                                    run the HTTP server
+//	kansas-api create-admin -email E -name N      create an admin (password read from stdin)
+//	kansas-api reset-password -email E            set a new password (read from stdin)
 package main
 
 import (
+	"bufio"
 	"context"
 	"errors"
+	"flag"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -19,6 +27,22 @@ import (
 
 func main() {
 	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	var err error
+	if len(os.Args) > 1 {
+		switch os.Args[1] {
+		case "create-admin":
+			err = createAdmin(os.Args[2:])
+		case "reset-password":
+			err = resetPassword(os.Args[2:])
+		default:
+			err = fmt.Errorf("unknown command %q (want create-admin or reset-password)", os.Args[1])
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "error:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if err := run(log); err != nil {
 		log.Error("fatal", "err", err)
 		os.Exit(1)
@@ -29,34 +53,25 @@ func run(log *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	dsn := os.Getenv("DATABASE_URL")
-	if dsn == "" {
-		return errors.New("DATABASE_URL is required, e.g. postgres://kansas:kansas@localhost:5432/kansas?sslmode=disable")
-	}
-
-	pool, err := connect(ctx, dsn, log)
+	pool, err := openDB(ctx, log)
 	if err != nil {
 		return err
 	}
 	defer pool.Close()
-
-	if err := store.Migrate(ctx, pool); err != nil {
-		return err
-	}
 	log.Info("database ready")
 
 	srv := api.New(store.NewPostgres(pool), api.Config{
-		AdminToken: os.Getenv("ADMIN_TOKEN"),
-		TrustProxy: os.Getenv("TRUST_PROXY") == "true",
+		TrustProxy:   os.Getenv("TRUST_PROXY") == "true",
+		CookieSecure: os.Getenv("COOKIE_SECURE") != "false",
 	}, log)
 
-	addr := ":" + envOr("PORT", "8080")
+	addr := envOr("LISTEN_ADDR", ":"+envOr("PORT", "8080"))
 	httpServer := &http.Server{
 		Addr:              addr,
 		Handler:           srv.Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      15 * time.Second,
+		WriteTimeout:      60 * time.Second, // CSV exports
 		IdleTimeout:       60 * time.Second,
 	}
 
@@ -77,8 +92,12 @@ func run(log *slog.Logger) error {
 	return httpServer.Shutdown(shutdownCtx)
 }
 
-// connect retries for a short while so the API can start alongside the database.
-func connect(ctx context.Context, dsn string, log *slog.Logger) (*pgxpool.Pool, error) {
+// openDB connects (retrying while the database starts) and applies migrations.
+func openDB(ctx context.Context, log *slog.Logger) (*pgxpool.Pool, error) {
+	dsn := os.Getenv("DATABASE_URL")
+	if dsn == "" {
+		return nil, errors.New("DATABASE_URL is required, e.g. postgres://kansas:kansas@localhost:5432/kansas?sslmode=disable")
+	}
 	pool, err := pgxpool.New(ctx, dsn)
 	if err != nil {
 		return nil, err
@@ -88,7 +107,7 @@ func connect(ctx context.Context, dsn string, log *slog.Logger) (*pgxpool.Pool, 
 		err = pool.Ping(pingCtx)
 		cancel()
 		if err == nil {
-			return pool, nil
+			break
 		}
 		if attempt == 15 {
 			pool.Close()
@@ -102,6 +121,103 @@ func connect(ctx context.Context, dsn string, log *slog.Logger) (*pgxpool.Pool, 
 		case <-time.After(2 * time.Second):
 		}
 	}
+	if err := store.Migrate(ctx, pool); err != nil {
+		pool.Close()
+		return nil, err
+	}
+	return pool, nil
+}
+
+func readPassword() (string, error) {
+	if fi, _ := os.Stdin.Stat(); fi.Mode()&os.ModeCharDevice != 0 {
+		fmt.Fprint(os.Stderr, "Password (input is shown): ")
+	}
+	line, err := bufio.NewReader(os.Stdin).ReadString('\n')
+	if err != nil && line == "" {
+		return "", errors.New("no password given on stdin")
+	}
+	pw := strings.TrimRight(line, "\r\n")
+	if msg := api.ValidatePassword(pw); msg != "" {
+		return "", errors.New(msg)
+	}
+	return pw, nil
+}
+
+func cliStore() (*store.Postgres, func(), error) {
+	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelError}))
+	pool, err := openDB(context.Background(), log)
+	if err != nil {
+		return nil, nil, err
+	}
+	return store.NewPostgres(pool), pool.Close, nil
+}
+
+func createAdmin(args []string) error {
+	fs := flag.NewFlagSet("create-admin", flag.ExitOnError)
+	email := fs.String("email", "", "login email")
+	name := fs.String("name", "Administrator", "display name")
+	fs.Parse(args) //nolint:errcheck
+	if *email == "" {
+		return errors.New("-email is required")
+	}
+	pw, err := readPassword()
+	if err != nil {
+		return err
+	}
+	hash, err := api.HashPassword(pw)
+	if err != nil {
+		return err
+	}
+	st, closeFn, err := cliStore()
+	if err != nil {
+		return err
+	}
+	defer closeFn()
+	u, err := st.CreateUser(context.Background(), strings.ToLower(strings.TrimSpace(*email)), strings.TrimSpace(*name), hash)
+	if errors.Is(err, store.ErrConflict) {
+		return errors.New("an admin with that email already exists; use reset-password")
+	}
+	if err != nil {
+		return err
+	}
+	fmt.Printf("created admin #%d %s\n", u.ID, u.Email)
+	return nil
+}
+
+func resetPassword(args []string) error {
+	fs := flag.NewFlagSet("reset-password", flag.ExitOnError)
+	email := fs.String("email", "", "login email")
+	fs.Parse(args) //nolint:errcheck
+	if *email == "" {
+		return errors.New("-email is required")
+	}
+	pw, err := readPassword()
+	if err != nil {
+		return err
+	}
+	hash, err := api.HashPassword(pw)
+	if err != nil {
+		return err
+	}
+	st, closeFn, err := cliStore()
+	if err != nil {
+		return err
+	}
+	defer closeFn()
+	ctx := context.Background()
+	u, err := st.GetUserByEmail(ctx, strings.ToLower(strings.TrimSpace(*email)))
+	if err != nil {
+		return fmt.Errorf("find admin: %w", err)
+	}
+	if err := st.SetPassword(ctx, u.ID, hash); err != nil {
+		return err
+	}
+	// Log the account out everywhere.
+	if err := st.DeleteOtherSessions(ctx, u.ID, []byte{}); err != nil {
+		return err
+	}
+	fmt.Printf("password reset for %s\n", u.Email)
+	return nil
 }
 
 func envOr(key, fallback string) string {

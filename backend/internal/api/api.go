@@ -1,41 +1,41 @@
-// Package api serves the website's JSON endpoints.
+// Package api serves the website's JSON endpoints and the admin panel API.
 package api
 
 import (
-	"context"
-	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"log/slog"
 	"net"
 	"net/http"
-	"regexp"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
-	"unicode/utf8"
 
 	"github.com/rraj78502/Kansas/backend/internal/store"
 )
 
 // Config controls optional behaviour of the API.
 type Config struct {
-	// AdminToken guards the /api/admin endpoints. Empty disables them.
-	AdminToken string
-	// TrustProxy makes the rate limiter key on the last X-Forwarded-For hop
-	// (the address the Next.js proxy saw) instead of the TCP peer.
+	// TrustProxy makes rate limiting key on the last X-Forwarded-For hop
+	// (set by Nginx/Caddy) instead of the TCP peer.
 	TrustProxy bool
-	// RateLimit is how many form submissions one client may make per RateWindow.
+	// CookieSecure marks the admin session cookie HTTPS-only. Turn it on as
+	// soon as the site is served over HTTPS.
+	CookieSecure bool
+	// SessionTTL is how long an admin stays logged in. Default 7 days.
+	SessionTTL time.Duration
+	// RateLimit is how many public form submissions one client may make per RateWindow.
 	RateLimit  int
 	RateWindow time.Duration
 }
 
 type Server struct {
-	store   store.Store
-	cfg     Config
-	log     *slog.Logger
-	limiter *limiter
+	store        store.Store
+	cfg          Config
+	log          *slog.Logger
+	formLimiter  *limiter
+	loginLimiter *limiter
 }
 
 func New(s store.Store, cfg Config, log *slog.Logger) *Server {
@@ -45,177 +45,57 @@ func New(s store.Store, cfg Config, log *slog.Logger) *Server {
 	if cfg.RateWindow <= 0 {
 		cfg.RateWindow = 10 * time.Minute
 	}
-	return &Server{store: s, cfg: cfg, log: log, limiter: newLimiter(cfg.RateLimit, cfg.RateWindow)}
+	if cfg.SessionTTL <= 0 {
+		cfg.SessionTTL = 7 * 24 * time.Hour
+	}
+	return &Server{
+		store:        s,
+		cfg:          cfg,
+		log:          log,
+		formLimiter:  newLimiter(cfg.RateLimit, cfg.RateWindow),
+		loginLimiter: newLimiter(10, 15*time.Minute),
+	}
 }
 
 // Handler returns the HTTP routes.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
+
+	// Public
 	mux.HandleFunc("GET /healthz", s.health)
-	mux.HandleFunc("POST /api/enquiries", s.rateLimited(s.createEnquiry))
-	mux.HandleFunc("POST /api/newsletter", s.rateLimited(s.subscribe))
-	mux.HandleFunc("GET /api/admin/enquiries", s.admin(s.listEnquiries))
-	mux.HandleFunc("GET /api/admin/subscribers", s.admin(s.listSubscribers))
+	mux.HandleFunc("POST /api/enquiries", s.rateLimited(s.formLimiter, s.createEnquiry))
+	mux.HandleFunc("POST /api/newsletter", s.rateLimited(s.formLimiter, s.subscribe))
+
+	// Admin: authentication
+	mux.HandleFunc("POST /api/admin/auth/login", s.sameOrigin(s.rateLimited(s.loginLimiter, s.login)))
+	mux.HandleFunc("POST /api/admin/auth/logout", s.sameOrigin(s.logout))
+	mux.HandleFunc("GET /api/admin/auth/me", s.requireAdmin(s.me))
+	mux.HandleFunc("POST /api/admin/auth/password", s.requireAdmin(s.changePassword))
+
+	// Admin: data
+	mux.HandleFunc("GET /api/admin/stats", s.requireAdmin(s.stats))
+	mux.HandleFunc("GET /api/admin/enquiries", s.requireAdmin(s.listEnquiries))
+	mux.HandleFunc("GET /api/admin/enquiries/export", s.requireAdmin(s.exportEnquiries))
+	mux.HandleFunc("GET /api/admin/enquiries/{id}", s.requireAdmin(s.getEnquiry))
+	mux.HandleFunc("PATCH /api/admin/enquiries/{id}", s.requireAdmin(s.updateEnquiry))
+	mux.HandleFunc("DELETE /api/admin/enquiries/{id}", s.requireAdmin(s.deleteEnquiry))
+	mux.HandleFunc("GET /api/admin/subscribers", s.requireAdmin(s.listSubscribers))
+	mux.HandleFunc("GET /api/admin/subscribers/export", s.requireAdmin(s.exportSubscribers))
+	mux.HandleFunc("DELETE /api/admin/subscribers/{id}", s.requireAdmin(s.deleteSubscriber))
+	mux.HandleFunc("GET /api/admin/users", s.requireAdmin(s.listUsers))
+	mux.HandleFunc("POST /api/admin/users", s.requireAdmin(s.createUser))
+	mux.HandleFunc("DELETE /api/admin/users/{id}", s.requireAdmin(s.deleteUser))
+
 	return s.recoverer(mux)
-}
-
-// ---------- Handlers ----------
-
-func (s *Server) health(w http.ResponseWriter, r *http.Request) {
-	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
-	defer cancel()
-	if err := s.store.Ping(ctx); err != nil {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"status": "db unavailable"})
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
-}
-
-type enquiryRequest struct {
-	Name     string `json:"name"`
-	Email    string `json:"email"`
-	Phone    string `json:"phone"`
-	Message  string `json:"message"`
-	Course   string `json:"course"`
-	Country  string `json:"country"`
-	VisaType string `json:"visaType"`
-	Source   string `json:"source"`
-	Website  string `json:"website"` // honeypot
-}
-
-var (
-	emailRe = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
-	phoneRe = regexp.MustCompile(`^\+?[0-9\s-]{7,16}$`)
-)
-
-func (req *enquiryRequest) normalise() {
-	for _, f := range []*string{&req.Name, &req.Email, &req.Phone, &req.Message, &req.Course, &req.Country, &req.VisaType, &req.Source} {
-		*f = strings.TrimSpace(*f)
-	}
-	req.Email = strings.ToLower(req.Email)
-	if req.Source == "" {
-		req.Source = "contact"
-	}
-}
-
-func (req *enquiryRequest) validate() map[string]string {
-	errs := map[string]string{}
-	if n := utf8.RuneCountInString(req.Name); n < 2 || n > 120 {
-		errs["name"] = "Please enter your full name."
-	}
-	if len(req.Email) > 254 || !emailRe.MatchString(req.Email) {
-		errs["email"] = "Please enter a valid email address."
-	}
-	if !phoneRe.MatchString(req.Phone) {
-		errs["phone"] = "Please enter a valid phone number."
-	}
-	if utf8.RuneCountInString(req.Message) > 2000 {
-		errs["message"] = "Please keep your message under 2000 characters."
-	}
-	for field, v := range map[string]string{"course": req.Course, "country": req.Country, "visaType": req.VisaType} {
-		if utf8.RuneCountInString(v) > 100 {
-			errs[field] = "This value is too long."
-		}
-	}
-	if req.Source != "contact" && req.Source != "visa" {
-		errs["source"] = "Unknown form."
-	}
-	return errs
-}
-
-func (s *Server) createEnquiry(w http.ResponseWriter, r *http.Request) {
-	var req enquiryRequest
-	if !decodeJSON(w, r, &req) {
-		return
-	}
-	if req.Website != "" {
-		// Bot filled the honeypot: pretend success, store nothing.
-		writeJSON(w, http.StatusCreated, map[string]any{"ok": true})
-		return
-	}
-	req.normalise()
-	if errs := req.validate(); len(errs) > 0 {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Please correct the highlighted fields.", "fields": errs})
-		return
-	}
-	e := &store.Enquiry{
-		Name: req.Name, Email: req.Email, Phone: req.Phone, Message: req.Message,
-		Course: req.Course, Country: req.Country, VisaType: req.VisaType, Source: req.Source,
-	}
-	if err := s.store.CreateEnquiry(r.Context(), e); err != nil {
-		s.serverError(w, "create enquiry", err)
-		return
-	}
-	s.log.Info("enquiry received", "id", e.ID, "source", e.Source)
-	writeJSON(w, http.StatusCreated, map[string]any{"ok": true, "id": e.ID})
-}
-
-func (s *Server) subscribe(w http.ResponseWriter, r *http.Request) {
-	var req struct {
-		Email string `json:"email"`
-	}
-	if !decodeJSON(w, r, &req) {
-		return
-	}
-	email := strings.ToLower(strings.TrimSpace(req.Email))
-	if len(email) > 254 || !emailRe.MatchString(email) {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Please enter a valid email address.", "fields": map[string]string{"email": "Please enter a valid email address."}})
-		return
-	}
-	created, err := s.store.Subscribe(r.Context(), email)
-	if err != nil {
-		s.serverError(w, "subscribe", err)
-		return
-	}
-	// Same response whether or not the address was already subscribed, so the
-	// endpoint can't be used to check who is on the list.
-	status := http.StatusOK
-	if created {
-		status = http.StatusCreated
-	}
-	writeJSON(w, status, map[string]any{"ok": true})
-}
-
-func (s *Server) listEnquiries(w http.ResponseWriter, r *http.Request) {
-	list, err := s.store.ListEnquiries(r.Context(), limitParam(r))
-	if err != nil {
-		s.serverError(w, "list enquiries", err)
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"enquiries": list})
-}
-
-func (s *Server) listSubscribers(w http.ResponseWriter, r *http.Request) {
-	list, err := s.store.ListSubscribers(r.Context(), limitParam(r))
-	if err != nil {
-		s.serverError(w, "list subscribers", err)
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"subscribers": list})
 }
 
 // ---------- Middleware ----------
 
-func (s *Server) admin(next http.HandlerFunc) http.HandlerFunc {
+func (s *Server) rateLimited(l *limiter, next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if s.cfg.AdminToken == "" {
-			http.NotFound(w, r)
-			return
-		}
-		got := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-		if subtle.ConstantTimeCompare([]byte(got), []byte(s.cfg.AdminToken)) != 1 {
-			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
-			return
-		}
-		next(w, r)
-	}
-}
-
-func (s *Server) rateLimited(next http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		if !s.limiter.allow(s.clientIP(r), time.Now()) {
-			w.Header().Set("Retry-After", strconv.Itoa(int(s.cfg.RateWindow.Seconds())))
-			writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "Too many submissions. Please try again in a few minutes."})
+		if !l.allow(s.clientIP(r), time.Now()) {
+			w.Header().Set("Retry-After", strconv.Itoa(int(l.window.Seconds())))
+			writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "Too many attempts. Please try again in a few minutes."})
 			return
 		}
 		next(w, r)
@@ -252,7 +132,7 @@ func (s *Server) clientIP(r *http.Request) string {
 
 func (s *Server) serverError(w http.ResponseWriter, op string, err error) {
 	s.log.Error(op, "err", err)
-	writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Something went wrong on our side. Please try again or email us."})
+	writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Something went wrong on our side. Please try again."})
 }
 
 func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
@@ -278,12 +158,31 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	json.NewEncoder(w).Encode(v) //nolint:errcheck
 }
 
-func limitParam(r *http.Request) int {
-	n, err := strconv.Atoi(r.URL.Query().Get("limit"))
-	if err != nil || n <= 0 {
-		return 50
+func fieldErrors(w http.ResponseWriter, fields map[string]string) {
+	writeJSON(w, http.StatusBadRequest, map[string]any{"error": "Please correct the highlighted fields.", "fields": fields})
+}
+
+// page reads 1-based ?page= and ?pageSize= (default 20, max 100).
+func page(r *http.Request) (pageNum, size, offset int) {
+	pageNum, _ = strconv.Atoi(r.URL.Query().Get("page"))
+	size, _ = strconv.Atoi(r.URL.Query().Get("pageSize"))
+	if pageNum < 1 {
+		pageNum = 1
 	}
-	return min(n, 500)
+	if size < 1 {
+		size = 20
+	}
+	size = min(size, 100)
+	return pageNum, size, (pageNum - 1) * size
+}
+
+func pathID(w http.ResponseWriter, r *http.Request) (int64, bool) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil || id < 1 {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "Not found."})
+		return 0, false
+	}
+	return id, true
 }
 
 // limiter is a fixed-window, per-key request counter kept in memory.

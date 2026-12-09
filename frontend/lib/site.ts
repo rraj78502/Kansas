@@ -32,21 +32,25 @@ export const nav = [
   { href: "/contact", label: "Contact Us" },
 ] as const;
 
-export type Student = { name: string; country: CountryCode; course: string };
+/**
+ * A student shown under "VISA Granted". `photo` is a path under /public; leave
+ * it out to show a coloured circle with the student's initials instead.
+ */
+export type Student = { name: string; country: CountryCode; course: string; photo?: string };
 
 export const students: Student[] = [
-  { name: "Samjhana Niroula", country: "au", course: "Master in Information Technology" },
-  { name: "Taniya Gautam", country: "gb", course: "Master in Business Administration" },
-  { name: "Urmila Ghimire", country: "ca", course: "PLC Nursing" },
-  { name: "Lekhnath Niroula", country: "us", course: "Civil Engineering" },
-  { name: "Govinda Bhandari", country: "au", course: "Social Work" },
-  { name: "Anup Parsai", country: "gb", course: "Master of Philosophy" },
-  { name: "Rusa Khadka", country: "ca", course: "Art Education" },
-  { name: "Isha Niraula", country: "us", course: "Diploma in Accounting" },
-  { name: "Nabin Upadhaya", country: "au", course: "Master of Health Economics, Management and Policy" },
-  { name: "Shrawan Thakur", country: "gb", course: "Network Engineering" },
-  { name: "Anil Dong", country: "ca", course: "Master in Information Technology" },
-  { name: "Abdes Ray", country: "us", course: "Network Engineering" },
+  { name: "Samjhana Niroula", country: "au", course: "Master in Information Technology", photo: "/students/samjhana-niroula.jpg" },
+  { name: "Taniya Gautam", country: "gb", course: "Master in Business Administration", photo: "/students/taniya-gautam.jpg" },
+  { name: "Urmila Ghimire", country: "ca", course: "PLC Nursing", photo: "/students/urmila-ghimire.jpg" },
+  { name: "Lekhnath Niroula", country: "us", course: "Civil Engineering", photo: "/students/lekhnath-niroula.jpg" },
+  { name: "Govinda Bhandari", country: "au", course: "Social Work", photo: "/students/govinda-bhandari.jpg" },
+  { name: "Anup Parsai", country: "gb", course: "Master of Philosophy", photo: "/students/anup-parsai.jpg" },
+  { name: "Rusa Khadka", country: "ca", course: "Art Education", photo: "/students/rusa-khadka.jpg" },
+  { name: "Isha Niraula", country: "us", course: "Diploma in Accounting", photo: "/students/isha-niraula.jpg" },
+  { name: "Nabin Upadhaya", country: "au", course: "Master of Health Economics, Management and Policy", photo: "/students/nabin-upadhaya.jpg" },
+  { name: "Shrawan Thakur", country: "gb", course: "Network Engineering", photo: "/students/shrawan-thakur.jpg" },
+  { name: "Anil Dong", country: "ca", course: "Master in Information Technology", photo: "/students/anil-dong.jpg" },
+  { name: "Abdes Ray", country: "us", course: "Network Engineering", photo: "/students/abdes-ray.jpg" },
 ];
 
 export type CountryCode = "gb" | "us" | "au" | "gb-eng" | "in" | "ca";
@@ -55,6 +59,7 @@ export type Country = {
   code: CountryCode;
   name: string;
   short: string;
+  flag: string;
   intro: string;
   points: string[];
 };
@@ -62,6 +67,7 @@ export type Country = {
 export const countries: Country[] = [
   {
     code: "gb",
+    flag: "🇬🇧",
     name: "United Kingdom",
     short: "UK",
     intro: "World-renowned universities and shorter, focused degree programmes.",
@@ -69,6 +75,7 @@ export const countries: Country[] = [
   },
   {
     code: "us",
+    flag: "🇺🇸",
     name: "USA",
     short: "USA",
     intro: "The widest choice of universities, courses and research opportunities.",
@@ -76,6 +83,7 @@ export const countries: Country[] = [
   },
   {
     code: "au",
+    flag: "🇦🇺",
     name: "Australia",
     short: "Australia",
     intro: "High quality of life with globally ranked universities and colleges.",
@@ -83,6 +91,7 @@ export const countries: Country[] = [
   },
   {
     code: "gb-eng",
+    flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
     name: "England",
     short: "England",
     intro: "Historic university cities from London to Manchester, Birmingham and beyond.",
@@ -90,6 +99,7 @@ export const countries: Country[] = [
   },
   {
     code: "in",
+    flag: "🇮🇳",
     name: "India",
     short: "India",
     intro: "Affordable, close to home and strong in engineering, medicine and IT.",
@@ -97,6 +107,7 @@ export const countries: Country[] = [
   },
   {
     code: "ca",
+    flag: "🇨🇦",
     name: "Canada",
     short: "Canada",
     intro: "Welcoming, safe and known for practical, career-focused programmes.",

@@ -1,17 +1,25 @@
-// Package store persists enquiries and newsletter subscribers in PostgreSQL.
+// Package store persists the website's data in PostgreSQL.
 package store
 
 import (
 	"context"
 	"embed"
+	"errors"
 	"fmt"
 	"io/fs"
 	"sort"
 	"time"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+var (
+	ErrNotFound = errors.New("not found")
+	ErrConflict = errors.New("already exists")
+)
+
+// Enquiry statuses, in workflow order.
+var EnquiryStatuses = []string{"new", "contacted", "in_progress", "converted", "closed"}
 
 // Enquiry is a contact or visa enquiry submitted from the website.
 type Enquiry struct {
@@ -24,7 +32,25 @@ type Enquiry struct {
 	Country   string    `json:"country"`
 	VisaType  string    `json:"visaType"`
 	Source    string    `json:"source"`
+	Status    string    `json:"status"`
+	Notes     string    `json:"notes"`
 	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// EnquiryFilter narrows ListEnquiries. Zero values mean "any".
+type EnquiryFilter struct {
+	Query  string
+	Status string
+	Source string
+	Limit  int
+	Offset int
+}
+
+// EnquiryUpdate changes the fields that are non-nil.
+type EnquiryUpdate struct {
+	Status *string
+	Notes  *string
 }
 
 // Subscriber is a newsletter sign-up.
@@ -34,13 +60,67 @@ type Subscriber struct {
 	CreatedAt time.Time `json:"createdAt"`
 }
 
-// Store is what the HTTP layer needs; tests substitute a fake.
+// User is an admin panel account.
+type User struct {
+	ID           int64      `json:"id"`
+	Email        string     `json:"email"`
+	Name         string     `json:"name"`
+	PasswordHash string     `json:"-"`
+	CreatedAt    time.Time  `json:"createdAt"`
+	LastLoginAt  *time.Time `json:"lastLoginAt"`
+}
+
+// Stats summarises activity for the admin dashboard.
+type Stats struct {
+	TotalEnquiries   int          `json:"totalEnquiries"`
+	NewEnquiries     int          `json:"newEnquiries"`
+	EnquiriesLast7   int          `json:"enquiriesLast7Days"`
+	EnquiriesPrev7   int          `json:"enquiriesPrevious7Days"`
+	TotalSubscribers int          `json:"totalSubscribers"`
+	Daily            []DayCount   `json:"daily"`
+	ByStatus         []LabelCount `json:"byStatus"`
+	BySource         []LabelCount `json:"bySource"`
+	ByCountry        []LabelCount `json:"byCountry"`
+}
+
+type DayCount struct {
+	Day   string `json:"day"` // YYYY-MM-DD, Asia/Kathmandu
+	Count int    `json:"count"`
+}
+
+type LabelCount struct {
+	Label string `json:"label"`
+	Count int    `json:"count"`
+}
+
+// Store is everything the HTTP layer needs; tests substitute a fake.
 type Store interface {
-	CreateEnquiry(ctx context.Context, e *Enquiry) error
-	ListEnquiries(ctx context.Context, limit int) ([]Enquiry, error)
-	Subscribe(ctx context.Context, email string) (created bool, err error)
-	ListSubscribers(ctx context.Context, limit int) ([]Subscriber, error)
 	Ping(ctx context.Context) error
+
+	CreateEnquiry(ctx context.Context, e *Enquiry) error
+	ListEnquiries(ctx context.Context, f EnquiryFilter) (items []Enquiry, total int, err error)
+	GetEnquiry(ctx context.Context, id int64) (Enquiry, error)
+	UpdateEnquiry(ctx context.Context, id int64, u EnquiryUpdate) (Enquiry, error)
+	DeleteEnquiry(ctx context.Context, id int64) error
+
+	Subscribe(ctx context.Context, email string) (created bool, err error)
+	ListSubscribers(ctx context.Context, query string, limit, offset int) (items []Subscriber, total int, err error)
+	DeleteSubscriber(ctx context.Context, id int64) error
+
+	Stats(ctx context.Context) (Stats, error)
+
+	CreateUser(ctx context.Context, email, name, passwordHash string) (User, error)
+	GetUserByEmail(ctx context.Context, email string) (User, error)
+	GetUser(ctx context.Context, id int64) (User, error)
+	ListUsers(ctx context.Context) ([]User, error)
+	DeleteUser(ctx context.Context, id int64) error
+	SetPassword(ctx context.Context, id int64, passwordHash string) error
+	CountUsers(ctx context.Context) (int, error)
+
+	CreateSession(ctx context.Context, tokenHash []byte, userID int64, expires time.Time) error
+	SessionUser(ctx context.Context, tokenHash []byte) (User, error)
+	DeleteSession(ctx context.Context, tokenHash []byte) error
+	DeleteOtherSessions(ctx context.Context, userID int64, keep []byte) error
 }
 
 // Postgres implements Store.
@@ -51,48 +131,6 @@ type Postgres struct {
 func NewPostgres(pool *pgxpool.Pool) *Postgres { return &Postgres{pool: pool} }
 
 func (p *Postgres) Ping(ctx context.Context) error { return p.pool.Ping(ctx) }
-
-func (p *Postgres) CreateEnquiry(ctx context.Context, e *Enquiry) error {
-	return p.pool.QueryRow(ctx, `
-		INSERT INTO enquiries (name, email, phone, message, course, country, visa_type, source)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-		RETURNING id, created_at`,
-		e.Name, e.Email, e.Phone, e.Message, e.Course, e.Country, e.VisaType, e.Source,
-	).Scan(&e.ID, &e.CreatedAt)
-}
-
-func (p *Postgres) ListEnquiries(ctx context.Context, limit int) ([]Enquiry, error) {
-	rows, err := p.pool.Query(ctx, `
-		SELECT id, name, email, phone, message, course, country, visa_type, source, created_at
-		FROM enquiries ORDER BY created_at DESC LIMIT $1`, limit)
-	if err != nil {
-		return nil, err
-	}
-	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (Enquiry, error) {
-		var e Enquiry
-		err := r.Scan(&e.ID, &e.Name, &e.Email, &e.Phone, &e.Message, &e.Course, &e.Country, &e.VisaType, &e.Source, &e.CreatedAt)
-		return e, err
-	})
-}
-
-func (p *Postgres) Subscribe(ctx context.Context, email string) (bool, error) {
-	tag, err := p.pool.Exec(ctx, `
-		INSERT INTO newsletter_subscribers (email) VALUES ($1)
-		ON CONFLICT (email) DO NOTHING`, email)
-	if err != nil {
-		return false, err
-	}
-	return tag.RowsAffected() == 1, nil
-}
-
-func (p *Postgres) ListSubscribers(ctx context.Context, limit int) ([]Subscriber, error) {
-	rows, err := p.pool.Query(ctx, `
-		SELECT id, email, created_at FROM newsletter_subscribers ORDER BY created_at DESC LIMIT $1`, limit)
-	if err != nil {
-		return nil, err
-	}
-	return pgx.CollectRows(rows, pgx.RowToStructByPos[Subscriber])
-}
 
 //go:embed migrations/*.sql
 var migrations embed.FS
