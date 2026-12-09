@@ -40,6 +40,11 @@ type Config struct {
 	PublicURL string
 	// Mailer sends enquiry notifications. Nil disables email.
 	Mailer notify.Mailer
+	// Pusher sends browser push notifications. Nil disables them.
+	Pusher notify.Pusher
+	// InternalSecret authenticates the website's server-to-server calls
+	// (Google sign-in). Empty disables those routes.
+	InternalSecret string
 }
 
 type Server struct {
@@ -48,6 +53,7 @@ type Server struct {
 	log          *slog.Logger
 	formLimiter  *limiter
 	loginLimiter *limiter
+	pushLimiter  *limiter
 	mailer       notify.Mailer
 }
 
@@ -67,6 +73,7 @@ func New(s store.Store, cfg Config, log *slog.Logger) *Server {
 		log:          log,
 		formLimiter:  newLimiter(cfg.RateLimit, cfg.RateWindow),
 		loginLimiter: newLimiter(10, 15*time.Minute),
+		pushLimiter:  newLimiter(20, 10*time.Minute),
 		mailer:       cfg.Mailer,
 	}
 }
@@ -82,6 +89,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/content", s.publicContent)
 	mux.HandleFunc("GET /api/pages/{slug}", s.publicPage)
 	mux.HandleFunc("GET /api/uploads/{name}", s.serveUpload)
+	mux.HandleFunc("POST /api/push/subscribe", s.rateLimited(s.pushLimiter, s.pushSubscribe))
+	mux.HandleFunc("POST /api/push/unsubscribe", s.rateLimited(s.pushLimiter, s.pushUnsubscribe))
+
+	// Server-to-server, from the website only
+	mux.HandleFunc("POST /api/internal/google-session", s.internalOnly(s.googleSession))
 
 	// Admin: authentication
 	mux.HandleFunc("POST /api/admin/auth/login", s.sameOrigin(s.rateLimited(s.loginLimiter, s.login)))
@@ -116,6 +128,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/pages", s.requireAdmin(s.listPages))
 	mux.HandleFunc("GET /api/admin/pages/{slug}", s.requireAdmin(s.getPage))
 	mux.HandleFunc("PUT /api/admin/pages/{slug}", s.requireAdmin(s.updatePage))
+	mux.HandleFunc("GET /api/admin/push", s.requireAdmin(s.adminPush))
+	mux.HandleFunc("POST /api/admin/push/send", s.requireAdmin(s.sendPush))
 
 	return s.recoverer(mux)
 }

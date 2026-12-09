@@ -2,12 +2,15 @@ import Link from "next/link";
 import Brand from "./Brand";
 import Icon from "./Icon";
 import NewsletterForm from "./NewsletterForm";
+import PushToggle from "./PushToggle";
+import { getPushConfig } from "@/lib/push";
 import Social from "./Social";
 import { telHref } from "@/lib/format";
 import type { SiteContent } from "@/lib/content";
 
 export default function Footer({ content }: { content: SiteContent }) {
   const { company, social, payments } = content.settings;
+  const push = getPushConfig();
   const pages = (section: string) =>
     content.pages.filter((p) => p.section === section).map((p) => ({ href: `/p/${p.slug}`, label: p.title }));
 
@@ -71,6 +74,7 @@ export default function Footer({ content }: { content: SiteContent }) {
             <h4>Newsletter</h4>
             <p>Get scholarship alerts, intake dates and visa updates in your inbox.</p>
             <NewsletterForm />
+            {push && <PushToggle config={push} />}
             {payments.length > 0 && (
               <>
                 <h4 id="payments" className="payments-title">

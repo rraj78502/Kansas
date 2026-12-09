@@ -10,7 +10,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "flagcdn.com" }],
   },
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }];
+    // "fallback" so the site's own /api routes (NextAuth's /api/auth/*) win.
+    return { beforeFiles: [], afterFiles: [], fallback: [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }] };
   },
 };
 

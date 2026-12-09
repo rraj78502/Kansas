@@ -161,3 +161,21 @@ export async function adminUpload(file: Blob, filename = "photo.jpg"): Promise<s
   if (!res.ok) throw new AdminApiError(data.error ?? "Upload failed.", res.status);
   return data.url as string;
 }
+
+// ---------- Push notifications ----------
+
+export type PushNotification = {
+  id: number;
+  title: string;
+  body: string;
+  link: string;
+  sentBy: string;
+  status: "sending" | "sent" | "failed";
+  recipients: number;
+  delivered: number;
+  failed: number;
+  createdAt: string;
+  finishedAt: string | null;
+};
+
+export type PushOverview = { configured: boolean; subscribers: number; items: PushNotification[] };

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
 const paths: Record<string, ReactNode> = {
+  bell: <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />,
+  send: <path d="m22 2-7 20-4-9-9-4ZM22 2 11 13" />,
   facebook: <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />,
   instagram: (
     <>

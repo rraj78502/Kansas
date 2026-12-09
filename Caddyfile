@@ -2,6 +2,7 @@
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
 	respond /revalidate 404
+	respond /api/internal/* 404
 	request_body /api/admin/uploads {
 		max_size 6MB
 	}

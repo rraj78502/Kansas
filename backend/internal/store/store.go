@@ -123,6 +123,7 @@ type Store interface {
 	DeleteOtherSessions(ctx context.Context, userID int64, keep []byte) error
 
 	ContentStore
+	PushStore
 }
 
 // Postgres implements Store.

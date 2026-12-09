@@ -76,6 +76,18 @@ func run(log *slog.Logger) error {
 	}
 	log.Info("email notifications", "configured", mailer.Configured())
 
+	var pusher notify.Pusher
+	if path := os.Getenv("FCM_SERVICE_ACCOUNT_FILE"); path != "" {
+		fcm, err := notify.LoadFCM(path)
+		if err != nil {
+			// Keep the site running; only push sending is unavailable.
+			log.Error("push notifications disabled", "err", err)
+		} else {
+			pusher = fcm
+		}
+	}
+	log.Info("push notifications", "configured", pusher != nil)
+
 	srv := api.New(store.NewPostgres(pool), api.Config{
 		TrustProxy:       os.Getenv("TRUST_PROXY") == "true",
 		CookieSecure:     os.Getenv("COOKIE_SECURE") != "false",
@@ -84,6 +96,8 @@ func run(log *slog.Logger) error {
 		RevalidateSecret: os.Getenv("REVALIDATE_SECRET"),
 		PublicURL:        os.Getenv("PUBLIC_URL"),
 		Mailer:           mailer,
+		Pusher:           pusher,
+		InternalSecret:   os.Getenv("INTERNAL_API_SECRET"),
 	}, log)
 
 	srv.RefreshWebsiteOnStart(ctx)
