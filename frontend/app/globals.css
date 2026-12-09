@@ -640,6 +640,6 @@ textarea { resize: vertical; }
 .cookie-actions .btn { padding: 0.5rem 1.1rem; font-size: 0.9rem; min-height: 40px; }
 @keyframes cookie-in { from { opacity: 0; transform: translateY(12px); } }
 @media (max-width: 640px) {
-  .cookie-banner { left: 0.75rem; right: 5.25rem; bottom: 0.75rem; max-width: none; }
+  .cookie-banner { left: 0.75rem; right: 0.75rem; bottom: calc(60px + 2rem); max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { .cookie-banner { animation: none; } }
