@@ -222,3 +222,11 @@ Admin → **Analytics** (`/admin/analytics`) shows visits, unique visitors, a vi
 | `GET /api/admin/analytics/realtime` | online now, by page |
 
 `period` is `today` (Nepal time), `week` (last 7 days), `month` (last 30 days) or `all`.
+
+## Cloudflare-only origin
+
+Nginx accepts requests only from Cloudflare's IP ranges (and localhost), so nobody can bypass Cloudflare's firewall by calling the server's IP directly. Anyone else gets 403.
+
+- **Files:** `deploy/nginx-cloudflare-only.conf` is installed as `/etc/nginx/cloudflare-only.conf` and included by `kansas.conf`.
+- **Refreshing the ranges:** Cloudflare rarely changes its ranges (published at https://www.cloudflare.com/ips/). If they change, regenerate the file, then copy it into place and run `sudo nginx -t && sudo systemctl reload nginx`.
+- **Before moving DNS away from Cloudflare** (grey cloud) or adding another proxy in front, remove the `include` line, or the site will refuse every request.
