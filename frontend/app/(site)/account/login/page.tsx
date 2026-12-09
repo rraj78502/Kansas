@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Icon from "@/components/Icon";
+import PasswordLoginForm from "@/components/account/PasswordLoginForm";
 import { getContent } from "@/lib/content";
 import { googleUsableHere, safeNext } from "@/lib/google";
 import { studentSignIn } from "./actions";
@@ -14,10 +14,12 @@ const errors: Record<string, string> = {
 };
 
 export default async function StudentLogin({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
-  const { error, next } = await searchParams;
+  const { error, next: rawNext } = await searchParams;
+  const next = safeNext(rawNext, "/account");
   const [{ settings, features }, usable] = await Promise.all([getContent(), googleUsableHere()]);
   const message = error ? (errors[error] ?? "Sign-in didn't work. Please try again.") : "";
   const authUrl = process.env.AUTH_URL ? new URL(process.env.AUTH_URL).origin : "";
+  const signupHref = `/account/signup${next !== "/account" ? `?next=${encodeURIComponent(next)}` : ""}`;
   return (
     <section className="section account-login">
       <div className="container">
@@ -25,7 +27,7 @@ export default async function StudentLogin({ searchParams }: { searchParams: Pro
           <div>
             <span className="eyebrow">Student portal</span>
             <h1>Your study-abroad toolkit</h1>
-            <p>Sign in with Google to keep everything in one place:</p>
+            <p>Sign in to keep everything in one place:</p>
             <ul className="tick-list">
               {features.practice && <li>Practise pre-CAS, UKVI, Australia GS and US F-1 interviews with scored feedback</li>}
               {features.practice && <li>Track your progress and see what to work on next</li>}
@@ -42,34 +44,30 @@ export default async function StudentLogin({ searchParams }: { searchParams: Pro
             )}
             {usable ? (
               <form action={studentSignIn}>
-                <input type="hidden" name="next" value={safeNext(next, "/account")} />
+                <input type="hidden" name="next" value={next} />
                 <GoogleButton />
               </form>
             ) : (
               <p className="muted-text">
-                Student sign-in works on our main website
+                Google sign-in works on our main website
                 {authUrl && (
                   <>
                     : <a href={`${authUrl}/account/login`}>{authUrl.replace(/^https?:\/\//, "")}</a>
                   </>
                 )}
-                . It isn&apos;t available at this address.
+                .
               </p>
             )}
-            <p className="small-print">
-              We only use your name, email and profile photo from Google. You can delete your account at any time.
-            </p>
-            <p className="small-print">
-              <Icon name="check" size={14} /> No sign-up needed for the <Link href="/tools/funding-calculator">funding calculator</Link>
-              {features.chat ? ", " : " or "}
-              <Link href="/tools/document-checklist">checklist</Link>
-              {features.chat && (
-                <>
-                  {" "}
-                  or <Link href="/counsellor">AI assistant</Link>
-                </>
-              )}
-              .
+            {features.emailSignup && (
+              <>
+                <div className="or-divider">
+                  <span>or with your email</span>
+                </div>
+                <PasswordLoginForm next={next} />
+              </>
+            )}
+            <p className="auth-switch">
+              New here? <Link href={signupHref}>Create an account</Link>
             </p>
           </div>
         </div>

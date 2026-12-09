@@ -58,7 +58,7 @@ export default function StudentAccountPage() {
       <div className="admin-head">
         <div>
           <h1>{s.name || s.email}</h1>
-          <p>{s.email}{s.phone && ` · ${s.phone}`} · joined {formatDate(s.createdAt)}{s.lastLoginAt && ` · last signed in ${formatDateTime(s.lastLoginAt)}`}</p>
+          <p>{s.email}{s.phone && <> · <a href={`tel:${s.phone}`}>{s.phone}</a></>} · {s.hasGoogle ? "signs in with Google" : "signs in with email"}{!s.emailVerified && " (email not confirmed)"} · joined {formatDate(s.createdAt)}{s.lastLoginAt && ` · last signed in ${formatDateTime(s.lastLoginAt)}`}</p>
         </div>
         <button className="btn btn-light danger" onClick={() => setConfirm(true)}>Delete account</button>
       </div>

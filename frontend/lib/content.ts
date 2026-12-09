@@ -46,7 +46,7 @@ export type GuideLink = {
   updatedAt: string;
   minutes: number;
 };
-export type Features = { chat: boolean; practice: boolean };
+export type Features = { chat: boolean; practice: boolean; emailSignup: boolean };
 export type SiteContent = {
   settings: Settings;
   students: Student[];
@@ -115,7 +115,7 @@ const fallback: SiteContent = {
   },
   guides: [],
   guideTopics: {},
-  features: { chat: false, practice: false },
+  features: { chat: false, practice: false, emailSignup: false },
 };
 
 async function fetchJSON<T>(path: string): Promise<T | null> {

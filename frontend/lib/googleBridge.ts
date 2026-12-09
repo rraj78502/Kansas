@@ -8,7 +8,7 @@ const backendUrl = process.env.BACKEND_URL ?? "http://localhost:8080";
 export async function bridgeGoogleSession(
   req: Request,
   endpoint: "google-session" | "student-session",
-  onSuccess: string,
+  onSuccess: string | ((body: Record<string, unknown>) => string),
   onError: (reason: string) => string,
 ): Promise<Response> {
   const session = (await auth()) as {
@@ -54,5 +54,6 @@ export async function bridgeGoogleSession(
   }
   if (!res.ok) return redirect(onError("google"));
   for (const c of res.headers.getSetCookie()) headers.append("Set-Cookie", c);
-  return redirect(onSuccess);
+  if (typeof onSuccess === "string") return redirect(onSuccess);
+  return redirect(onSuccess((await res.json().catch(() => ({}))) as Record<string, unknown>));
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { checklists } from "@/lib/checklists";
-import { studentApi } from "@/lib/student";
+import { studentApi, StudentApiError } from "@/lib/student";
 
 type Done = Record<string, string[]>;
 const KEY = "kansas-checklist";
@@ -20,6 +20,7 @@ export default function DocumentChecklist({ initial = "uk" }: { initial?: "uk" |
   const [active, setActive] = useState<"uk" | "au">(initial);
   const [done, setDone] = useState<Done>({});
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [needsPhone, setNeedsPhone] = useState(false);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -35,7 +36,8 @@ export default function DocumentChecklist({ initial = "uk" }: { initial?: "uk" |
       setDone(server);
       localStorage.setItem(KEY, JSON.stringify(server));
       setSignedIn(true);
-    } catch {
+    } catch (err) {
+      setNeedsPhone(err instanceof StudentApiError && err.data.needsPhone === true);
       setSignedIn(false);
     }
   }, []);
@@ -77,11 +79,17 @@ export default function DocumentChecklist({ initial = "uk" }: { initial?: "uk" |
           <p className="muted-text">
             {signedIn
               ? "Saved to your account."
-              : signedIn === false && (
+              : signedIn === false &&
+                (needsPhone ? (
                   <>
-                    Saved on this device. <Link href="/account/login?next=/tools/document-checklist">Sign in</Link> to keep it with your account.
+                    Saved on this device. <Link href="/account/complete?next=/tools/document-checklist">Add your mobile number</Link> to save it to your account.
                   </>
-                )}
+                ) : (
+                  <>
+                    Saved on this device. <Link href="/account/login?next=/tools/document-checklist">Sign in</Link> or{" "}
+                    <Link href="/account/signup?next=/tools/document-checklist">create a free account</Link> to keep it with you.
+                  </>
+                ))}
           </p>
         </div>
         <div className="progress-ring" aria-label={`${ticked} of ${total} done`}>

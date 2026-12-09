@@ -208,6 +208,9 @@ export type StudentAccountRow = {
   intake: string;
   createdAt: string;
   lastLoginAt: string | null;
+  hasGoogle: boolean;
+  hasPassword: boolean;
+  emailVerified: boolean;
   sessions: number;
   averageScore: number | null;
   lastPractice: string | null;

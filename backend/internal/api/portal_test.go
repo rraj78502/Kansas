@@ -154,7 +154,20 @@ func TestStudentPortal(t *testing.T) {
 	if code, out := stu.call("PUT", "/api/student/me", `{"name":"Sita Sharma","destination":"xx"}`); code != 400 || out["fields"].(map[string]any)["destination"] == nil {
 		t.Fatalf("bad profile: %d %v", code, out)
 	}
-	if code, _ := stu.call("PUT", "/api/student/me", `{"name":"Sita Sharma","destination":"gb","studyLevel":"master","course":"MSc Data Science","university":"University of Leeds","intake":"September 2027"}`); code != 200 {
+	// Google sign-ups must add a mobile number before using the portal
+	if code, out := stu.call("GET", "/api/student/checklist", ""); code != 403 || out["needsPhone"] != true {
+		t.Fatalf("no phone yet: %d %v", code, out)
+	}
+	if code, out := stu.call("PUT", "/api/student/phone", `{"phone":"12345"}`); code != 400 || out["fields"].(map[string]any)["phone"] == nil {
+		t.Fatalf("bad phone: %d %v", code, out)
+	}
+	if code, out := stu.call("PUT", "/api/student/phone", `{"phone":"984-123 4567"}`); code != 200 || out["student"].(map[string]any)["phone"] != "+9779841234567" {
+		t.Fatalf("set phone: %d %v", code, out)
+	}
+	if code, _ := stu.call("PUT", "/api/student/me", `{"name":"Sita Sharma","phone":"","destination":"gb"}`); code != 400 {
+		t.Fatalf("profile without phone: %d", code)
+	}
+	if code, _ := stu.call("PUT", "/api/student/me", `{"name":"Sita Sharma","phone":"+9779841234567","destination":"gb","studyLevel":"master","course":"MSc Data Science","university":"University of Leeds","intake":"September 2027"}`); code != 200 {
 		t.Fatalf("profile: %d", code)
 	}
 
@@ -237,6 +250,9 @@ func TestStudentPortal(t *testing.T) {
 		}
 	}
 	other := &client{t: t, base: srv.URL, http: &http.Client{Jar: jar2}}
+	if code, _ := other.call("PUT", "/api/student/phone", `{"phone":"+447700900123"}`); code != 200 {
+		t.Fatalf("other phone: %d", code)
+	}
 	if code, _ := other.call("GET", "/api/student/practice/"+id, ""); code != 404 {
 		t.Fatalf("other student: %d", code)
 	}

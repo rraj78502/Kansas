@@ -28,6 +28,10 @@ type StudentAccount struct {
 	Intake      string     `json:"intake"`
 	CreatedAt   time.Time  `json:"createdAt"`
 	LastLoginAt *time.Time `json:"lastLoginAt"`
+	// How the student signs in, and whether the email address is confirmed.
+	HasGoogle     bool `json:"hasGoogle"`
+	HasPassword   bool `json:"hasPassword"`
+	EmailVerified bool `json:"emailVerified"`
 }
 
 // StudentSummary adds practice statistics for the admin list.
@@ -131,6 +135,13 @@ type PortalStore interface {
 	SaveJSONSetting(ctx context.Context, key string, v any, userID int64) error
 
 	UpsertStudentGoogle(ctx context.Context, email, sub, name, picture string) (StudentAccount, error)
+	CreateStudentPassword(ctx context.Context, email, name, phone, hash string) (StudentAccount, error)
+	StudentByEmail(ctx context.Context, email string) (StudentAccount, string, error)
+	CreateStudentToken(ctx context.Context, tokenHash []byte, studentID int64, purpose string, expires time.Time) error
+	UseStudentToken(ctx context.Context, tokenHash []byte, purpose string) (int64, error)
+	ConfirmStudentEmail(ctx context.Context, id int64) (StudentAccount, error)
+	SetStudentPassword(ctx context.Context, id int64, hash string) (StudentAccount, error)
+	SetStudentPhone(ctx context.Context, id int64, phone string) (StudentAccount, error)
 	GetStudentAccount(ctx context.Context, id int64) (StudentAccount, error)
 	UpdateStudentProfile(ctx context.Context, a StudentAccount) (StudentAccount, error)
 	DeleteStudentAccount(ctx context.Context, id int64) error
@@ -208,12 +219,12 @@ func (p *Postgres) SaveJSONSetting(ctx context.Context, key string, v any, userI
 
 // ---------- Student accounts ----------
 
-const accountCols = `id, email, name, picture, phone, destination, study_level, course, university, intake, created_at, last_login_at`
+const accountCols = `id, email, name, picture, phone, destination, study_level, course, university, intake, created_at, last_login_at, google_sub IS NOT NULL, password_hash <> '', email_verified_at IS NOT NULL`
 
 func scanAccount(row pgx.Row) (StudentAccount, error) {
 	var a StudentAccount
 	err := row.Scan(&a.ID, &a.Email, &a.Name, &a.Picture, &a.Phone, &a.Destination, &a.StudyLevel, &a.Course,
-		&a.University, &a.Intake, &a.CreatedAt, &a.LastLoginAt)
+		&a.University, &a.Intake, &a.CreatedAt, &a.LastLoginAt, &a.HasGoogle, &a.HasPassword, &a.EmailVerified)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return a, ErrNotFound
 	}
@@ -233,14 +244,112 @@ func (p *Postgres) UpsertStudentGoogle(ctx context.Context, email, sub, name, pi
 		}
 		return a, err
 	}
+	// An account made with email and password: link it. Google has confirmed the
+	// address, so if it was never confirmed the password may not be the owner's:
+	// drop it.
 	a, err = scanAccount(p.pool.QueryRow(ctx, `
-		INSERT INTO student_accounts (email, google_sub, name, picture) VALUES ($1, $2, $3, $4)
+		UPDATE student_accounts SET google_sub = $2, picture = $3, name = CASE WHEN name = '' THEN $4 ELSE name END,
+			password_hash = CASE WHEN email_verified_at IS NULL THEN '' ELSE password_hash END,
+			email_verified_at = coalesce(email_verified_at, now())
+		WHERE email = $1 AND google_sub IS NULL RETURNING `+accountCols, email, sub, picture, name))
+	if !errors.Is(err, ErrNotFound) {
+		return a, err
+	}
+	a, err = scanAccount(p.pool.QueryRow(ctx, `
+		INSERT INTO student_accounts (email, google_sub, name, picture, email_verified_at) VALUES ($1, $2, $3, $4, now())
 		RETURNING `+accountCols, email, sub, name, picture))
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
 		return a, ErrGoogleMismatch
 	}
 	return a, err
+}
+
+// CreateStudentPassword starts an email-and-password account, unconfirmed.
+// Signing up again before confirming replaces the details. ErrConflict means
+// the address already has a confirmed or Google account.
+func (p *Postgres) CreateStudentPassword(ctx context.Context, email, name, phone, hash string) (StudentAccount, error) {
+	a, err := scanAccount(p.pool.QueryRow(ctx, `
+		INSERT INTO student_accounts (email, name, phone, password_hash) VALUES ($1, $2, $3, $4)
+		ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name, phone = EXCLUDED.phone, password_hash = EXCLUDED.password_hash
+			WHERE student_accounts.email_verified_at IS NULL AND student_accounts.google_sub IS NULL
+		RETURNING `+accountCols, email, name, phone, hash))
+	if errors.Is(err, ErrNotFound) {
+		return a, ErrConflict
+	}
+	return a, err
+}
+
+// StudentByEmail returns the account and its password hash ("" if none).
+func (p *Postgres) StudentByEmail(ctx context.Context, email string) (StudentAccount, string, error) {
+	var hash string
+	row := p.pool.QueryRow(ctx, `SELECT `+accountCols+`, password_hash FROM student_accounts WHERE email = $1`, email)
+	var a StudentAccount
+	err := row.Scan(&a.ID, &a.Email, &a.Name, &a.Picture, &a.Phone, &a.Destination, &a.StudyLevel, &a.Course,
+		&a.University, &a.Intake, &a.CreatedAt, &a.LastLoginAt, &a.HasGoogle, &a.HasPassword, &a.EmailVerified, &hash)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return a, "", ErrNotFound
+	}
+	return a, hash, err
+}
+
+// CreateStudentToken stores a one-time link, replacing older ones for the same purpose.
+func (p *Postgres) CreateStudentToken(ctx context.Context, tokenHash []byte, studentID int64, purpose string, expires time.Time) error {
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx) //nolint:errcheck
+	if _, err := tx.Exec(ctx, `DELETE FROM student_tokens WHERE (student_id = $1 AND purpose = $2) OR expires_at < now()`, studentID, purpose); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO student_tokens (token_hash, student_id, purpose, expires_at) VALUES ($1, $2, $3, $4)`,
+		tokenHash, studentID, purpose, expires); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
+// UseStudentToken consumes a one-time link and returns its student.
+func (p *Postgres) UseStudentToken(ctx context.Context, tokenHash []byte, purpose string) (int64, error) {
+	var id int64
+	err := p.pool.QueryRow(ctx, `DELETE FROM student_tokens WHERE token_hash = $1 AND purpose = $2 AND expires_at > now()
+		RETURNING student_id`, tokenHash, purpose).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, ErrNotFound
+	}
+	return id, err
+}
+
+// ConfirmStudentEmail marks the address confirmed.
+func (p *Postgres) ConfirmStudentEmail(ctx context.Context, id int64) (StudentAccount, error) {
+	return scanAccount(p.pool.QueryRow(ctx, `UPDATE student_accounts SET email_verified_at = coalesce(email_verified_at, now())
+		WHERE id = $1 RETURNING `+accountCols, id))
+}
+
+// SetStudentPassword sets a new password after a reset link, which also
+// confirms the address, and signs the student out everywhere.
+func (p *Postgres) SetStudentPassword(ctx context.Context, id int64, hash string) (StudentAccount, error) {
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return StudentAccount{}, err
+	}
+	defer tx.Rollback(ctx) //nolint:errcheck
+	if _, err := tx.Exec(ctx, `DELETE FROM student_sessions WHERE student_id = $1`, id); err != nil {
+		return StudentAccount{}, err
+	}
+	a, err := scanAccount(tx.QueryRow(ctx, `UPDATE student_accounts SET password_hash = $2,
+		email_verified_at = coalesce(email_verified_at, now()) WHERE id = $1 RETURNING `+accountCols, id, hash))
+	if err != nil {
+		return a, err
+	}
+	return a, tx.Commit(ctx)
+}
+
+// SetStudentPhone saves a mobile number (already normalised).
+func (p *Postgres) SetStudentPhone(ctx context.Context, id int64, phone string) (StudentAccount, error) {
+	return scanAccount(p.pool.QueryRow(ctx, `UPDATE student_accounts SET phone = $2,
+		phone_verified_at = CASE WHEN phone = $2 THEN phone_verified_at END WHERE id = $1 RETURNING `+accountCols, id, phone))
 }
 
 func (p *Postgres) GetStudentAccount(ctx context.Context, id int64) (StudentAccount, error) {
@@ -250,7 +359,7 @@ func (p *Postgres) GetStudentAccount(ctx context.Context, id int64) (StudentAcco
 func (p *Postgres) UpdateStudentProfile(ctx context.Context, a StudentAccount) (StudentAccount, error) {
 	return scanAccount(p.pool.QueryRow(ctx, `
 		UPDATE student_accounts SET name = $2, phone = $3, destination = $4, study_level = $5, course = $6,
-			university = $7, intake = $8
+			university = $7, intake = $8, phone_verified_at = CASE WHEN phone = $3 THEN phone_verified_at END
 		WHERE id = $1 RETURNING `+accountCols,
 		a.ID, a.Name, a.Phone, a.Destination, a.StudyLevel, a.Course, a.University, a.Intake))
 }
@@ -267,7 +376,7 @@ func (p *Postgres) ListStudentAccounts(ctx context.Context, query string, limit,
 	where, args := "", []any{}
 	if q := strings.TrimSpace(query); q != "" {
 		args = append(args, "%"+strings.ToLower(q)+"%")
-		where = `WHERE lower(a.name) LIKE $1 OR lower(a.email) LIKE $1 OR lower(a.course) LIKE $1 OR lower(a.university) LIKE $1`
+		where = `WHERE lower(a.name) LIKE $1 OR lower(a.email) LIKE $1 OR a.phone LIKE $1 OR lower(a.course) LIKE $1 OR lower(a.university) LIKE $1`
 	}
 	var total int
 	if err := p.pool.QueryRow(ctx, `SELECT count(*) FROM student_accounts a `+where, args...).Scan(&total); err != nil {
@@ -276,7 +385,7 @@ func (p *Postgres) ListStudentAccounts(ctx context.Context, query string, limit,
 	args = append(args, limit, offset)
 	rows, err := p.pool.Query(ctx, fmt.Sprintf(`
 		SELECT a.id, a.email, a.name, a.picture, a.phone, a.destination, a.study_level, a.course, a.university,
-			a.intake, a.created_at, a.last_login_at,
+			a.intake, a.created_at, a.last_login_at, a.google_sub IS NOT NULL, a.password_hash <> '', a.email_verified_at IS NOT NULL,
 			count(s.id) FILTER (WHERE s.status = 'scored'), avg(s.overall)::float8, max(s.created_at)
 		FROM student_accounts a LEFT JOIN practice_sessions s ON s.student_id = a.id
 		%s GROUP BY a.id ORDER BY coalesce(a.last_login_at, a.created_at) DESC LIMIT $%d OFFSET $%d`,
@@ -290,7 +399,7 @@ func (p *Postgres) ListStudentAccounts(ctx context.Context, query string, limit,
 		var s StudentSummary
 		a := &s.StudentAccount
 		if err := rows.Scan(&a.ID, &a.Email, &a.Name, &a.Picture, &a.Phone, &a.Destination, &a.StudyLevel, &a.Course,
-			&a.University, &a.Intake, &a.CreatedAt, &a.LastLoginAt, &s.Sessions, &s.AverageScore, &s.LastPractice); err != nil {
+			&a.University, &a.Intake, &a.CreatedAt, &a.LastLoginAt, &a.HasGoogle, &a.HasPassword, &a.EmailVerified, &s.Sessions, &s.AverageScore, &s.LastPractice); err != nil {
 			return nil, 0, err
 		}
 		out = append(out, s)

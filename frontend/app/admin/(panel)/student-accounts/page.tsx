@@ -29,7 +29,7 @@ export default function StudentAccountsPage() {
         </div>
       </div>
       <form className="filters" onSubmit={(e) => { e.preventDefault(); setPage(1); setQuery(q.trim()); }}>
-        <input type="search" placeholder="Search name, email or course" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search students" />
+        <input type="search" placeholder="Search name, email, mobile or course" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search students" />
         <button className="btn btn-light">Search</button>
       </form>
       {error && <div className="alert alert-error">{error}</div>}
@@ -38,6 +38,7 @@ export default function StudentAccountsPage() {
           <thead>
             <tr>
               <th>Student</th>
+              <th>Mobile</th>
               <th>Plans</th>
               <th className="num">Practice sessions</th>
               <th className="num">Average score</th>
@@ -46,16 +47,20 @@ export default function StudentAccountsPage() {
           </thead>
           <tbody>
             {!data ? (
-              <tr><td colSpan={5} className="empty">Loading…</td></tr>
+              <tr><td colSpan={6} className="empty">Loading…</td></tr>
             ) : data.items.length === 0 ? (
-              <tr><td colSpan={5} className="empty">{query ? "No students match." : "No students have signed in yet."}</td></tr>
+              <tr><td colSpan={6} className="empty">{query ? "No students match." : "No students have signed in yet."}</td></tr>
             ) : (
               data.items.map((s) => (
                 <tr key={s.id} className="clickable" onClick={() => (window.location.href = `/admin/student-accounts/${s.id}`)}>
                   <td>
                     <Link href={`/admin/student-accounts/${s.id}`} onClick={(e) => e.stopPropagation()}><strong>{s.name || s.email}</strong></Link>
-                    <span className="sub">{s.email}</span>
+                    <span className="sub">
+                      {s.email} · {s.hasGoogle ? "Google" : "Email"}
+                      {!s.emailVerified && " (not confirmed)"}
+                    </span>
                   </td>
+                  <td>{s.phone ? <a href={`tel:${s.phone}`} onClick={(e) => e.stopPropagation()}>{s.phone}</a> : <span className="muted">Not given</span>}</td>
                   <td className="muted">{[countries[s.destination], s.course].filter(Boolean).join(" · ") || "Not given"}</td>
                   <td className="num">{s.sessions}</td>
                   <td className="num">{s.averageScore != null ? s.averageScore.toFixed(1) : "–"}</td>

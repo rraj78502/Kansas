@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useAccount } from "@/components/account/AccountProvider";
-import { destinations, studentApi, StudentApiError, studyLevels, type StudentAccount } from "@/lib/student";
+import PhoneField from "@/components/account/PhoneField";
+import { destinations, normalizePhone, phoneError, studentApi, StudentApiError, studyLevels, type StudentAccount } from "@/lib/student";
 
 export default function ProfilePage() {
   const { student, setStudent } = useAccount();
@@ -24,10 +25,16 @@ export default function ProfilePage() {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    const phone = normalizePhone(form.phone);
+    if (!phone) {
+      setErrors({ ...errors, phone: phoneError });
+      return;
+    }
     setBusy(true);
     setStatus("");
     try {
-      const d = await studentApi<{ student: StudentAccount }>("/me", { method: "PUT", body: form });
+      const d = await studentApi<{ student: StudentAccount }>("/me", { method: "PUT", body: { ...form, phone } });
+      setForm((f) => ({ ...f, phone: d.student.phone }));
       setStudent(d.student);
       setErrors({});
       setStatus("Saved.");
@@ -70,9 +77,9 @@ export default function ProfilePage() {
         <label>
           Email
           <input value={student!.email} disabled />
-          <small>From your Google account.</small>
+          <small>{student!.hasGoogle ? "From your Google account." : "The email you signed up with."}</small>
         </label>
-        {field("phone", "Phone (optional)")}
+        <PhoneField value={form.phone} onChange={(phone) => setForm({ ...form, phone })} error={errors.phone} onError={(m) => setErrors({ ...errors, phone: m })} />
         <label>
           Where do you want to study?
           <select value={form.destination} onChange={set("destination")}>

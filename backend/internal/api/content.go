@@ -86,6 +86,8 @@ func (s *Server) publicContent(w http.ResponseWriter, r *http.Request) {
 		"features": map[string]bool{
 			"chat":     ai.ChatEnabled && s.cfg.AI.Configured(),
 			"practice": ai.PracticeEnabled && s.cfg.AI.Configured(),
+			// Email-and-password accounts need confirmation emails.
+			"emailSignup": s.emailSignupEnabled(),
 		},
 	})
 }

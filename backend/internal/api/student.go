@@ -37,15 +37,44 @@ func (s *Server) studentFromCookie(r *http.Request) (store.StudentAccount, bool)
 	return a, err == nil
 }
 
+// requireStudent lets signed-in students with a mobile number through.
 func (s *Server) requireStudent(next http.HandlerFunc) http.HandlerFunc {
+	return s.studentOnly(true, next)
+}
+
+// requireStudentAny also lets in students who haven't added a mobile number yet,
+// for the endpoints they need to add one.
+func (s *Server) requireStudentAny(next http.HandlerFunc) http.HandlerFunc {
+	return s.studentOnly(false, next)
+}
+
+func (s *Server) studentOnly(needPhone bool, next http.HandlerFunc) http.HandlerFunc {
 	return s.sameOrigin(func(w http.ResponseWriter, r *http.Request) {
 		a, ok := s.studentFromCookie(r)
 		if !ok {
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Please sign in."})
 			return
 		}
+		if needPhone && a.Phone == "" {
+			writeJSON(w, http.StatusForbidden, map[string]any{"error": "Add your mobile number to continue.", "needsPhone": true})
+			return
+		}
 		next(w, r.WithContext(context.WithValue(r.Context(), studentKey{}, a)))
 	})
+}
+
+// startStudentSession signs the student in on this browser.
+func (s *Server) startStudentSession(w http.ResponseWriter, studentID int64) error {
+	buf := make([]byte, 32)
+	if _, err := rand.Read(buf); err != nil {
+		return err
+	}
+	token := base64.RawURLEncoding.EncodeToString(buf)
+	if err := s.store.CreateStudentSession(context.Background(), hashToken(token), studentID, time.Now().Add(studentSessionTTL)); err != nil {
+		return err
+	}
+	s.setStudentCookie(w, token, int(studentSessionTTL.Seconds()))
+	return nil
 }
 
 func (s *Server) setStudentCookie(w http.ResponseWriter, value string, maxAge int) {
@@ -85,18 +114,11 @@ func (s *Server) studentSession(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, "student upsert", err)
 		return
 	}
-	buf := make([]byte, 32)
-	if _, err := rand.Read(buf); err != nil {
-		s.serverError(w, "token", err)
-		return
-	}
-	token := base64.RawURLEncoding.EncodeToString(buf)
-	if err := s.store.CreateStudentSession(r.Context(), hashToken(token), a.ID, time.Now().Add(studentSessionTTL)); err != nil {
+	if err := s.startStudentSession(w, a.ID); err != nil {
 		s.serverError(w, "student session", err)
 		return
 	}
-	s.setStudentCookie(w, token, int(studentSessionTTL.Seconds()))
-	s.log.Info("student login", "student", a.ID, "ip", req.IP)
+	s.log.Info("student login", "student", a.ID, "method", "google", "ip", req.IP)
 	writeJSON(w, http.StatusOK, map[string]any{"student": a})
 }
 
@@ -135,7 +157,12 @@ func (s *Server) updateStudentProfile(w http.ResponseWriter, r *http.Request) {
 	}
 	fields := map[string]string{}
 	a := currentStudent(r)
-	a.Name, a.Phone, a.Course, a.University, a.Intake = clip(req.Name, 120), clip(req.Phone, 30), clip(req.Course, 150), clip(req.University, 150), clip(req.Intake, 40)
+	a.Name, a.Course, a.University, a.Intake = clip(req.Name, 120), clip(req.Course, 150), clip(req.University, 150), clip(req.Intake, 40)
+	if phone, ok := normalizePhone(req.Phone); ok {
+		a.Phone = phone
+	} else {
+		fields["phone"] = phoneError
+	}
 	a.Destination, a.StudyLevel = strings.TrimSpace(req.Destination), strings.TrimSpace(req.StudyLevel)
 	if utf8.RuneCountInString(a.Name) < 2 {
 		fields["name"] = "Enter your name."

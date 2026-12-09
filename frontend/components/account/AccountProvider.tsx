@@ -15,7 +15,15 @@ export default function AccountProvider({ children }: { children: React.ReactNod
   const [student, setStudent] = useState<StudentAccount | null>(null);
   const load = useCallback(() => {
     studentApi<{ student: StudentAccount }>("/me")
-      .then((d) => setStudent(d.student))
+      .then((d) => {
+        if (!d.student.phone) {
+          // Google sign-ups add a mobile number before using the portal.
+          const here = window.location.pathname + window.location.search;
+          window.location.replace(`/account/complete?next=${encodeURIComponent(here)}`);
+          return;
+        }
+        setStudent(d.student);
+      })
       .catch(() => {});
   }, []);
   useEffect(load, [load]);

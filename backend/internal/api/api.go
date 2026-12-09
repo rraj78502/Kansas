@@ -109,9 +109,15 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/chat/{id}", s.chatHistoryHandler)
 
 	// Student portal
-	mux.HandleFunc("GET /api/student/me", s.requireStudent(s.studentMe))
-	mux.HandleFunc("PUT /api/student/me", s.requireStudent(s.updateStudentProfile))
-	mux.HandleFunc("DELETE /api/student/me", s.requireStudent(s.deleteStudentSelf))
+	mux.HandleFunc("POST /api/student/signup", s.sameOrigin(s.rateLimited(s.formLimiter, s.studentSignup)))
+	mux.HandleFunc("POST /api/student/verify", s.sameOrigin(s.rateLimited(s.loginLimiter, s.studentVerify)))
+	mux.HandleFunc("POST /api/student/login", s.sameOrigin(s.rateLimited(s.loginLimiter, s.studentPasswordLogin)))
+	mux.HandleFunc("POST /api/student/forgot", s.sameOrigin(s.rateLimited(s.formLimiter, s.studentForgot)))
+	mux.HandleFunc("POST /api/student/reset", s.sameOrigin(s.rateLimited(s.loginLimiter, s.studentReset)))
+	mux.HandleFunc("GET /api/student/me", s.requireStudentAny(s.studentMe))
+	mux.HandleFunc("PUT /api/student/me", s.requireStudentAny(s.updateStudentProfile))
+	mux.HandleFunc("DELETE /api/student/me", s.requireStudentAny(s.deleteStudentSelf))
+	mux.HandleFunc("PUT /api/student/phone", s.requireStudentAny(s.setStudentPhone))
 	mux.HandleFunc("POST /api/student/logout", s.sameOrigin(s.studentLogout))
 	mux.HandleFunc("GET /api/student/enquiries", s.requireStudent(s.studentEnquiries))
 	mux.HandleFunc("GET /api/student/checklist", s.requireStudent(s.studentChecklist))

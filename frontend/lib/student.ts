@@ -5,6 +5,7 @@ export class StudentApiError extends Error {
     message: string,
     public status: number,
     public fields: Record<string, string> = {},
+    public data: Record<string, unknown> = {},
   ) {
     super(message);
   }
@@ -22,6 +23,9 @@ export type StudentAccount = {
   university: string;
   intake: string;
   createdAt: string;
+  hasGoogle: boolean;
+  hasPassword: boolean;
+  emailVerified: boolean;
 };
 
 export type PracticeQuestion = { id: number; category: string; question: string };
@@ -84,8 +88,29 @@ export async function studentApi<T>(path: string, init: { method?: string; body?
     const here = window.location.pathname + window.location.search;
     window.location.assign(`/account/login?next=${encodeURIComponent(here)}`);
   }
-  if (!res.ok) throw new StudentApiError(data.error ?? "Something went wrong.", res.status, data.fields ?? {});
+  if (res.status === 403 && data.needsPhone && !init.quiet) {
+    const here = window.location.pathname + window.location.search;
+    window.location.assign(`/account/complete?next=${encodeURIComponent(here)}`);
+  }
+  if (!res.ok) throw new StudentApiError(data.error ?? "Something went wrong.", res.status, data.fields ?? {}, data);
   return data as T;
+}
+
+/** Same rules as the API: a Nepali mobile (98/97/96 + 8 digits, optional +977)
+ *  or an international number with its country code. Returns +<country><number>. */
+export function normalizePhone(input: string): string | null {
+  let p = input.trim().replace(/[\s\-().]/g, "");
+  const np = p.match(/^(?:\+?977|00977)?(9[678]\d{8})$/);
+  if (np) return "+977" + np[1];
+  if (p.startsWith("00")) p = "+" + p.slice(2);
+  return /^\+[1-9]\d{7,14}$/.test(p) && !p.startsWith("+977") ? p : null;
+}
+export const phoneHint = "Nepal: 98XXXXXXXX. Other countries: start with + and the country code.";
+export const phoneError = "Enter a valid mobile number, e.g. 98XXXXXXXX, or start with + and the country code.";
+
+/** Only our own pages, for ?next= after signing in. */
+export function safeNextPath(next: string | null | undefined, fallback = "/account") {
+  return next && /^\/(account|tools|counsellor|guides)(\/|$|\?)/.test(next) && !next.startsWith("//") ? next : fallback;
 }
 
 export const destinations: { code: string; name: string }[] = [
