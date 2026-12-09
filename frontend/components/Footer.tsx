@@ -51,7 +51,7 @@ export default function Footer({ content }: { content: SiteContent }) {
             <Social links={social} />
           </div>
           <div>
-            <h4>Company</h4>
+            <h2>Company</h2>
             <ul>
               {companyLinks.map((l) => (
                 <li key={l.href}>
@@ -62,7 +62,7 @@ export default function Footer({ content }: { content: SiteContent }) {
           </div>
           {related.length > 0 && (
             <div>
-              <h4>Related Links</h4>
+              <h2>Related Links</h2>
               <ul>
                 {related.map((l) => (
                   <li key={l.href}>
@@ -73,15 +73,15 @@ export default function Footer({ content }: { content: SiteContent }) {
             </div>
           )}
           <div>
-            <h4>Newsletter</h4>
+            <h2>Newsletter</h2>
             <p>Get scholarship alerts, intake dates and visa updates in your inbox.</p>
             <NewsletterForm />
             {push && <PushToggle config={push} />}
             {payments.length > 0 && (
               <>
-                <h4 id="payments" className="payments-title">
+                <h3 id="payments" className="payments-title">
                   We Accept
-                </h4>
+                </h3>
                 <div className="payments">
                   {payments.map((p) => (
                     <span key={p} className={`pay-badge ${p.toLowerCase()}`}>

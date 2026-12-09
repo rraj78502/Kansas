@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CompleteProfile } from "@/components/account/AuthSteps";
 
-export const metadata: Metadata = { title: "One last step", robots: { index: false } };
+export const metadata: Metadata = { title: "One last step", robots: { index: false }, alternates: { canonical: "/account/complete" } };
 
 export default function Page() {
   return (

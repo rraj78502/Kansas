@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import CtaBand from "@/components/CtaBand";
 import Icon, { type IconName } from "@/components/Icon";
 import PageHero from "@/components/PageHero";
 import { getContent } from "@/lib/content";
 
-export const metadata: Metadata = {
-  title: "Free study abroad tools",
-  description: "Funding calculator, document checklist, AI interview practice and an AI study-abroad assistant, free for students.",
-  alternates: { canonical: "/tools" },
-};
+export const metadata: Metadata = pageMeta({
+  title: "Free Study Abroad Tools for Nepali Students",
+  description: "Free tools for studying abroad from Nepal: student visa funding calculator, document checklist and guides with official sources.",
+  path: "/tools",
+});
 
 export default async function ToolsPage() {
   const { features } = await getContent();
@@ -26,7 +27,7 @@ export default async function ToolsPage() {
   ];
   return (
     <>
-      <PageHero title="Free tools for students" crumb="Tools" lead="Plan your money and documents, and practise your interview, before you talk to a counsellor." />
+      <PageHero path="/tools" title="Free tools for students" crumb="Tools" lead="Plan your money and documents, and practise your interview, before you talk to a counsellor." />
       <section className="section">
         <div className="container">
           <div className="tool-grid">

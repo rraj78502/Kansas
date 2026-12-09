@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import PasswordLoginForm from "@/components/account/PasswordLoginForm";
 import { getContent } from "@/lib/content";
@@ -6,7 +7,12 @@ import { googleUsableHere, safeNext } from "@/lib/google";
 import { studentSignIn } from "./actions";
 import GoogleButton from "./GoogleButton";
 
-export const metadata: Metadata = { title: "Student sign in", robots: { index: false } };
+export const metadata: Metadata = pageMeta({
+  title: "Student Sign In",
+  description: "Sign in to your free Kansas Study Consulting student account.",
+  path: "/account/login",
+  noindex: true,
+});
 
 const errors: Record<string, string> = {
   mismatch: "That email is already linked to a different Google account. Sign in with that account.",

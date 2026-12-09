@@ -1,25 +1,29 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import CtaBand from "@/components/CtaBand";
+import RelatedLinks from "@/components/RelatedLinks";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import { countries, flagUrl } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Study Abroad Destinations",
+export const metadata: Metadata = pageMeta({
+  title: "Study Abroad Programs | UK, USA, Australia, Canada from Nepal",
+  absolute: true,
   description:
-    "Immigration and visa services for the United Kingdom, USA, Australia, England, India and Canada. Compare destinations and get free advice from Kansas Study Consulting.",
-  alternates: { canonical: "/abroad" },
-};
+    "Compare studying in the UK, USA, Australia, Canada and India: courses, work rights and post-study options. Free advice for Nepali students from Kansas Study Consulting.",
+  path: "/abroad",
+});
 
 export default function AbroadPage() {
   return (
     <>
       <PageHero
-        title="Immigration & Visa Services"
+        path="/abroad"
+        title="Study Abroad Destinations"
         crumb="Abroad"
-        lead="We provide study and visa services for the following countries."
+        lead="Study and visa services for the UK, USA, Australia, Canada and India, with free advice on choosing the right country."
       />
       <section className="section">
         <div className="container">
@@ -48,8 +52,14 @@ export default function AbroadPage() {
               </Reveal>
             ))}
           </div>
+          <p className="section-note">
+            Planning for the UK or Australia? Work out the money you need with our <Link href="/tools/funding-calculator">funding calculator</Link>, list
+            your documents with the <Link href="/tools/document-checklist">document checklist</Link>, or read how we help with your{" "}
+            <Link href="/visa">student visa</Link>.
+          </p>
         </div>
       </section>
+      <RelatedLinks current="/abroad" />
       <CtaBand />
     </>
   );

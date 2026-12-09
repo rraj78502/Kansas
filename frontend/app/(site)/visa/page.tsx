@@ -3,17 +3,21 @@ import Link from "next/link";
 import { Suspense } from "react";
 import EnquiryForm from "@/components/EnquiryForm";
 import Icon, { type IconName } from "@/components/Icon";
+import RelatedLinks from "@/components/RelatedLinks";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import { getContent } from "@/lib/content";
-import { visaHighlights, visaTypes } from "@/lib/site";
+import JsonLd from "@/components/JsonLd";
+import { faqGraph, pageMeta } from "@/lib/seo";
+import { visaFaqs, visaHighlights, visaTypes } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Visa Services",
+export const metadata: Metadata = pageMeta({
+  title: "Visa Assistance Nepal | Student Visa for UK, USA, Australia, Canada",
+  absolute: true,
   description:
-    "Student, business, working and job visa support with direct interview preparation, faster processing and cost-effective fees. Make a free visa enquiry today.",
-  alternates: { canonical: "/visa" },
-};
+    "Student visa help in Nepal for the UK, USA, Australia and Canada: documents, funds, mock interviews and application support. Free first consultation in Bhaktapur.",
+  path: "/visa",
+});
 
 const visaIcons: Record<string, IconName> = { student: "graduation", business: "briefcase", working: "tool", job: "badge" };
 const highlightIcons: IconName[] = ["users", "zap", "shield", "wallet"];
@@ -23,7 +27,8 @@ export default async function VisaPage() {
   return (
     <>
       <PageHero
-        title="Visa Services"
+        path="/visa"
+        title="Visa Assistance in Nepal"
         crumb="Visa"
         lead="Expert help with every kind of visa, from your first question to the stamp in your passport."
       />
@@ -73,7 +78,39 @@ export default async function VisaPage() {
         </div>
       </section>
 
-      <section className="section" id="enquiry">
+      <section className="section" id="faq">
+        <div className="container faq-wrap">
+          <Reveal className="section-head">
+            <span className="eyebrow">Questions</span>
+            <h2>Student visa questions, answered</h2>
+            <p>
+              Can&apos;t see your question? <Link href="/counsellor">Ask our assistant</Link>, read our <Link href="/guides">guides</Link> or{" "}
+              <Link href="#enquiry">send us a free enquiry</Link>.
+            </p>
+          </Reveal>
+          <div className="faq-list">
+            {visaFaqs.map((f) => (
+              <details key={f.q} className="faq-item">
+                <summary>
+                  <h3>{f.q}</h3>
+                </summary>
+                <p>
+                  {f.a}
+                  {f.link && (
+                    <>
+                      {" "}
+                      <Link href={f.link.href}>{f.link.label} →</Link>
+                    </>
+                  )}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+        <JsonLd data={faqGraph(visaFaqs.map((f) => ({ q: f.q, a: f.a })))} />
+      </section>
+
+      <section className="section section-soft" id="enquiry">
         <div className="container split" style={{ alignItems: "start" }}>
           <Reveal>
             <span className="eyebrow">Free Visa Enquiry</span>
@@ -94,6 +131,7 @@ export default async function VisaPage() {
           </Reveal>
         </div>
       </section>
+      <RelatedLinks current="/visa" />
     </>
   );
 }

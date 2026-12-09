@@ -127,6 +127,7 @@ export type AdminStudent = {
   id: number;
   name: string;
   country: string;
+  quote: string;
   course: string;
   photo: string;
   position: number;

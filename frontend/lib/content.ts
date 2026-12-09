@@ -15,6 +15,7 @@ export type Settings = {
     address: string;
     mapQuery: string;
     officeHours: string;
+    openingHours: OpeningHours[];
     copyrightYear: number;
   };
   social: Record<SocialKey, string>;
@@ -30,8 +31,10 @@ export type Settings = {
   about: { headline: string; subheading: string; description: string; highlights: string[] };
 };
 
-export type Student = { id: number; name: string; country: CountryCode; course: string; photo: string };
-export type PageLink = { slug: string; title: string; section: "company" | "related" };
+export type Student = { id: number; name: string; country: CountryCode; course: string; photo: string; quote?: string; updatedAt?: string };
+export type Weekday = "Mo" | "Tu" | "We" | "Th" | "Fr" | "Sa" | "Su";
+export type OpeningHours = { days: Weekday[]; opens: string; closes: string };
+export type PageLink = { slug: string; title: string; section: "company" | "related"; updatedAt?: string };
 export type Tools = {
   uk: { londonMonthly: number; outsideMonthly: number; maxMonths: number; holdDays: number; sourceUrl: string; verifiedOn: string };
   au: { living: number; partner: number; child: number; sourceUrl: string; verifiedOn: string };
@@ -49,6 +52,7 @@ export type GuideLink = {
 export type Features = { chat: boolean; practice: boolean; emailSignup: boolean };
 export type SiteContent = {
   settings: Settings;
+  settingsUpdatedAt?: string | null;
   students: Student[];
   pages: PageLink[];
   tools: Tools;
@@ -81,6 +85,7 @@ const fallback: SiteContent = {
       address: "Lokanthali, Bhaktapur, Nepal",
       mapQuery: "Lokanthali, Bhaktapur, Nepal",
       officeHours: "",
+      openingHours: [],
       copyrightYear: 2024,
     },
     social: { facebook: "", messenger: "", whatsapp: "", viber: "", linkedin: "", instagram: "" },

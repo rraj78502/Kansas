@@ -379,7 +379,7 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--p
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.4fr; gap: 2.5rem; }
 @media (max-width: 1024px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .footer-grid { grid-template-columns: 1fr; } }
-.site-footer h4 { color: #fff; font-size: 1rem; margin-bottom: 1.1rem; }
+.site-footer h2, .site-footer h3 { color: #fff; font-size: 1rem; margin-bottom: 1.1rem; letter-spacing: 0; }
 .site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.55rem; }
 .site-footer a { color: #94a3b8; transition: color 0.2s, padding 0.2s; }
 .site-footer ul a:hover { color: #5eead4; padding-left: 4px; }
@@ -471,3 +471,26 @@ textarea { resize: vertical; }
 .push-on { color: #a7f3d0; }
 .push-on .link-btn { color: #cbd5e1; text-decoration: underline; background: none; border: 0; cursor: pointer; padding: 0; font: inherit; }
 .push-note { color: #94a3b8; margin-top: 0.4rem; }
+
+/* FAQ */
+.faq-wrap { max-width: 860px; }
+.faq-list { display: grid; gap: 0.75rem; }
+.faq-item { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm, 12px); padding: 0 1.25rem; }
+.faq-item summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.05rem 0; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; font-size: 1.4rem; font-weight: 700; color: var(--primary); line-height: 1; }
+.faq-item[open] summary::after { content: "−"; }
+.faq-item summary h3 { margin: 0; font-size: 1.02rem; }
+.faq-item p { margin: 0 0 1.1rem; color: var(--muted); }
+.faq-item p a { font-weight: 600; white-space: nowrap; }
+.about-sub { color: var(--primary); font-weight: 700; font-size: 1.2rem; line-height: 1.35; margin: 0 0 0.8em; }
+.student-quote { margin: 0.9rem 0 0.2rem; padding: 0.75rem 0.9rem; background: var(--primary-50, #ecfeff); border-radius: var(--radius-sm); font-size: 0.9rem; color: #334155; text-align: left; }
+.student-quote p { margin: 0; }
+.related-links { padding-block: 3rem; }
+.related-links h2 { font-size: 1.4rem; margin-bottom: 1.25rem; }
+.related-card { display: flex; flex-direction: column; gap: 0.4rem; padding: 1.25rem; color: inherit; text-decoration: none; transition: transform 0.15s, box-shadow 0.15s; }
+.related-card:hover { transform: translateY(-2px); }
+.related-card strong { color: var(--navy); }
+.related-card span:last-child { color: var(--muted); font-size: 0.9rem; }
+.related-card .icon-box { margin-bottom: 0.3rem; }
+.section-note { text-align: center; max-width: 720px; margin: 2.5rem auto 0; color: var(--muted); }

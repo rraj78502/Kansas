@@ -1,24 +1,29 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import Counter from "@/components/Counter";
 import CtaBand from "@/components/CtaBand";
+import RelatedLinks from "@/components/RelatedLinks";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import { getContent } from "@/lib/content";
 import { processSteps } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "About Us",
-  description:
-    "Kansas Study Consulting brings 25+ years of experience in visa and immigration services. Learn about our team and our simple four-step visa process.",
-  alternates: { canonical: "/about" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { home } = (await getContent()).settings;
+  return pageMeta({
+    title: `About Kansas Consulting | ${home.yearsExperience}+ Years Visa & Immigration Experience, Bhaktapur`,
+    absolute: true,
+    description: `Meet Kansas Study Consulting in Lokanthali, Bhaktapur: ${home.yearsExperience}+ years of visa and immigration experience, honest advice and a clear four-step process from first enquiry to visa.`,
+    path: "/about",
+  });
+}
 
 export default async function AboutPage() {
   const { about, home } = (await getContent()).settings;
   return (
     <>
-      <PageHero title="About Us" crumb="About Us" lead="Trusted guidance for students and families in Bhaktapur and across Nepal." />
+      <PageHero path="/about" title="About Kansas Study Consulting" crumb="About Us" lead="Trusted guidance for students and families in Bhaktapur and across Nepal." />
 
       <section className="section">
         <div className="container split">
@@ -38,7 +43,7 @@ export default async function AboutPage() {
           <Reveal delay={0.1}>
             <span className="eyebrow">About us</span>
             <h2>{about.headline}</h2>
-            {about.subheading && <h3 style={{ color: "var(--primary)", fontWeight: 700 }}>{about.subheading}</h3>}
+            {about.subheading && <p className="about-sub">{about.subheading}</p>}
             {about.description.split(/\n\s*\n/).map((para, i) => (
               <p className="lead" key={i}>
                 {para}
@@ -51,6 +56,10 @@ export default async function AboutPage() {
                 ))}
               </ul>
             )}
+            <p>
+              We help with study in the <Link href="/abroad">UK, USA, Australia, Canada and India</Link> and with every step of your{" "}
+              <Link href="/visa">student visa</Link>.
+            </p>
             <Link href="/contact#enquiry" className="btn btn-primary">
               Talk to a counsellor
             </Link>
@@ -90,6 +99,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
+      <RelatedLinks current="/about" />
       <CtaBand />
     </>
   );

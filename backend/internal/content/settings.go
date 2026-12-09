@@ -2,6 +2,7 @@
 package content
 
 import (
+	"fmt"
 	"net/url"
 	"regexp"
 	"strings"
@@ -31,7 +32,22 @@ type Company struct {
 	MapQuery      string `json:"mapQuery"`
 	OfficeHours   string `json:"officeHours"`
 	CopyrightYear int    `json:"copyrightYear"`
+	// OpeningHours is the machine-readable version of OfficeHours, for search
+	// engines. Empty means not given.
+	OpeningHours []OpeningHours `json:"openingHours"`
 }
+
+// OpeningHours is one set of days with the same hours, e.g. Su–Fr 10:00–17:00.
+type OpeningHours struct {
+	Days   []string `json:"days"`   // two-letter: Mo Tu We Th Fr Sa Su
+	Opens  string   `json:"opens"`  // HH:MM, 24-hour
+	Closes string   `json:"closes"` // HH:MM, 24-hour
+}
+
+var (
+	weekdays = map[string]bool{"Mo": true, "Tu": true, "We": true, "Th": true, "Fr": true, "Sa": true, "Su": true}
+	clockRe  = regexp.MustCompile(`^([01]\d|2[0-3]):[0-5]\d$`)
+)
 
 type Social struct {
 	Facebook  string `json:"facebook"`
@@ -78,6 +94,7 @@ func Defaults() Settings {
 			Address:       "Lokanthali, Bhaktapur, Nepal",
 			MapQuery:      "Lokanthali, Bhaktapur, Nepal",
 			CopyrightYear: 2024,
+			OpeningHours:  []OpeningHours{},
 		},
 		Payments: []string{"Fonepay", "eSewa", "Khalti"},
 		Home: Home{
@@ -120,6 +137,13 @@ func (s *Settings) Normalise() {
 		*f = strings.TrimSpace(*f)
 	}
 	s.Company.Email = strings.ToLower(s.Company.Email)
+	if s.Company.OpeningHours == nil {
+		s.Company.OpeningHours = []OpeningHours{}
+	}
+	for i := range s.Company.OpeningHours {
+		h := &s.Company.OpeningHours[i]
+		h.Opens, h.Closes = strings.TrimSpace(h.Opens), strings.TrimSpace(h.Closes)
+	}
 	var hl []string
 	for _, h := range s.About.Highlights {
 		if h = strings.TrimSpace(h); h != "" {
@@ -153,6 +177,23 @@ func (s *Settings) Validate() map[string]string {
 	}
 	if s.Company.Phone != "" && !phoneRe.MatchString(s.Company.Phone) {
 		errs["company.phone"] = "Enter a phone number using digits, spaces or dashes."
+	}
+	if len(s.Company.OpeningHours) > 7 {
+		errs["company.openingHours"] = "Use at most 7 rows."
+	}
+	for i, h := range s.Company.OpeningHours {
+		key := fmt.Sprintf("company.openingHours.%d", i)
+		seen := map[string]bool{}
+		ok := len(h.Days) > 0
+		for _, d := range h.Days {
+			ok = ok && weekdays[d] && !seen[d]
+			seen[d] = true
+		}
+		if !ok {
+			errs[key] = "Choose at least one day."
+		} else if !clockRe.MatchString(h.Opens) || !clockRe.MatchString(h.Closes) || h.Closes <= h.Opens {
+			errs[key] = "Enter opening and closing times such as 10:00 and 17:00."
+		}
 	}
 	if y := s.Company.CopyrightYear; y < 1990 || y > 2100 {
 		errs["company.copyrightYear"] = "Enter a year such as 2024."

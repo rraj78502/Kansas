@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import SignupForm from "@/components/account/SignupForm";
 import { getContent } from "@/lib/content";
@@ -6,10 +7,11 @@ import { googleUsableHere, safeNext } from "@/lib/google";
 import { studentSignIn } from "../login/actions";
 import GoogleButton from "../login/GoogleButton";
 
-export const metadata: Metadata = {
-  title: "Create a free student account",
-  description: "Free interview practice, a document checklist that follows you, and your enquiry status in one place.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Create a Free Student Account",
+  description: "Sign up free with Google or email: keep your visa document checklist on any device and follow your enquiries with Kansas Study Consulting.",
+  path: "/account/signup",
+});
 
 export default async function StudentSignup({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = safeNext((await searchParams).next, "/account");

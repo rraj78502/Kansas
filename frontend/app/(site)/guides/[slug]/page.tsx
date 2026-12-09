@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import RelatedLinks from "@/components/RelatedLinks";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbGraph, ogImage, orgId, pageMeta } from "@/lib/seo";
+import { siteUrl } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CtaBand from "@/components/CtaBand";
@@ -12,7 +16,13 @@ const day = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const g = await getGuide((await params).slug);
   if (!g) return {};
-  return { title: g.guide.title, description: g.guide.summary || undefined, alternates: { canonical: `/guides/${g.guide.slug}` } };
+  return pageMeta({
+    title: g.guide.title,
+    description: g.guide.summary || `${g.guide.title}: a guide for Nepali students from Kansas Study Consulting.`,
+    path: `/guides/${g.guide.slug}`,
+    type: "article",
+    modifiedTime: g.guide.updatedAt,
+  });
 }
 
 export default async function GuidePage({ params }: Props) {
@@ -35,6 +45,27 @@ export default async function GuidePage({ params }: Props) {
           </ol>
           <h1>{guide.title}</h1>
           {guide.summary && <p>{guide.summary}</p>}
+          <JsonLd
+            data={[
+              breadcrumbGraph([
+                { name: "Home", path: "/" },
+                { name: "Guides", path: "/guides" },
+                { name: guide.title, path: `/guides/${guide.slug}` },
+              ]),
+              {
+                "@context": "https://schema.org",
+                "@type": "Article",
+                headline: guide.title,
+                ...(guide.summary && { description: guide.summary }),
+                dateModified: guide.updatedAt,
+                mainEntityOfPage: `${siteUrl}/guides/${guide.slug}`,
+                image: `${siteUrl}${ogImage.url}`,
+                author: { "@id": orgId },
+                publisher: { "@id": orgId },
+                ...(sources.length > 0 && { citation: sources.map((src) => src.url) }),
+              },
+            ]}
+          />
           <p className="guide-hero-meta">
             {Math.max(1, Math.round(words / 200))} min read
             {guide.verifiedOn ? (
@@ -78,6 +109,7 @@ export default async function GuidePage({ params }: Props) {
         </div>
       </section>
       <CtaBand />
+      <RelatedLinks current="/guides/x" />
     </>
   );
 }

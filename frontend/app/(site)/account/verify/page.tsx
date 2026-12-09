@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { VerifyEmail } from "@/components/account/AuthSteps";
 
-export const metadata: Metadata = { title: "Confirming your email", robots: { index: false } };
+export const metadata: Metadata = { title: "Confirming your email", robots: { index: false }, alternates: { canonical: "/account/verify" } };
 
 export default function Page() {
   return (

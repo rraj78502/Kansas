@@ -51,7 +51,7 @@ export default function StudentsPage() {
     try {
       const updated = await adminApi<AdminStudent>(`/students/${s.id}`, {
         method: "PUT",
-        body: { name: s.name, country: s.country, course: s.course, photo: s.photo, published: !s.published },
+        body: { name: s.name, country: s.country, course: s.course, photo: s.photo, quote: s.quote, published: !s.published },
       });
       setItems((list) => list!.map((x) => (x.id === s.id ? updated : x)));
     } catch (e) {
@@ -176,6 +176,7 @@ function StudentEditor({
   const [name, setName] = useState(student?.name ?? "");
   const [country, setCountry] = useState(student?.country ?? "");
   const [course, setCourse] = useState(student?.course ?? "");
+  const [quote, setQuote] = useState(student?.quote ?? "");
   const [published, setPublished] = useState(student?.published ?? true);
   const [removePhoto, setRemovePhoto] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -199,7 +200,7 @@ function StudentEditor({
         const blob = await cropper.current?.export();
         if (blob) photo = await adminUpload(blob);
       }
-      const body = { name, country, course, photo, published };
+      const body = { name, country, course, photo, quote, published };
       if (student) await adminApi(`/students/${student.id}`, { method: "PUT", body });
       else await adminApi("/students", { method: "POST", body });
       onSaved();
@@ -260,6 +261,12 @@ function StudentEditor({
             <input id="s-course" value={course} onChange={(e) => setCourse(e.target.value)} placeholder="e.g. Master in Information Technology" />
             {errors.course && <p className="field-error">{errors.course}</p>}
           </div>
+        </div>
+        <div className="field">
+          <label htmlFor="s-quote">What the student said (optional)</label>
+          <textarea id="s-quote" rows={3} maxLength={600} value={quote} onChange={(e) => setQuote(e.target.value)} aria-invalid={!!errors.quote} />
+          <p className="hint">Only the student&apos;s real words, with their permission. Shown on the website and to search engines as a review.</p>
+          {errors.quote && <p className="field-error">{errors.quote}</p>}
         </div>
         <label className="toggle">
           <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} />

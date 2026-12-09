@@ -175,3 +175,11 @@ Logs: `sudo journalctl -u kansas-api -u kansas-web -f`.
 cd backend && go test ./...          # add TEST_DATABASE_URL=postgres://... (a throwaway database) to run the admin integration test
 cd frontend && npm run lint && npm run build
 ```
+
+## SEO
+
+- **Titles, descriptions, canonical URLs, Open Graph and Twitter Cards** come from `pageMeta()` in `frontend/lib/seo.ts`; every public page calls it. The sharing image is `frontend/public/og-image.png` (1200×630).
+- **Structured data (JSON-LD):** Organization, LocalBusiness and WebSite on every page (from the company settings); BreadcrumbList on inner pages; FAQPage on `/visa` (questions in `visaFaqs`, `frontend/lib/site.ts`, shown on the page too); Article on guides; Review for each success story that has the student's own words (the "What the student said" box in Admin → Success stories).
+- **Opening hours** for search engines are set in Admin → Settings → Company details. Phone and opening hours are left out of the markup until they're filled in.
+- **sitemap.xml** gives each page's last-modified date: the later of when its code last changed in git (worked out at build time in `next.config.ts`) and when its admin-edited content changed.
+- **robots.txt** lets every crawler in, except the admin panel, the API and students' signed-in pages.

@@ -128,3 +128,42 @@ export const visaHighlights = [
 ];
 
 export const flagUrl = (code: CountryCode, width = 640) => `https://flagcdn.com/w${width}/${code}.png`;
+
+/** Visa page FAQ. The same text is shown on the page and given to search
+ *  engines as FAQPage structured data, so keep answers factual. */
+export type Faq = { q: string; a: string; link?: { href: string; label: string } };
+
+export const visaFaqs: Faq[] = [
+  {
+    q: "Which countries do you help with student visas?",
+    a: "We help Nepali students with student visas for the United Kingdom, the USA, Australia, Canada and India, from choosing a course and university to lodging the visa application.",
+    link: { href: "/abroad", label: "Compare study destinations" },
+  },
+  {
+    q: "Is the first consultation free?",
+    a: "Yes. Your first consultation is free, at our office in Lokanthali, Bhaktapur, or by sending an enquiry online.",
+    link: { href: "/contact", label: "Book a free consultation" },
+  },
+  {
+    q: "What documents do I need for a student visa?",
+    a: "It depends on the country, but most applications need a valid passport, an offer from your university (a CAS for the UK, an I-20 for the USA or a CoE for Australia), academic certificates and transcripts, English test results and proof that you can pay your fees and living costs. We give you a checklist for your exact visa.",
+    link: { href: "/tools/document-checklist", label: "Open the free document checklist" },
+  },
+  {
+    q: "How much money do I need to show for a student visa?",
+    a: "Each country sets its own rules. You usually need to show your unpaid tuition fees plus a set amount for living costs, held for a minimum period. Our free funding calculator works this out for UK and Australian student visas, in Nepali rupees too.",
+    link: { href: "/tools/funding-calculator", label: "Use the funding calculator" },
+  },
+  {
+    q: "How long does a student visa take?",
+    a: "Processing times are set by each embassy or immigration department and change through the year. Apply as soon as you have your CAS, I-20 or CoE; we check the current official processing times for your country when we prepare your file.",
+  },
+  {
+    q: "Do you help with visa interviews?",
+    a: "Yes. We run one-to-one mock interviews so you know the kind of questions to expect, such as UK pre-CAS and credibility interviews and the US F-1 interview, and can answer them clearly and honestly.",
+  },
+  {
+    q: "Can you guarantee my visa?",
+    a: "No one can honestly guarantee a visa: the decision is always made by the embassy or immigration authority. What we do is make sure your application is complete, accurate and well prepared, which gives you the best chance.",
+  },
+];

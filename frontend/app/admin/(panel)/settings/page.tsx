@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import OpeningHoursEditor from "@/components/admin/OpeningHoursEditor";
 import { AdminApiError, adminApi, formatDateTime, type AdminSettings, type SettingsResponse } from "@/lib/admin";
 
 type Errors = Record<string, string>;
@@ -156,8 +157,9 @@ export default function SettingsPage() {
             {field("company.address", "Office address", { required: true })}
             <div className="form-row">
               {field("company.mapQuery", "Map location", { hint: "What to search on Google Maps for the Contact page map, e.g. the address or business name." })}
-              {field("company.officeHours", "Office hours", { placeholder: "Sun–Fri, 10am–5pm", hint: "Leave empty to hide." })}
+              {field("company.officeHours", "Office hours", { placeholder: "Sun–Fri, 10am–5pm", hint: "Shown on the Contact page. Leave empty to hide." })}
             </div>
+            <OpeningHoursEditor value={form.company.openingHours ?? []} onChange={(v) => set("company.openingHours", v)} errors={errors} />
           </section>
 
           <section className="panel" id="social">

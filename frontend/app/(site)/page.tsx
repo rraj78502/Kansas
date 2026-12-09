@@ -1,13 +1,25 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Counter from "@/components/Counter";
 import CtaBand from "@/components/CtaBand";
 import Icon from "@/components/Icon";
+import RelatedLinks from "@/components/RelatedLinks";
 import Reveal from "@/components/Reveal";
 import SearchForm from "@/components/SearchForm";
 import Testimonials from "@/components/Testimonials";
 import { getContent } from "@/lib/content";
+import JsonLd from "@/components/JsonLd";
+import { pageMeta, reviewsGraph } from "@/lib/seo";
 import { countries, flagUrl, processSteps } from "@/lib/site";
+
+export const metadata: Metadata = pageMeta({
+  title: "Kansas Study Consulting | Study Abroad from Nepal - UK, USA, Australia, Canada",
+  absolute: true,
+  description:
+    "Free study abroad counselling in Lokanthali, Bhaktapur. We help Nepali students choose a course and get a student visa for the UK, USA, Australia and Canada.",
+  path: "/",
+});
 
 export default async function HomePage() {
   const { settings, students } = await getContent();
@@ -101,6 +113,7 @@ export default async function HomePage() {
             <p>Real Kansas students who received their visas and are now studying abroad.</p>
           </Reveal>
           <Testimonials students={students} />
+          <JsonLd data={reviewsGraph(students)} />
         </div>
       </section>
       )}
@@ -123,11 +136,15 @@ export default async function HomePage() {
           <div style={{ textAlign: "center", marginTop: "2.5rem" }}>
             <Link href="/about" className="btn btn-ghost">
               <Icon name="globe" size={18} /> More about us
+            </Link>{" "}
+            <Link href="/visa#faq" className="btn btn-ghost">
+              <Icon name="shield" size={18} /> Student visa questions
             </Link>
           </div>
         </div>
       </section>
 
+      <RelatedLinks current="/" />
       <CtaBand />
     </>
   );

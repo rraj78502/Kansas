@@ -1,25 +1,28 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { Suspense } from "react";
 import EnquiryForm from "@/components/EnquiryForm";
 import Icon from "@/components/Icon";
+import RelatedLinks from "@/components/RelatedLinks";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import Social from "@/components/Social";
 import { getContent } from "@/lib/content";
 import { mapEmbedUrl, telHref } from "@/lib/format";
 
-export const metadata: Metadata = {
-  title: "Contact Us",
+export const metadata: Metadata = pageMeta({
+  title: "Contact Kansas Study Consulting | Free Counselling, Lokanthali Bhaktapur",
+  absolute: true,
   description:
-    "Get in touch with Kansas Study Consulting in Lokanthali, Bhaktapur. Book free study-abroad counselling or ask about your visa.",
-  alternates: { canonical: "/contact" },
-};
+    "Visit Kansas Study Consulting in Lokanthali, Bhaktapur, or send an enquiry online. Book free study abroad counselling or ask about your student visa.",
+  path: "/contact",
+});
 
 export default async function ContactPage() {
   const { company, social } = (await getContent()).settings;
   return (
     <>
-      <PageHero title="Contact Us" crumb="Contact Us" lead="Visit our office, send us a message or reach us on social media." />
+      <PageHero path="/contact" title="Contact Us" crumb="Contact Us" lead="Visit our office, send us a message or reach us on social media." />
       <section className="section" id="enquiry">
         <div className="container contact-grid">
           <Reveal>
@@ -91,6 +94,7 @@ export default async function ContactPage() {
           />
         </div>
       </section>
+      <RelatedLinks current="/contact" />
     </>
   );
 }

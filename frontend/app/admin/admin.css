@@ -325,3 +325,13 @@
 .admin .admin-chat-msg.user { justify-self: end; background: #e0f2fe; }
 .admin .admin-chat-msg .who { display: block; font-size: 0.78rem; color: var(--a-ink-3); font-weight: 700; margin-bottom: 0.3rem; }
 .admin .admin-chat-msg p { margin: 0; white-space: pre-wrap; }
+
+/* Opening hours editor */
+.hours-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 0.6rem 0; border-bottom: 1px solid var(--a-border, #e2e8f0); }
+.hours-row input[type="time"] { width: auto; }
+.hours-row .field-error { flex-basis: 100%; margin: 0; }
+.day-picks { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.day-pick { display: inline-flex; align-items: center; padding: 0.3rem 0.6rem; border: 1px solid var(--a-border, #cbd5e1); border-radius: 999px; font-size: 0.85rem; cursor: pointer; user-select: none; }
+.day-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.day-pick.on { background: #0e7490; border-color: #0e7490; color: #fff; }
+.day-pick:focus-within { outline: 2px solid #0e7490; outline-offset: 2px; }

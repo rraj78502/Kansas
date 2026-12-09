@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ForgotPassword } from "@/components/account/AuthSteps";
 
-export const metadata: Metadata = { title: "Forgot your password?", robots: { index: false } };
+export const metadata: Metadata = { title: "Forgot your password?", robots: { index: false }, alternates: { canonical: "/account/forgot" } };
 
 export default function Page() {
   return (
