@@ -164,8 +164,27 @@ func TestAnalytics(t *testing.T) {
 		t.Fatalf("realtime: %v", out)
 	}
 
+	// With lookups off the raw IP is never stored.
+	noGeo := httptest.NewServer(New(st, Config{TrustProxy: true}, slog.New(slog.NewTextHandler(io.Discard, nil))).Handler())
+	defer noGeo.Close()
+	req, _ := http.NewRequest("POST", noGeo.URL+"/api/track", strings.NewReader(`{"path":"/no-geo"}`))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("User-Agent", chrome)
+	req.Header.Set("X-Forwarded-For", "162.158.1.1")
+	req.Header.Set("CF-Connecting-IP", "9.9.9.9")
+	req.Header.Set("CF-IPCountry", "DE")
+	if res, err := http.DefaultClient.Do(req); err != nil || res.StatusCode != 204 {
+		t.Fatalf("track without lookups: %v", err)
+	}
+	var rawIP *string
+	var country string
+	st.Pool().QueryRow(ctx, `SELECT ip, country FROM visitor_logs WHERE page_url = '/no-geo'`).Scan(&rawIP, &country) //nolint:errcheck
+	if rawIP != nil || country != "DE" {
+		t.Fatalf("no-lookup visit: ip %v country %q", rawIP, country)
+	}
+
 	future := time.Now().Add(time.Hour)
-	if n, err := st.PurgeVisits(ctx, future, future); err != nil || n != 5 {
+	if n, err := st.PurgeVisits(ctx, future, future); err != nil || n != 6 {
 		t.Fatalf("purge: %d %v", n, err)
 	}
 }

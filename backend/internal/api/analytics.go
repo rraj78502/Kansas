@@ -178,7 +178,8 @@ func (s *Server) track(w http.ResponseWriter, r *http.Request) {
 	if len(v.UserAgent) > 400 {
 		v.UserAgent = v.UserAgent[:400]
 	}
-	if parsed := net.ParseIP(ip); parsed != nil && parsed.IsGlobalUnicast() && !parsed.IsPrivate() {
+	// The raw IP is kept only for the background lookup, so not at all when lookups are off.
+	if parsed := net.ParseIP(ip); s.cfg.GeoIPURL != "" && parsed != nil && parsed.IsGlobalUnicast() && !parsed.IsPrivate() {
 		v.IP = ip
 	}
 	if s.fromCloudflare(r) {
