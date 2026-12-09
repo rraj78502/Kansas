@@ -137,7 +137,9 @@ async function fetchJSON<T>(path: string): Promise<T | null> {
 
 export async function getContent(): Promise<SiteContent> {
   try {
-    return (await fetchJSON<SiteContent>("/api/content")) ?? fallback;
+    const data = await fetchJSON<Partial<SiteContent>>("/api/content");
+    // Fill anything an older API doesn't send yet.
+    return data ? { ...fallback, ...data } : fallback;
   } catch {
     return fallback;
   }
