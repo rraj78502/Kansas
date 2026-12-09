@@ -54,6 +54,19 @@ Staff sign in at `/admin` to:
 
 Saved changes show on the website within a few seconds: the API stores them in PostgreSQL and tells the website to refresh (`REVALIDATE_URL` + `REVALIDATE_SECRET`, which must match the website's `REVALIDATE_SECRET`). If the API is down, the website keeps serving the last content it had.
 
+### Sign in with Google
+
+Admins can sign in with Google instead of a password. NextAuth (in the website) handles the Google sign-in; the website then asks the API, server to server (`/api/internal/google-session`, protected by `INTERNAL_API_SECRET` and blocked at the proxy), to start a normal admin session. Only Google accounts whose verified email matches an admin user get in, and after the first sign-in the admin is tied to that Google account.
+
+Setup (website environment): `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_URL=https://kansas.edu.np/api/auth`, and the same `INTERNAL_API_SECRET` as the API. In Google Cloud Console, the OAuth client's authorised redirect URI must be `https://kansas.edu.np/api/auth/callback/google`. Google requires HTTPS on a real domain, so the button only appears when the panel is opened at the `AUTH_URL` address. To let someone sign in with Google, add their Google email under **Admin users**.
+
+### Push notifications
+
+Visitors can tap **Get notified on this device** in the footer (Firebase Cloud Messaging; needs HTTPS). Staff write and send notifications under **Website → Notifications**, see a preview, and get a delivery report; devices that unsubscribed are removed automatically.
+
+- Website: `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID` (Firebase console → Project settings → Your apps), optional `FIREBASE_VAPID_KEY`. The service worker is served from `/firebase-messaging-sw.js`.
+- API (to send): `FCM_SERVICE_ACCOUNT_FILE`, the path to a service account key (Firebase console → Project settings → Service accounts → Generate new private key). Keep it readable only by the API user.
+
 ### Email alerts for new enquiries
 
 Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `SMTP_FROM` for the API, then add recipients under **Company settings → Email alerts** and use **Send a test email**. With Gmail: host `smtp.gmail.com`, port `587`, the Gmail address as username, and an [app password](https://myaccount.google.com/apppasswords) (needs 2-step verification). Replying to an alert answers the student directly.
@@ -97,6 +110,8 @@ With Docker: `docker compose run --rm -T api create-admin -email you@example.com
 | `GET` `POST` · `PUT` `DELETE` | `/api/admin/students`, `/api/admin/students/{id}` | Students; `POST /api/admin/students/reorder` with `ids` |
 | `POST` | `/api/admin/uploads` | Upload a JPEG/PNG (multipart `file`, header `X-Requested-With: kansas-admin`) |
 | `GET` · `GET` `PUT` | `/api/admin/pages`, `/api/admin/pages/{slug}` | Footer pages |
+| `POST` | `/api/push/subscribe` · `/api/push/unsubscribe` | Browser push opt-in/out: `token` |
+| `GET` · `POST` | `/api/admin/push`, `/api/admin/push/send` | Subscriber count and history; send `title`, `body`, optional `link` |
 
 Public form endpoints are rate limited per visitor (10 per 10 minutes) and use a hidden honeypot field to drop simple spam bots. Set `TRUST_PROXY=true` only when a reverse proxy that sets `X-Forwarded-For` (Caddy, Nginx) is in front of the site.
 
@@ -106,7 +121,7 @@ Day-to-day content is edited in the admin panel (see above). Fixed structure liv
 
 ## Live server (EC2)
 
-Nginx on port 80 sends `/api/` to the Go API (`kansas-api`, port 8080) and everything else to Next.js (`kansas-web`, port 3000). Config files are in `deploy/`; secrets live in `/etc/kansas/api.env` and `/etc/kansas/web.env` (not in git).
+Nginx on port 80 sends `/api/` to the Go API (`kansas-api`, port 8080) and everything else to Next.js (`kansas-web`, port 3000). Config files are in `deploy/`; secrets live in `/etc/kansas/api.env` and `/etc/kansas/web.env` (not in git). For local development the website reads `frontend/.env.local` (git-ignored; see `frontend/.env.example`).
 
 **Deploy an update** (pulls, builds, restarts, checks; migrations run on API start):
 

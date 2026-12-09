@@ -6,12 +6,14 @@ type Props = {
   title: string;
   message: string;
   confirmLabel?: string;
+  busyLabel?: string;
+  tone?: "danger" | "primary";
   busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
 
-export default function ConfirmDialog({ title, message, confirmLabel = "Delete", busy, onConfirm, onCancel }: Props) {
+export default function ConfirmDialog({ title, message, confirmLabel = "Delete", busyLabel = "Deleting…", tone = "danger", busy, onConfirm, onCancel }: Props) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     cancelRef.current?.focus();
@@ -29,8 +31,8 @@ export default function ConfirmDialog({ title, message, confirmLabel = "Delete",
           <button ref={cancelRef} className="btn btn-light" onClick={onCancel} disabled={busy}>
             Cancel
           </button>
-          <button className="btn btn-danger" onClick={onConfirm} disabled={busy}>
-            {busy ? "Deleting…" : confirmLabel}
+          <button className={`btn btn-${tone}`} onClick={onConfirm} disabled={busy}>
+            {busy ? busyLabel : confirmLabel}
           </button>
         </div>
       </div>

@@ -1,59 +1,26 @@
-"use client";
+import { headers } from "next/headers";
+import { googleEnabled } from "@/auth";
 
-import { useState } from "react";
-import { AdminApiError, adminApi } from "@/lib/admin";
+// Google only sends people back to the registered address (AUTH_URL), so offer
+// the button only when the panel is opened there.
+async function googleUsableHere() {
+  if (!googleEnabled) return false;
+  const authUrl = process.env.AUTH_URL;
+  if (!authUrl) return true;
+  const h = await headers();
+  const host = (h.get("x-forwarded-host") ?? h.get("host") ?? "").split(",")[0].trim().toLowerCase();
+  return host === new URL(authUrl).host.toLowerCase();
+}
+import LoginForm from "./LoginForm";
 
-export default function LoginPage() {
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+const errors: Record<string, string> = {
+  "not-admin": "That Google account isn't an admin. Ask an existing admin to add your email under Admin users.",
+  mismatch: "This admin account is linked to a different Google account. Sign in with that account or use your password.",
+  AccessDenied: "Google couldn't confirm that account's email address.",
+};
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    setBusy(true);
-    setError("");
-    try {
-      await adminApi("/auth/login", { method: "POST", body: { email: data.email, password: data.password } });
-      const next = new URLSearchParams(window.location.search).get("next");
-      // Only follow same-site admin paths.
-      window.location.assign(next && next.startsWith("/admin") && !next.startsWith("//") ? next : "/admin");
-    } catch (err) {
-      setError(err instanceof AdminApiError ? err.message : "Login failed.");
-      setBusy(false);
-    }
-  }
-
-  return (
-    <main className="login-page">
-      <form className="login-card" onSubmit={onSubmit}>
-        <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            K
-          </span>
-          <span className="brand-text">
-            <strong>KANSAS</strong>
-            <small>Admin panel</small>
-          </span>
-        </div>
-        <h1>Sign in</h1>
-        <p>Manage enquiries, subscribers and staff accounts.</p>
-        {error && (
-          <div className="alert alert-error" role="alert">
-            {error}
-          </div>
-        )}
-        <div className="field">
-          <label htmlFor="email">Email</label>
-          <input id="email" name="email" type="email" autoComplete="username" required autoFocus />
-        </div>
-        <div className="field">
-          <label htmlFor="password">Password</label>
-          <input id="password" name="password" type="password" autoComplete="current-password" required />
-        </div>
-        <button className="btn btn-primary" disabled={busy}>
-          {busy ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
-    </main>
-  );
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error } = await searchParams;
+  const message = error ? (errors[error] ?? "Google sign-in didn't work. Please try again, or sign in with your password.") : "";
+  return <LoginForm googleEnabled={await googleUsableHere()} initialError={message} />;
 }
