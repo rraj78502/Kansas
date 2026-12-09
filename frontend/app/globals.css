@@ -494,3 +494,4 @@ textarea { resize: vertical; }
 .related-card span:last-child { color: var(--muted); font-size: 0.9rem; }
 .related-card .icon-box { margin-bottom: 0.3rem; }
 .section-note { text-align: center; max-width: 720px; margin: 2.5rem auto 0; color: var(--muted); }
+.faq-link { display: inline-flex; align-items: center; gap: 0.3rem; }

@@ -99,7 +99,9 @@ export default async function VisaPage() {
                   {f.link && (
                     <>
                       {" "}
-                      <Link href={f.link.href}>{f.link.label} →</Link>
+                      <Link href={f.link.href} className="faq-link">
+                        {f.link.label} <Icon name="arrow" size={14} />
+                      </Link>
                     </>
                   )}
                 </p>
