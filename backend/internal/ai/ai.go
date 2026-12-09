@@ -50,11 +50,14 @@ func (c *Client) Configured() bool { return c != nil }
 func (c *Client) params(system string, turns []Turn, maxTokens int64, effort anthropic.BetaOutputConfigEffort) anthropic.BetaMessageNewParams {
 	msgs := make([]anthropic.BetaMessageParam, 0, len(turns))
 	for _, t := range turns {
-		role := anthropic.BetaMessageParamRoleUser
+		block := anthropic.NewBetaTextBlock(t.Text)
 		if t.Role == "assistant" {
-			role = anthropic.BetaMessageParamRoleAssistant
+			msgs = append(msgs, anthropic.BetaMessageParam{OfAssistant: &anthropic.BetaAssistantMessageParam{
+				Content: []anthropic.BetaContentBlockParamUnion{block},
+			}})
+		} else {
+			msgs = append(msgs, anthropic.NewBetaUserMessage(block))
 		}
-		msgs = append(msgs, anthropic.BetaMessageParam{Role: role, Content: []anthropic.BetaContentBlockParamUnion{anthropic.NewBetaTextBlock(t.Text)}})
 	}
 	return anthropic.BetaMessageNewParams{
 		Model:     c.model,

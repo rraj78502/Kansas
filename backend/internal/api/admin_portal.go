@@ -108,7 +108,7 @@ func (s *Server) createQuestion(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) updateQuestion(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathID(r)
+	id, ok := idParam(r)
 	if !ok {
 		http.NotFound(w, r)
 		return
@@ -130,7 +130,7 @@ func (s *Server) updateQuestion(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) deleteQuestion(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathID(r)
+	id, ok := idParam(r)
 	if !ok {
 		http.NotFound(w, r)
 		return
@@ -154,7 +154,7 @@ func (s *Server) adminStudentAccounts(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) adminStudentAccount(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathID(r)
+	id, ok := idParam(r)
 	if !ok {
 		http.NotFound(w, r)
 		return
@@ -183,7 +183,7 @@ func (s *Server) adminStudentAccount(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) adminDeleteStudentAccount(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathID(r)
+	id, ok := idParam(r)
 	if !ok {
 		http.NotFound(w, r)
 		return

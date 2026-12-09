@@ -30,7 +30,7 @@ type fakeClaude struct {
 var questionIDRe = regexp.MustCompile(`questionId=(\d+)`)
 
 func (f *fakeClaude) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/v1/messages" || r.Header.Get("X-Api-Key") != "test-key" {
+	if r.URL.Path != "/v1/messages" || (r.Header.Get("X-Api-Key") != "test-key" && r.Header.Get("Authorization") != "Bearer test-key") {
 		http.Error(w, `{"type":"error","error":{"type":"not_found_error","message":"no"}}`, 404)
 		return
 	}
@@ -205,8 +205,11 @@ func TestStudentPortal(t *testing.T) {
 	var scored map[string]any
 	waitFor(t, "scoring", func() bool {
 		_, scored = stu.call("GET", "/api/student/practice/"+id, "")
-		return scored["status"] == "scored"
+		return scored["status"] == "scored" || scored["status"] == "failed"
 	})
+	if scored["status"] != "scored" {
+		t.Fatalf("scoring failed: %v", scored["error"])
+	}
 	result := scored["result"].(map[string]any)
 	// content 6/7/8 cycling, communication 7, language clamped from 15 to 10
 	if result["overall"].(float64) < 7.5 || result["overall"].(float64) > 8.5 || len(result["answers"].([]any)) != fullMockQuestions {
@@ -264,7 +267,12 @@ func TestStudentPortal(t *testing.T) {
 		t.Fatalf("history: %d %v", code, hist)
 	}
 	claude.mu.Lock()
-	chatReq := claude.requests[0]
+	var chatReq map[string]any
+	for _, r := range claude.requests {
+		if r["stream"] == true {
+			chatReq = r
+		}
+	}
 	claude.mu.Unlock()
 	if sys, _ := json.Marshal(chatReq["system"]); !strings.Contains(string(sys), "£1203 a month outside London") && !strings.Contains(string(sys), "£1203 a month elsewhere") {
 		t.Fatalf("system prompt missing figures: %s", sys)

@@ -40,13 +40,13 @@ var interviewKinds = []InterviewKind{
 		Categories: []InterviewCat{{Key: "course", Label: "Course and university"}, {Key: "money", Label: "Money and funding"},
 			{Key: "plans", Label: "Plans after study"}, {Key: "background", Label: "Your background"}, {Key: "application", Label: "Application and English"}}},
 	{Key: "uk_visa", Name: "UK visa (UKVI) interview", Country: "gb",
-		About: "The Home Office credibility interview after you apply for a Student visa.",
+		About:      "The Home Office credibility interview after you apply for a Student visa.",
 		Categories: []InterviewCat{{Key: "intent", Label: "Study intentions"}, {Key: "money", Label: "Money and funding"}, {Key: "circumstances", Label: "Your circumstances"}}},
 	{Key: "au_gs", Name: "Australia Genuine Student", Country: "au",
-		About: "Questions that test whether you are a genuine student, as in the GS assessment.",
+		About:      "Questions that test whether you are a genuine student, as in the GS assessment.",
 		Categories: []InterviewCat{{Key: "intent", Label: "Study intentions"}, {Key: "money", Label: "Money and funding"}, {Key: "circumstances", Label: "Your circumstances"}}},
 	{Key: "us_f1", Name: "USA F-1 visa interview", Country: "us",
-		About: "The short consular interview for a US student visa.",
+		About:      "The short consular interview for a US student visa.",
 		Categories: []InterviewCat{{Key: "intent", Label: "Study intentions"}, {Key: "money", Label: "Money and funding"}, {Key: "circumstances", Label: "Your circumstances"}}},
 }
 
@@ -185,13 +185,13 @@ func (s *Server) startPractice(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, sess)
 }
 
-func pathID(r *http.Request) (int64, bool) {
+func idParam(r *http.Request) (int64, bool) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	return id, err == nil && id > 0
 }
 
 func (s *Server) getPractice(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathID(r)
+	id, ok := idParam(r)
 	if !ok {
 		http.NotFound(w, r)
 		return
@@ -235,7 +235,7 @@ func cleanAnswers(sess store.PracticeSession, in []store.PracticeAnswer) []store
 }
 
 func (s *Server) savePracticeAnswers(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathID(r)
+	id, ok := idParam(r)
 	if !ok {
 		http.NotFound(w, r)
 		return
@@ -264,7 +264,7 @@ func (s *Server) savePracticeAnswers(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) finishPractice(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathID(r)
+	id, ok := idParam(r)
 	if !ok {
 		http.NotFound(w, r)
 		return
