@@ -92,10 +92,11 @@ p { margin: 0 0 1em; }
 
 .brand { display: flex; align-items: center; gap: 0.7rem; color: var(--navy); }
 .brand:hover { color: var(--navy); }
-.brand-mark {
-  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
-  background: linear-gradient(135deg, var(--primary), #14b8a6); color: #fff; font-weight: 800; font-size: 1.3rem;
-}
+.brand-mark { display: grid; place-items: center; flex: none; border-radius: 12px; }
+.brand-mark img { display: block; width: 64px; height: 44px; object-fit: contain; }
+/* On dark backgrounds the logo's navy lines need a light tile */
+.site-footer .brand-mark, .admin-side .brand-mark { background: #fff; padding: 6px 8px; }
+.site-footer .brand-mark img, .admin-side .brand-mark img { width: 52px; height: 36px; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
 .brand-text strong { font-size: 1.15rem; letter-spacing: 0.04em; }
 .brand-text small { font-size: 0.7rem; color: var(--muted); font-weight: 600; }

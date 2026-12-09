@@ -88,7 +88,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         <aside className={`admin-side${menuOpen ? " open" : ""}`}>
           <Link href="/admin" className="brand">
             <span className="brand-mark" aria-hidden="true">
-              K
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-mark.png" alt="" width={64} height={44} />
             </span>
             <span className="brand-text">
               <strong>KANSAS</strong>
