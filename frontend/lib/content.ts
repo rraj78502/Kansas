@@ -27,8 +27,26 @@ export type Settings = {
     heroLead: string;
     yearsExperience: number;
     agents: number;
+    stats: Stat[];
   };
   about: { headline: string; subheading: string; description: string; highlights: string[] };
+  whatsapp: { number: string; message: string };
+};
+export type Stat = { value: number; suffix: string; label: string };
+export type BlogPost = {
+  id: number;
+  slug: string;
+  title: string;
+  summary: string;
+  metaDescription: string;
+  body: string;
+  image: string;
+  imageAlt: string;
+  tags: string[];
+  published: boolean;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type Student = { id: number; name: string; country: CountryCode; course: string; photo: string; quote?: string; updatedAt?: string };
@@ -59,6 +77,7 @@ export type SiteContent = {
   guides: GuideLink[];
   guideTopics: Record<string, string>;
   features: Features;
+  recentPosts: BlogPost[];
 };
 export type Guide = {
   guide: GuideLink & { body: string; changeNote: string };
@@ -88,7 +107,7 @@ const fallback: SiteContent = {
       openingHours: [],
       copyrightYear: 2024,
     },
-    social: { facebook: "", messenger: "", whatsapp: "", viber: "", linkedin: "", instagram: "" },
+    social: { facebook: "", messenger: "", whatsapp: "", viber: "", linkedin: "", instagram: "", tiktok: "", youtube: "" },
     payments: ["Fonepay", "eSewa", "Khalti"],
     home: {
       heroEyebrow: "Study abroad consultancy · Bhaktapur",
@@ -98,7 +117,14 @@ const fallback: SiteContent = {
         "Honest counselling, the right university and complete visa support for students heading to the UK, USA, Australia, Canada and India.",
       yearsExperience: 25,
       agents: 200,
+      stats: [
+        { value: 500, suffix: "+", label: "Students Counselled" },
+        { value: 150, suffix: "+", label: "Visas Granted" },
+        { value: 4, suffix: "", label: "Countries" },
+        { value: 25, suffix: "+", label: "Partner Universities" },
+      ],
     },
+    whatsapp: { number: "", message: "Hi, I'm interested in studying abroad. Can I get free counselling?" },
     about: {
       headline: "WE MAKE A DIFFERENCE",
       subheading: "Welcome to immigration Advisory services",
@@ -113,6 +139,7 @@ const fallback: SiteContent = {
   },
   students: [],
   pages: [],
+  recentPosts: [],
   tools: {
     uk: { londonMonthly: 1570, outsideMonthly: 1203, maxMonths: 9, holdDays: 28, sourceUrl: "https://www.gov.uk/student-visa/money", verifiedOn: "2026-12-09" },
     au: { living: 29710, partner: 10394, child: 4449, sourceUrl: "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500", verifiedOn: "" },
@@ -143,8 +170,14 @@ async function fetchJSON<T>(path: string): Promise<T | null> {
 export async function getContent(): Promise<SiteContent> {
   try {
     const data = await fetchJSON<Partial<SiteContent>>("/api/content");
+    if (!data) return fallback;
     // Fill anything an older API doesn't send yet.
-    return data ? { ...fallback, ...data } : fallback;
+    const settings = { ...fallback.settings, ...data.settings } as Settings;
+    settings.home = { ...fallback.settings.home, ...settings.home };
+    settings.home.stats ??= fallback.settings.home.stats;
+    settings.whatsapp ??= fallback.settings.whatsapp;
+    settings.social = { ...fallback.settings.social, ...settings.social };
+    return { ...fallback, ...data, settings };
   } catch {
     return fallback;
   }
@@ -165,6 +198,26 @@ export async function getGuide(slug: string): Promise<Guide | null> {
   if (!/^[a-z0-9-]{1,80}$/.test(slug)) return null;
   try {
     return await fetchJSON<Guide>(`/api/guides/${slug}`);
+  } catch {
+    return null;
+  }
+}
+
+/** Published blog posts (without bodies), newest first. */
+export async function getBlogPosts(tag = ""): Promise<BlogPost[]> {
+  if (tag && !/^[a-z0-9-]{1,30}$/.test(tag)) return [];
+  try {
+    return (await fetchJSON<{ items: BlogPost[] }>(`/api/blog${tag ? `?tag=${tag}` : ""}`))?.items ?? [];
+  } catch {
+    return [];
+  }
+}
+
+/** A published blog post, or null. */
+export async function getBlogPost(slug: string): Promise<{ post: BlogPost; minutes: number } | null> {
+  if (!/^[a-z0-9-]{1,80}$/.test(slug)) return null;
+  try {
+    return await fetchJSON<{ post: BlogPost; minutes: number }>(`/api/blog/${slug}`);
   } catch {
     return null;
   }

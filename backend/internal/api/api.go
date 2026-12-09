@@ -92,6 +92,7 @@ func (s *Server) Handler() http.Handler {
 	// Public
 	mux.HandleFunc("GET /healthz", s.health)
 	mux.HandleFunc("POST /api/enquiries", s.rateLimited(s.formLimiter, s.createEnquiry))
+	mux.HandleFunc("POST /api/visa-check", s.rateLimited(s.formLimiter, s.visaCheck))
 	mux.HandleFunc("POST /api/newsletter", s.rateLimited(s.formLimiter, s.subscribe))
 	mux.HandleFunc("GET /api/content", s.publicContent)
 	mux.HandleFunc("GET /api/pages/{slug}", s.publicPage)
@@ -105,6 +106,8 @@ func (s *Server) Handler() http.Handler {
 
 	// Guides and the AI counsellor
 	mux.HandleFunc("GET /api/guides/{slug}", s.publicGuide)
+	mux.HandleFunc("GET /api/blog", s.publicBlogPosts)
+	mux.HandleFunc("GET /api/blog/{slug}", s.publicBlogPost)
 	mux.HandleFunc("POST /api/chat", s.sameOrigin(s.rateLimited(s.chatLimiter, s.chat)))
 	mux.HandleFunc("GET /api/chat/{id}", s.chatHistoryHandler)
 
@@ -181,6 +184,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/guides/{slug}", s.requireAdmin(s.adminGuide))
 	mux.HandleFunc("PUT /api/admin/guides/{slug}", s.requireAdmin(s.updateGuide))
 	mux.HandleFunc("DELETE /api/admin/guides/{slug}", s.requireAdmin(s.deleteGuide))
+	mux.HandleFunc("GET /api/admin/blog", s.requireAdmin(s.adminBlogPosts))
+	mux.HandleFunc("POST /api/admin/blog", s.requireAdmin(s.saveBlogPost))
+	mux.HandleFunc("GET /api/admin/blog/{id}", s.requireAdmin(s.adminBlogPost))
+	mux.HandleFunc("PUT /api/admin/blog/{id}", s.requireAdmin(s.saveBlogPost))
+	mux.HandleFunc("DELETE /api/admin/blog/{id}", s.requireAdmin(s.deleteBlogPost))
 	mux.HandleFunc("GET /api/admin/push", s.requireAdmin(s.adminPush))
 	mux.HandleFunc("POST /api/admin/push/send", s.requireAdmin(s.sendPush))
 

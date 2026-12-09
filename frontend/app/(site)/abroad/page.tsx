@@ -9,7 +9,7 @@ import Reveal from "@/components/Reveal";
 import { countries, flagUrl } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
-  title: "Study Abroad Programs | UK, USA, Australia, Canada from Nepal",
+  title: "Study Abroad Programs from Nepal | UK, USA, Australia, Canada Universities",
   absolute: true,
   description:
     "Compare studying in the UK, USA, Australia, Canada and India: courses, work rights and post-study options. Free advice for Nepali students from Kansas Study Consulting.",

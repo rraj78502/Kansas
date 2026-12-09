@@ -34,8 +34,15 @@ type Enquiry struct {
 	Source    string    `json:"source"`
 	Status    string    `json:"status"`
 	Notes     string    `json:"notes"`
+	Details   []Detail  `json:"details"`
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+// Detail is one extra answer on an enquiry, e.g. {"IELTS score", "6.5"}.
+type Detail struct {
+	Label string `json:"label"`
+	Value string `json:"value"`
 }
 
 // EnquiryFilter narrows ListEnquiries. Zero values mean "any".
@@ -125,6 +132,12 @@ type Store interface {
 	ContentStore
 	PushStore
 	PortalStore
+
+	ListBlogPosts(ctx context.Context, publishedOnly bool, tag string, limit int) ([]BlogPost, error)
+	GetBlogPost(ctx context.Context, slug string) (BlogPost, error)
+	GetBlogPostByID(ctx context.Context, id int64) (BlogPost, error)
+	SaveBlogPost(ctx context.Context, b BlogPost) (BlogPost, error)
+	DeleteBlogPost(ctx context.Context, id int64) error
 }
 
 // Postgres implements Store.

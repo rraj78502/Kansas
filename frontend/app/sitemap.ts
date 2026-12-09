@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getContent } from "@/lib/content";
+import { getBlogPosts, getContent } from "@/lib/content";
 import { siteUrl } from "@/lib/site";
 
 // Dates each page's code last changed (git), set at build time in next.config.ts.
@@ -11,7 +11,8 @@ const latest = (...dates: (string | null | undefined)[]) => {
 };
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { pages, guides, students, settingsUpdatedAt, features } = await getContent();
+  const [{ pages, guides, students, settingsUpdatedAt, features }, posts] = await Promise.all([getContent(), getBlogPosts()]);
+  const newestPost = posts.map((p) => p.updatedAt).sort().at(-1);
   const newestStudent = students.map((s) => s.updatedAt).sort().at(-1);
   const newestGuide = guides.map((g) => g.updatedAt).sort().at(-1);
 
@@ -24,10 +25,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     // Company details, the hero and success stories are edited in the admin panel.
-    entry("/", 1, "weekly", settingsUpdatedAt, newestStudent),
+    entry("/", 1, "weekly", settingsUpdatedAt, newestStudent, newestPost),
     entry("/about", 0.8, "monthly", settingsUpdatedAt),
     entry("/abroad", 0.9, "monthly"),
     entry("/visa", 0.9, "monthly", settingsUpdatedAt),
+    entry("/visa-check", 0.9, "monthly"),
+    entry("/blog", 0.8, "weekly", newestPost),
+    ...posts.map((p) => entry(`/blog/${p.slug}`, 0.7, "monthly", p.updatedAt)),
+    entry("/success-stories", 0.6, "monthly", newestStudent),
     entry("/contact", 0.8, "monthly", settingsUpdatedAt),
     entry("/tools", 0.7, "monthly"),
     entry("/tools/funding-calculator", 0.8, "monthly"),

@@ -2,6 +2,7 @@ package api
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -80,9 +81,18 @@ func (s *Server) publicContent(w http.ResponseWriter, r *http.Request) {
 	for _, g := range guides {
 		gl = append(gl, guideLink{g.Slug, g.Title, g.Summary, g.Topic, g.VerifiedOn, g.UpdatedAt, readingMinutes(g.Body)})
 	}
+	posts, err := s.store.ListBlogPosts(r.Context(), true, "", 3)
+	if err != nil {
+		s.serverError(w, "list posts", err)
+		return
+	}
+	for i := range posts {
+		posts[i].Body = ""
+	}
 	ai := s.aiSettings(r.Context())
 	writeJSON(w, http.StatusOK, map[string]any{
-		"settings": settings, "settingsUpdatedAt": settingsUpdated, "students": students, "pages": links,
+		"recentPosts": posts,
+		"settings":    settings, "settingsUpdatedAt": settingsUpdated, "students": students, "pages": links,
 		"tools": s.toolsSettings(r.Context()), "guides": gl, "guideTopics": guideTopics,
 		"features": map[string]bool{
 			"chat":     ai.ChatEnabled && s.cfg.AI.Configured(),
@@ -486,9 +496,9 @@ func (s *Server) notifyEnquiry(e store.Enquiry) {
 		if len(to) == 0 {
 			return
 		}
-		form := "Contact form"
-		if e.Source == "visa" {
-			form = "Free visa enquiry"
+		form := map[string]string{"visa": "Free visa enquiry", "visa-check": "Free visa eligibility check", "popup": "Free assessment popup"}[e.Source]
+		if form == "" {
+			form = "Contact form"
 		}
 		var b strings.Builder
 		fmt.Fprintf(&b, "New %s from the website.\n\n", strings.ToLower(form))
@@ -500,6 +510,12 @@ func (s *Server) notifyEnquiry(e store.Enquiry) {
 				fmt.Fprintf(&b, "%-10s %s\n", row[0]+":", row[1])
 			}
 		}
+		if len(e.Details) > 0 {
+			b.WriteString("\n")
+			for _, d := range e.Details {
+				fmt.Fprintf(&b, "%s: %s\n", d.Label, d.Value)
+			}
+		}
 		if e.Message != "" {
 			fmt.Fprintf(&b, "\nMessage:\n%s\n", e.Message)
 		}
@@ -509,7 +525,7 @@ func (s *Server) notifyEnquiry(e store.Enquiry) {
 		b.WriteString("\nReply to this email to answer the student directly.\n")
 		err = s.mailer.Send(ctx, notify.Message{
 			To: to, ReplyTo: e.Email,
-			Subject: fmt.Sprintf("New enquiry: %s (%s)", e.Name, form),
+			Subject: fmt.Sprintf("New enquiry: %s (%s)", cmp.Or(e.Name, e.Email), form),
 			Body:    b.String(),
 		})
 		if err != nil {

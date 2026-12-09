@@ -9,12 +9,12 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-const enquiryCols = `id, name, email, phone, message, course, country, visa_type, source, status, notes, created_at, updated_at`
+const enquiryCols = `id, name, email, phone, message, course, country, visa_type, source, status, notes, details, created_at, updated_at`
 
 func scanEnquiry(row pgx.Row) (Enquiry, error) {
 	var e Enquiry
 	err := row.Scan(&e.ID, &e.Name, &e.Email, &e.Phone, &e.Message, &e.Course, &e.Country, &e.VisaType,
-		&e.Source, &e.Status, &e.Notes, &e.CreatedAt, &e.UpdatedAt)
+		&e.Source, &e.Status, &e.Notes, &e.Details, &e.CreatedAt, &e.UpdatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return e, ErrNotFound
 	}
@@ -23,10 +23,10 @@ func scanEnquiry(row pgx.Row) (Enquiry, error) {
 
 func (p *Postgres) CreateEnquiry(ctx context.Context, e *Enquiry) error {
 	row := p.pool.QueryRow(ctx, `
-		INSERT INTO enquiries (name, email, phone, message, course, country, visa_type, source)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+		INSERT INTO enquiries (name, email, phone, message, course, country, visa_type, source, details)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 		RETURNING `+enquiryCols,
-		e.Name, e.Email, e.Phone, e.Message, e.Course, e.Country, e.VisaType, e.Source)
+		e.Name, e.Email, e.Phone, e.Message, e.Course, e.Country, e.VisaType, e.Source, details(e.Details))
 	created, err := scanEnquiry(row)
 	if err == nil {
 		*e = created
@@ -157,4 +157,11 @@ func (p *Postgres) Stats(ctx context.Context) (Stats, error) {
 		SELECT COALESCE(NULLIF(country, ''), 'Not specified'), count(*) FROM enquiries
 		GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 8`)
 	return s, err
+}
+
+func details(d []Detail) []Detail {
+	if d == nil {
+		return []Detail{}
+	}
+	return d
 }

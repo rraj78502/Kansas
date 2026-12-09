@@ -57,8 +57,8 @@ export default function Header({ address, email, phone }: Props) {
             <Link href="/account">
               <Icon name="user" size={15} /> Student login
             </Link>
-            <Link href="/visa#enquiry" className="topbar-hide-sm">
-              Free Visa Enquiry &rarr;
+            <Link href="/contact#enquiry" className="topbar-hide-sm">
+              Book Free Counselling &rarr;
             </Link>
           </div>
         </div>
@@ -86,8 +86,8 @@ export default function Header({ address, email, phone }: Props) {
               </li>
             ))}
             <li className="nav-cta">
-              <Link className="btn btn-primary" href="/contact#enquiry">
-                Book Free Counselling
+              <Link className="btn btn-primary" href="/visa-check">
+                Free Visa Check
               </Link>
             </li>
           </ul>

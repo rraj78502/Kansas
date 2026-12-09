@@ -31,6 +31,7 @@ const groups: { title?: string; links: NavLink[] }[] = [
       { href: "/admin/students", label: "Success stories", icon: "graduation" },
       { href: "/admin/pages", label: "Pages", icon: "file" },
       { href: "/admin/notifications", label: "Notifications", icon: "bell" },
+      { href: "/admin/blog", label: "Blog", icon: "file" },
       { href: "/admin/guides", label: "Guides", icon: "book" },
     ],
   },

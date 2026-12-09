@@ -85,7 +85,7 @@ export default function EnquiryDetailPage() {
       {back}
       <div className="admin-head">
         <div>
-          <h1>{enquiry.name}</h1>
+          <h1>{enquiry.name || enquiry.email}</h1>
           <p>
             {sourceLabel(enquiry.source)} · received {formatDateTime(enquiry.createdAt)}
           </p>
@@ -129,8 +129,25 @@ export default function EnquiryDetailPage() {
             <dt>Last updated</dt>
             <dd>{formatDateTime(enquiry.updatedAt)}</dd>
           </dl>
-          <h2 style={{ marginTop: "1.5rem" }}>Message</h2>
-          {enquiry.message ? <p className="message-box">{enquiry.message}</p> : <p className="muted">No message.</p>}
+          {enquiry.details?.length > 0 && (
+            <>
+              <h2 style={{ marginTop: "1.5rem" }}>{enquiry.source === "visa-check" ? "Visa check answers" : "More details"}</h2>
+              <dl className="dl">
+                {enquiry.details.map((d) => (
+                  <div key={d.label} style={{ display: "contents" }}>
+                    <dt>{d.label}</dt>
+                    <dd>{d.value || <span className="muted">Not given</span>}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          )}
+          {(enquiry.message || (enquiry.source !== "visa-check" && enquiry.source !== "popup")) && (
+            <>
+              <h2 style={{ marginTop: "1.5rem" }}>Message</h2>
+              {enquiry.message ? <p className="message-box">{enquiry.message}</p> : <p className="muted">No message.</p>}
+            </>
+          )}
         </section>
 
         <div>
@@ -177,7 +194,7 @@ export default function EnquiryDetailPage() {
       {confirming && (
         <ConfirmDialog
           title="Delete this enquiry?"
-          message={`${enquiry.name}'s enquiry and your notes will be removed permanently. This can't be undone.`}
+          message={`${enquiry.name || enquiry.email}'s enquiry and your notes will be removed permanently. This can't be undone.`}
           busy={deleting}
           onConfirm={remove}
           onCancel={() => setConfirming(false)}

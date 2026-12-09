@@ -22,9 +22,10 @@ export type Enquiry = {
   course: string;
   country: string;
   visaType: string;
-  source: "contact" | "visa";
+  source: "contact" | "visa" | "visa-check" | "popup";
   status: EnquiryStatus;
   notes: string;
+  details: { label: string; value: string }[];
   createdAt: string;
   updatedAt: string;
 };
@@ -56,7 +57,14 @@ export const statuses: { value: EnquiryStatus; label: string }[] = [
 ];
 
 export const statusLabel = (s: string) => statuses.find((x) => x.value === s)?.label ?? s;
-export const sourceLabel = (s: string) => (s === "visa" ? "Visa enquiry" : "Contact form");
+export const sourceLabel = (s: string) =>
+  ({ visa: "Visa enquiry", "visa-check": "Free visa check", popup: "Popup (email + phone)" })[s] ?? "Contact form";
+export const sources = [
+  { value: "contact", label: "Contact form" },
+  { value: "visa", label: "Visa enquiry" },
+  { value: "visa-check", label: "Free visa check" },
+  { value: "popup", label: "Popup (email + phone)" },
+];
 
 export class AdminApiError extends Error {
   constructor(
@@ -239,3 +247,35 @@ export type AdminGuide = {
   createdAt: string;
   updatedAt: string;
 };
+
+// ---------- Blog ----------
+
+export type AdminBlogPost = {
+  id: number;
+  slug: string;
+  title: string;
+  summary: string;
+  metaDescription: string;
+  body: string;
+  image: string;
+  imageAlt: string;
+  tags: string[];
+  published: boolean;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Shrinks a photo to at most `max` px wide and re-encodes it as JPEG before upload. */
+export async function shrinkImage(file: File, max = 1600): Promise<Blob> {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, max / bmp.width);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bmp.width * scale);
+  canvas.height = Math.round(bmp.height * scale);
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Couldn't read the image."))), "image/jpeg", 0.85));
+}

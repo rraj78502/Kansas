@@ -183,3 +183,11 @@ cd frontend && npm run lint && npm run build
 - **Opening hours** for search engines are set in Admin → Settings → Company details. Phone and opening hours are left out of the markup until they're filled in.
 - **sitemap.xml** gives each page's last-modified date: the later of when its code last changed in git (worked out at build time in `next.config.ts`) and when its admin-edited content changed.
 - **robots.txt** lets every crawler in, except the admin panel, the API and students' signed-in pages.
+
+## Lead capture and blog
+
+- **Free visa check** (`/visa-check`): a four-step form (personal info, education, preferences, extra questions). Answers are saved as an enquiry with source `visa-check` and shown in Admin → Enquiries; an email goes to the addresses in Settings → Email alerts (default info.kansasconsulting@gmail.com) once SMTP is set up.
+- **Popup**: after 30 seconds on a first visit, a corner card asks for email and mobile. It is not shown again for 7 days, or ever once someone has sent their details, and never on the contact, visa check, account or assistant pages. Leads arrive as source `popup`.
+- **WhatsApp button**: set the number and pre-filled message in Settings → WhatsApp button. The number must be complete (977 + 10-digit mobile); the button is hidden while it is empty.
+- **Blog** (`/blog`, `/blog/<slug>`): written in Admin → Blog with the same text format as pages (headings, lists, bold, links), a featured image, meta description and tags. Posts carry BlogPosting structured data and Facebook, WhatsApp and Viber share buttons. The three newest appear on the homepage.
+- **Homepage numbers**: edit them in Settings → Homepage. They count up when scrolled into view.

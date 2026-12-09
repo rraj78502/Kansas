@@ -3,7 +3,7 @@
 
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://kansas.edu.np";
 
-export type SocialKey = "facebook" | "messenger" | "whatsapp" | "viber" | "linkedin" | "instagram";
+export type SocialKey = "facebook" | "messenger" | "whatsapp" | "viber" | "linkedin" | "instagram" | "tiktok" | "youtube";
 
 export const nav = [
   { href: "/", label: "Home" },
@@ -11,7 +11,7 @@ export const nav = [
   { href: "/abroad", label: "Abroad" },
   { href: "/visa", label: "Visa" },
   { href: "/tools", label: "Free Tools" },
-  { href: "/guides", label: "Guides" },
+  { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact Us" },
 ] as const;
 

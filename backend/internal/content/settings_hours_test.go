@@ -22,3 +22,14 @@ func TestOpeningHoursValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestValidWhatsApp(t *testing.T) {
+	for n, want := range map[string]bool{
+		"9779812345678": true, "97714412345": true, "447700900123": true,
+		"9779827055": false, "977982705": false, "0123456789": false, "": false,
+	} {
+		if got := ValidWhatsApp(n); got != want {
+			t.Errorf("ValidWhatsApp(%q) = %v", n, got)
+		}
+	}
+}

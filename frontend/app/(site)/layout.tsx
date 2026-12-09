@@ -1,6 +1,9 @@
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import LeadPopup from "@/components/LeadPopup";
+import WhatsAppButton from "@/components/WhatsAppButton";
 import { getContent } from "@/lib/content";
+import Icon from "@/components/Icon";
 import JsonLd from "@/components/JsonLd";
 import { siteGraph } from "@/lib/seo";
 
@@ -14,6 +17,21 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Header address={company.address} email={company.email} phone={company.phone} />
       <main id="main">{children}</main>
       <Footer content={content} />
+      {content.settings.whatsapp.number ? (
+        <WhatsAppButton number={content.settings.whatsapp.number} message={content.settings.whatsapp.message} />
+      ) : (
+        content.settings.social.whatsapp && <WhatsAppLink href={content.settings.social.whatsapp} />
+      )}
+      <LeadPopup />
     </>
+  );
+}
+
+/** Fallback when only a WhatsApp link (not a number) is set in the admin panel. */
+function WhatsAppLink({ href }: { href: string }) {
+  return (
+    <a className="chat-fab" href={href} aria-label="Chat with us on WhatsApp" target="_blank" rel="noopener noreferrer">
+      <Icon name="whatsapp" size={28} />
+    </a>
   );
 }

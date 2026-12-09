@@ -8,9 +8,11 @@ const labels: Record<SocialKey, string> = {
   viber: "Viber",
   linkedin: "LinkedIn",
   instagram: "Instagram",
+  tiktok: "TikTok",
+  youtube: "YouTube",
 };
 
-const order: SocialKey[] = ["facebook", "messenger", "whatsapp", "viber", "linkedin", "instagram"];
+const order: SocialKey[] = ["facebook", "instagram", "tiktok", "youtube", "messenger", "whatsapp", "viber", "linkedin"];
 
 /** Icons for the social links that have been filled in (admin panel → Company settings). */
 export default function Social({ links, only }: { links: Record<SocialKey, string>; only?: SocialKey[] }) {

@@ -20,6 +20,9 @@ const pageSources: Record<string, string[]> = {
   "/guides": ["app/(site)/guides/page.tsx"],
   "/counsellor": ["app/(site)/counsellor/page.tsx"],
   "/account/signup": ["app/(site)/account/signup/page.tsx"],
+  "/visa-check": ["app/(site)/visa-check/page.tsx", "components/VisaCheckForm.tsx"],
+  "/blog": ["app/(site)/blog/page.tsx"],
+  "/success-stories": ["app/(site)/success-stories/page.tsx"],
 };
 const buildTime = new Date().toISOString();
 function lastCommit(paths: string[]) {

@@ -12,7 +12,7 @@ import { faqGraph, pageMeta } from "@/lib/seo";
 import { visaFaqs, visaHighlights, visaTypes } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
-  title: "Visa Assistance Nepal | Student Visa for UK, USA, Australia, Canada",
+  title: "Student Visa Assistance Nepal | UK, USA, Australia, Canada Visa Help",
   absolute: true,
   description:
     "Student visa help in Nepal for the UK, USA, Australia and Canada: documents, funds, mock interviews and application support. Free first consultation in Bhaktapur.",

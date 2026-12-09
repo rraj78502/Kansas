@@ -17,8 +17,11 @@ export default function Footer({ content }: { content: SiteContent }) {
   const companyLinks = [
     { href: "/about", label: "About Us" },
     { href: "/contact", label: "Contact Us" },
-    { href: "/#testimonials", label: "Success Gallery" },
+    { href: "/success-stories", label: "Success Stories" },
     { href: "/visa", label: "Our Services" },
+    { href: "/visa-check", label: "Free Visa Check" },
+    { href: "/blog", label: "Blog" },
+    { href: "/guides", label: "Guides" },
     { href: "/tools", label: "Free Tools" },
     ...(content.features.chat ? [{ href: "/counsellor", label: "Ask our AI assistant" }] : []),
     ...pages("company"),
@@ -48,6 +51,11 @@ export default function Footer({ content }: { content: SiteContent }) {
                 <Icon name="mail" size={16} /> {company.email}
               </a>
             </p>
+            {social.facebook && (
+              <a className="fb-page-link" href={social.facebook} target="_blank" rel="noopener noreferrer">
+                <Icon name="facebook" size={18} /> Follow us on Facebook
+              </a>
+            )}
             <Social links={social} />
           </div>
           <div>
@@ -102,11 +110,6 @@ export default function Footer({ content }: { content: SiteContent }) {
           </span>
         </div>
       </footer>
-      {social.whatsapp && (
-        <a className="chat-fab" href={social.whatsapp} aria-label="Chat with us on WhatsApp" target="_blank" rel="noopener noreferrer">
-          <Icon name="whatsapp" />
-        </a>
-      )}
     </>
   );
 }

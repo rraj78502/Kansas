@@ -11,7 +11,7 @@ import { getContent } from "@/lib/content";
 import { mapEmbedUrl, telHref } from "@/lib/format";
 
 export const metadata: Metadata = pageMeta({
-  title: "Contact Kansas Study Consulting | Free Counselling, Lokanthali Bhaktapur",
+  title: "Contact Kansas Study Consulting | Free Counselling Lokanthali Bhaktapur",
   absolute: true,
   description:
     "Visit Kansas Study Consulting in Lokanthali, Bhaktapur, or send an enquiry online. Book free study abroad counselling or ask about your student visa.",

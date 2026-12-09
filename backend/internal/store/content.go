@@ -158,7 +158,7 @@ func (p *Postgres) ReorderStudents(ctx context.Context, ids []int64) error {
 
 func (p *Postgres) PhotoInUse(ctx context.Context, photo string) (bool, error) {
 	var used bool
-	err := p.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM students WHERE photo = $1)`, photo).Scan(&used)
+	err := p.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM students WHERE photo = $1) OR EXISTS (SELECT 1 FROM blog_posts WHERE image = $1)`, photo).Scan(&used)
 	return used, err
 }
 
