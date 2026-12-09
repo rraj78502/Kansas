@@ -100,7 +100,7 @@ export default function Footer({ content }: { content: SiteContent }) {
               </>
             )}
             <Link className="instructor-link" href="/contact?subject=Becoming%20an%20instructor#enquiry">
-              Become an Instructor &rarr;
+              Become an Instructor <Icon name="arrow" size={14} />
             </Link>
           </div>
         </div>

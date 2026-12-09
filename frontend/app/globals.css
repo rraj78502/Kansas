@@ -625,3 +625,5 @@ textarea { resize: vertical; }
 .share-btn.copy:hover { color: var(--navy); }
 .fb-page-link { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0.25rem 0 0.9rem; padding: 0.55rem 1rem; border-radius: 999px; background: #1877f2; color: #fff !important; font-weight: 700; font-size: 0.9rem; }
 .fb-page-link:hover { filter: brightness(1.1); }
+.nav-links .nav-cta .btn-primary, .nav-links .nav-cta .btn-primary:hover { color: #fff; }
+.topbar-links a, .instructor-link { display: inline-flex; align-items: center; gap: 0.3rem; }

@@ -58,7 +58,7 @@ export default function Header({ address, email, phone }: Props) {
               <Icon name="user" size={15} /> Student login
             </Link>
             <Link href="/contact#enquiry" className="topbar-hide-sm">
-              Book Free Counselling &rarr;
+              Book Free Counselling <Icon name="arrow" size={14} />
             </Link>
           </div>
         </div>
