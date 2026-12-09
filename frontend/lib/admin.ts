@@ -179,3 +179,59 @@ export type PushNotification = {
 };
 
 export type PushOverview = { configured: boolean; subscribers: number; items: PushNotification[] };
+
+// ---------- Student portal, AI and tools ----------
+
+export type ToolsFigures = import("./content").Tools;
+export type AISettings = {
+  chatEnabled: boolean;
+  chatMaxMessages: number;
+  chatDailyPerVisitor: number;
+  practiceEnabled: boolean;
+  practiceDailyPerStudent: number;
+  dailyCallLimit: number;
+};
+export type AIUsage = { feature: string; calls: number; inputTokens: number; outputTokens: number };
+export type AIOverview = { settings: AISettings; configured: boolean; model: string; today: AIUsage[]; last30Days: AIUsage[] };
+export type InterviewKindInfo = { key: string; name: string; country: string; about: string; categories: { key: string; label: string }[] };
+export type Question = { id: number; kind: string; category: string; question: string; guidance: string; active: boolean; updatedAt: string };
+export type StudentAccountRow = {
+  id: number;
+  email: string;
+  name: string;
+  picture: string;
+  phone: string;
+  destination: string;
+  studyLevel: string;
+  course: string;
+  university: string;
+  intake: string;
+  createdAt: string;
+  lastLoginAt: string | null;
+  sessions: number;
+  averageScore: number | null;
+  lastPractice: string | null;
+};
+export type ChatSummary = {
+  id: string;
+  studentName: string;
+  studentEmail: string;
+  messageCount: number;
+  preview: string;
+  createdAt: string;
+  updatedAt: string;
+  messages?: { role: "user" | "assistant"; content: string; createdAt: string }[];
+};
+export type AdminGuide = {
+  slug: string;
+  title: string;
+  summary: string;
+  topic: string;
+  body: string;
+  sources: string;
+  verifiedOn: string | null;
+  changeNote: string;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+};

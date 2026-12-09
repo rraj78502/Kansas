@@ -112,8 +112,31 @@ With Docker: `docker compose run --rm -T api create-admin -email you@example.com
 | `GET` · `GET` `PUT` | `/api/admin/pages`, `/api/admin/pages/{slug}` | Footer pages |
 | `POST` | `/api/push/subscribe` · `/api/push/unsubscribe` | Browser push opt-in/out: `token` |
 | `GET` · `POST` | `/api/admin/push`, `/api/admin/push/send` | Subscriber count and history; send `title`, `body`, optional `link` |
+| `GET` | `/api/guides/{slug}` | A published guide with its sources |
+| `POST` · `GET` | `/api/chat`, `/api/chat/{id}` | AI assistant: send `conversationId`, `message`; replies stream as server-sent events. Restore a conversation |
+| `GET` `PUT` `DELETE` | `/api/student/me` | Student profile (signed-in students, cookie `kansas_student`); `POST /api/student/logout` |
+| `GET` | `/api/student/enquiries` | Enquiries sent from the student's email (no staff notes) |
+| `GET` `PUT` | `/api/student/checklist` | Document checklist ticks: `list`, `item` or `items`, `done` |
+| `GET` `POST` | `/api/student/practice`, `/api/student/practice/options` | Practice history; start with `kind`, optional `category` |
+| `GET` · `PUT` · `POST` | `/api/student/practice/{id}`, `.../answers`, `.../finish` | A session; save answers; submit for AI scoring |
+| `GET` | `/api/student/progress` | Scores over time, overall and per topic |
+| `GET` `PUT` | `/api/admin/tools` · `/api/admin/ai` | Funding calculator figures; AI limits and usage |
+| `GET` `POST` · `PUT` `DELETE` | `/api/admin/questions`, `/api/admin/questions/{id}` | Interview question bank |
+| `GET` · `GET` `DELETE` | `/api/admin/student-accounts`, `/api/admin/student-accounts/{id}` | Student accounts with practice, checklist and enquiries |
+| `GET` | `/api/admin/chats`, `/api/admin/chats/{id}` | AI assistant conversations |
+| `GET` `POST` · `GET` `PUT` `DELETE` | `/api/admin/guides`, `/api/admin/guides/{slug}` | Guides |
 
 Public form endpoints are rate limited per visitor (10 per 10 minutes) and use a hidden honeypot field to drop simple spam bots. Set `TRUST_PROXY=true` only when a reverse proxy that sets `X-Forwarded-For` (Caddy, Nginx) is in front of the site.
+
+## Student portal and AI features
+
+- **Free tools** (`/tools`): a funding calculator for UK and Australian student visas and a document checklist. Staff keep the figures, their sources and the "last checked" dates up to date under **AI & tool figures**. Australian figures show a warning until someone confirms them.
+- **Guides** (`/guides`): each guide lists its official sources, when they were last checked and what changed. The admin list flags guides not checked for 90 days.
+- **Student accounts** (`/account`): students sign in with Google (the same OAuth client as admins). They get interview practice, progress, their checklist on any device and the status of enquiries sent from their email.
+- **Interview practice**: pre-CAS, UKVI, Australia Genuine Student and US F-1 questions from the admin-managed question bank. Students answer out loud (browser speech recognition, best in Chrome or Edge) or type, and Claude scores each answer for content, communication and language.
+- **AI assistant** (`/counsellor`): answers study-abroad questions using the company details and calculator figures; it points students to a counsellor for advice about their own case. Staff can read every conversation under **AI chats**.
+
+The AI features need `ANTHROPIC_API_KEY` on the API server; without it they are hidden. Per-chat, per-visitor, per-student and site-wide daily limits are set in the admin panel.
 
 ## Editing content
 

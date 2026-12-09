@@ -61,7 +61,33 @@ func (s *Server) publicContent(w http.ResponseWriter, r *http.Request) {
 	for _, p := range pages {
 		links = append(links, publicPage{Slug: p.Slug, Title: p.Title, Section: p.Section})
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"settings": settings, "students": students, "pages": links})
+	guides, err := s.store.ListGuides(r.Context(), true)
+	if err != nil {
+		s.serverError(w, "list guides", err)
+		return
+	}
+	type guideLink struct {
+		Slug       string    `json:"slug"`
+		Title      string    `json:"title"`
+		Summary    string    `json:"summary"`
+		Topic      string    `json:"topic"`
+		VerifiedOn *string   `json:"verifiedOn"`
+		UpdatedAt  time.Time `json:"updatedAt"`
+		Minutes    int       `json:"minutes"`
+	}
+	gl := make([]guideLink, 0, len(guides))
+	for _, g := range guides {
+		gl = append(gl, guideLink{g.Slug, g.Title, g.Summary, g.Topic, g.VerifiedOn, g.UpdatedAt, readingMinutes(g.Body)})
+	}
+	ai := s.aiSettings(r.Context())
+	writeJSON(w, http.StatusOK, map[string]any{
+		"settings": settings, "students": students, "pages": links,
+		"tools": s.toolsSettings(r.Context()), "guides": gl, "guideTopics": guideTopics,
+		"features": map[string]bool{
+			"chat":     ai.ChatEnabled && s.cfg.AI.Configured(),
+			"practice": ai.PracticeEnabled && s.cfg.AI.Configured(),
+		},
+	})
 }
 
 func (s *Server) publicPage(w http.ResponseWriter, r *http.Request) {
@@ -485,4 +511,9 @@ func (s *Server) notifyEnquiry(e store.Enquiry) {
 		}
 		s.log.Info("enquiry emailed", "enquiry", e.ID, "recipients", len(to))
 	}()
+}
+
+// readingMinutes estimates reading time at about 200 words a minute.
+func readingMinutes(body string) int {
+	return max(1, (len(strings.Fields(body))+199)/200)
 }

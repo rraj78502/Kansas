@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/rraj78502/Kansas/backend/internal/ai"
 	"github.com/rraj78502/Kansas/backend/internal/notify"
 	"github.com/rraj78502/Kansas/backend/internal/store"
 )
@@ -45,6 +46,10 @@ type Config struct {
 	// InternalSecret authenticates the website's server-to-server calls
 	// (Google sign-in). Empty disables those routes.
 	InternalSecret string
+	// AI answers the counsellor chat and scores interview practice. Nil disables both.
+	AI *ai.Client
+	// AIModel is shown in the admin panel.
+	AIModel string
 }
 
 type Server struct {
@@ -54,6 +59,7 @@ type Server struct {
 	formLimiter  *limiter
 	loginLimiter *limiter
 	pushLimiter  *limiter
+	chatLimiter  *limiter
 	mailer       notify.Mailer
 }
 
@@ -74,6 +80,7 @@ func New(s store.Store, cfg Config, log *slog.Logger) *Server {
 		formLimiter:  newLimiter(cfg.RateLimit, cfg.RateWindow),
 		loginLimiter: newLimiter(10, 15*time.Minute),
 		pushLimiter:  newLimiter(20, 10*time.Minute),
+		chatLimiter:  newLimiter(20, 5*time.Minute),
 		mailer:       cfg.Mailer,
 	}
 }
@@ -94,6 +101,28 @@ func (s *Server) Handler() http.Handler {
 
 	// Server-to-server, from the website only
 	mux.HandleFunc("POST /api/internal/google-session", s.internalOnly(s.googleSession))
+	mux.HandleFunc("POST /api/internal/student-session", s.internalOnly(s.studentSession))
+
+	// Guides and the AI counsellor
+	mux.HandleFunc("GET /api/guides/{slug}", s.publicGuide)
+	mux.HandleFunc("POST /api/chat", s.sameOrigin(s.rateLimited(s.chatLimiter, s.chat)))
+	mux.HandleFunc("GET /api/chat/{id}", s.chatHistoryHandler)
+
+	// Student portal
+	mux.HandleFunc("GET /api/student/me", s.requireStudent(s.studentMe))
+	mux.HandleFunc("PUT /api/student/me", s.requireStudent(s.updateStudentProfile))
+	mux.HandleFunc("DELETE /api/student/me", s.requireStudent(s.deleteStudentSelf))
+	mux.HandleFunc("POST /api/student/logout", s.sameOrigin(s.studentLogout))
+	mux.HandleFunc("GET /api/student/enquiries", s.requireStudent(s.studentEnquiries))
+	mux.HandleFunc("GET /api/student/checklist", s.requireStudent(s.studentChecklist))
+	mux.HandleFunc("PUT /api/student/checklist", s.requireStudent(s.setStudentChecklist))
+	mux.HandleFunc("GET /api/student/practice/options", s.requireStudent(s.practiceOptions))
+	mux.HandleFunc("GET /api/student/practice", s.requireStudent(s.listPractice))
+	mux.HandleFunc("POST /api/student/practice", s.requireStudent(s.startPractice))
+	mux.HandleFunc("GET /api/student/practice/{id}", s.requireStudent(s.getPractice))
+	mux.HandleFunc("PUT /api/student/practice/{id}/answers", s.requireStudent(s.savePracticeAnswers))
+	mux.HandleFunc("POST /api/student/practice/{id}/finish", s.requireStudent(s.finishPractice))
+	mux.HandleFunc("GET /api/student/progress", s.requireStudent(s.studentProgress))
 
 	// Admin: authentication
 	mux.HandleFunc("POST /api/admin/auth/login", s.sameOrigin(s.rateLimited(s.loginLimiter, s.login)))
@@ -128,6 +157,24 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/pages", s.requireAdmin(s.listPages))
 	mux.HandleFunc("GET /api/admin/pages/{slug}", s.requireAdmin(s.getPage))
 	mux.HandleFunc("PUT /api/admin/pages/{slug}", s.requireAdmin(s.updatePage))
+	mux.HandleFunc("GET /api/admin/tools", s.requireAdmin(s.getTools))
+	mux.HandleFunc("PUT /api/admin/tools", s.requireAdmin(s.saveTools))
+	mux.HandleFunc("GET /api/admin/ai", s.requireAdmin(s.getAI))
+	mux.HandleFunc("PUT /api/admin/ai", s.requireAdmin(s.saveAI))
+	mux.HandleFunc("GET /api/admin/questions", s.requireAdmin(s.adminQuestions))
+	mux.HandleFunc("POST /api/admin/questions", s.requireAdmin(s.createQuestion))
+	mux.HandleFunc("PUT /api/admin/questions/{id}", s.requireAdmin(s.updateQuestion))
+	mux.HandleFunc("DELETE /api/admin/questions/{id}", s.requireAdmin(s.deleteQuestion))
+	mux.HandleFunc("GET /api/admin/student-accounts", s.requireAdmin(s.adminStudentAccounts))
+	mux.HandleFunc("GET /api/admin/student-accounts/{id}", s.requireAdmin(s.adminStudentAccount))
+	mux.HandleFunc("DELETE /api/admin/student-accounts/{id}", s.requireAdmin(s.adminDeleteStudentAccount))
+	mux.HandleFunc("GET /api/admin/chats", s.requireAdmin(s.adminChats))
+	mux.HandleFunc("GET /api/admin/chats/{id}", s.requireAdmin(s.adminChat))
+	mux.HandleFunc("GET /api/admin/guides", s.requireAdmin(s.adminGuides))
+	mux.HandleFunc("POST /api/admin/guides", s.requireAdmin(s.createGuide))
+	mux.HandleFunc("GET /api/admin/guides/{slug}", s.requireAdmin(s.adminGuide))
+	mux.HandleFunc("PUT /api/admin/guides/{slug}", s.requireAdmin(s.updateGuide))
+	mux.HandleFunc("DELETE /api/admin/guides/{slug}", s.requireAdmin(s.deleteGuide))
 	mux.HandleFunc("GET /api/admin/push", s.requireAdmin(s.adminPush))
 	mux.HandleFunc("POST /api/admin/push/send", s.requireAdmin(s.sendPush))
 

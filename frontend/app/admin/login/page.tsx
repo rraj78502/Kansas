@@ -1,16 +1,4 @@
-import { headers } from "next/headers";
-import { googleEnabled } from "@/auth";
-
-// Google only sends people back to the registered address (AUTH_URL), so offer
-// the button only when the panel is opened there.
-async function googleUsableHere() {
-  if (!googleEnabled) return false;
-  const authUrl = process.env.AUTH_URL;
-  if (!authUrl) return true;
-  const h = await headers();
-  const host = (h.get("x-forwarded-host") ?? h.get("host") ?? "").split(",")[0].trim().toLowerCase();
-  return host === new URL(authUrl).host.toLowerCase();
-}
+import { googleUsableHere } from "@/lib/google";
 import LoginForm from "./LoginForm";
 
 const errors: Record<string, string> = {

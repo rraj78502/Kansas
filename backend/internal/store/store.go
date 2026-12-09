@@ -124,6 +124,7 @@ type Store interface {
 
 	ContentStore
 	PushStore
+	PortalStore
 }
 
 // Postgres implements Store.

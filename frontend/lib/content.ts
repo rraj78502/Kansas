@@ -32,7 +32,35 @@ export type Settings = {
 
 export type Student = { id: number; name: string; country: CountryCode; course: string; photo: string };
 export type PageLink = { slug: string; title: string; section: "company" | "related" };
-export type SiteContent = { settings: Settings; students: Student[]; pages: PageLink[] };
+export type Tools = {
+  uk: { londonMonthly: number; outsideMonthly: number; maxMonths: number; holdDays: number; sourceUrl: string; verifiedOn: string };
+  au: { living: number; partner: number; child: number; sourceUrl: string; verifiedOn: string };
+  rates: { gbp: number; aud: number; asOf: string };
+};
+export type GuideLink = {
+  slug: string;
+  title: string;
+  summary: string;
+  topic: string;
+  verifiedOn: string | null;
+  updatedAt: string;
+  minutes: number;
+};
+export type Features = { chat: boolean; practice: boolean };
+export type SiteContent = {
+  settings: Settings;
+  students: Student[];
+  pages: PageLink[];
+  tools: Tools;
+  guides: GuideLink[];
+  guideTopics: Record<string, string>;
+  features: Features;
+};
+export type Guide = {
+  guide: GuideLink & { body: string; changeNote: string };
+  sources: { name: string; url: string }[];
+  topicName: string;
+};
 export type Page = { slug: string; title: string; body: string; updatedAt: string };
 
 const backend = process.env.BACKEND_URL ?? "http://localhost:8080";
@@ -80,6 +108,14 @@ const fallback: SiteContent = {
   },
   students: [],
   pages: [],
+  tools: {
+    uk: { londonMonthly: 1570, outsideMonthly: 1203, maxMonths: 9, holdDays: 28, sourceUrl: "https://www.gov.uk/student-visa/money", verifiedOn: "2026-12-09" },
+    au: { living: 29710, partner: 10394, child: 4449, sourceUrl: "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500", verifiedOn: "" },
+    rates: { gbp: 0, aud: 0, asOf: "" },
+  },
+  guides: [],
+  guideTopics: {},
+  features: { chat: false, practice: false },
 };
 
 async function fetchJSON<T>(path: string): Promise<T | null> {
@@ -112,6 +148,16 @@ export async function getPage(slug: string): Promise<Page | null> {
   if (!/^[a-z0-9-]{1,60}$/.test(slug)) return null;
   try {
     return await fetchJSON<Page>(`/api/pages/${slug}`);
+  } catch {
+    return null;
+  }
+}
+
+/** A published guide, or null. */
+export async function getGuide(slug: string): Promise<Guide | null> {
+  if (!/^[a-z0-9-]{1,80}$/.test(slug)) return null;
+  try {
+    return await fetchJSON<Guide>(`/api/guides/${slug}`);
   } catch {
     return null;
   }

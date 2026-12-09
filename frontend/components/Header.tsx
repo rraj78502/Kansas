@@ -53,7 +53,14 @@ export default function Header({ address, email, phone }: Props) {
               <Icon name="mail" size={15} /> {email}
             </a>
           </div>
-          <Link href="/visa#enquiry">Free Visa Enquiry &rarr;</Link>
+          <div className="topbar-links">
+            <Link href="/account">
+              <Icon name="user" size={15} /> Student login
+            </Link>
+            <Link href="/visa#enquiry" className="topbar-hide-sm">
+              Free Visa Enquiry &rarr;
+            </Link>
+          </div>
         </div>
       </div>
       <header className={`site-header${scrolled ? " scrolled" : ""}`}>
@@ -73,7 +80,7 @@ export default function Header({ address, email, phone }: Props) {
           <ul className={`nav-links${open ? " open" : ""}`} id="nav-links">
             {nav.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} aria-current={pathname === item.href ? "page" : undefined}>
+                <Link href={item.href} aria-current={pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href + "/")) ? "page" : undefined}>
                   {item.label}
                 </Link>
               </li>

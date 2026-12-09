@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import { getContent } from "@/lib/content";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
+import "./portal.css";
 
 const font = Plus_Jakarta_Sans({ subsets: ["latin"], display: "swap" });
 

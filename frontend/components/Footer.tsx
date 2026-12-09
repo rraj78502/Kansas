@@ -19,6 +19,8 @@ export default function Footer({ content }: { content: SiteContent }) {
     { href: "/contact", label: "Contact Us" },
     { href: "/#testimonials", label: "Success Gallery" },
     { href: "/visa", label: "Our Services" },
+    { href: "/tools", label: "Free Tools" },
+    ...(content.features.chat ? [{ href: "/counsellor", label: "Ask our AI assistant" }] : []),
     ...pages("company"),
   ];
   const related = [...(payments.length ? [{ href: "#payments", label: "Payment Option" }] : []), ...pages("related")];

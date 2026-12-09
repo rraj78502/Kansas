@@ -28,9 +28,19 @@ const groups: { title?: string; links: NavLink[] }[] = [
     title: "Website",
     links: [
       { href: "/admin/settings", label: "Company settings", icon: "building" },
-      { href: "/admin/students", label: "Students", icon: "graduation" },
+      { href: "/admin/students", label: "Success stories", icon: "graduation" },
       { href: "/admin/pages", label: "Pages", icon: "file" },
       { href: "/admin/notifications", label: "Notifications", icon: "bell" },
+      { href: "/admin/guides", label: "Guides", icon: "book" },
+    ],
+  },
+  {
+    title: "Student portal",
+    links: [
+      { href: "/admin/student-accounts", label: "Student accounts", icon: "user" },
+      { href: "/admin/questions", label: "Interview questions", icon: "mic" },
+      { href: "/admin/chats", label: "AI chats", icon: "chat" },
+      { href: "/admin/ai", label: "AI & tool figures", icon: "sparkle" },
     ],
   },
   {

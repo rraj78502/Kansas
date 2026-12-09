@@ -32,6 +32,9 @@ services:
       INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:?set INTERNAL_API_SECRET in .env}
       # Mount the Firebase service account key here to enable sending push notifications
       FCM_SERVICE_ACCOUNT_FILE: ${FCM_SERVICE_ACCOUNT_FILE:-}
+      # Claude powers the AI assistant and interview scoring; both stay off without a key
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-opus-5-5}
     volumes:
       - uploads:/data/uploads
     depends_on:
