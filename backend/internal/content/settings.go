@@ -121,7 +121,7 @@ func Defaults() Settings {
 		Payments:      []string{"Fonepay", "eSewa", "Khalti"},
 		Notifications: Notifications{EnquiryEmails: "info.kansasconsulting@gmail.com"},
 		WhatsApp: WhatsApp{
-			Number:  "9779807674741",
+			Number:  "9779769327855",
 			Message: "Hi, I'm interested in studying abroad. Can I get free counselling?",
 		},
 		Home: Home{

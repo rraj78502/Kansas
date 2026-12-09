@@ -124,7 +124,7 @@ const fallback: SiteContent = {
         { value: 25, suffix: "+", label: "Partner Universities" },
       ],
     },
-    whatsapp: { number: "9779807674741", message: "Hi, I'm interested in studying abroad. Can I get free counselling?" },
+    whatsapp: { number: "9779769327855", message: "Hi, I'm interested in studying abroad. Can I get free counselling?" },
     about: {
       headline: "WE MAKE A DIFFERENCE",
       subheading: "Welcome to immigration Advisory services",
