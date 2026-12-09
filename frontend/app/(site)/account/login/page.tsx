@@ -60,7 +60,8 @@ export default async function StudentLogin({ searchParams }: { searchParams: Pro
               We only use your name, email and profile photo from Google. You can delete your account at any time.
             </p>
             <p className="small-print">
-              <Icon name="check" size={14} /> No sign-up needed for the <Link href="/tools/funding-calculator">funding calculator</Link>,{" "}
+              <Icon name="check" size={14} /> No sign-up needed for the <Link href="/tools/funding-calculator">funding calculator</Link>
+              {features.chat ? ", " : " or "}
               <Link href="/tools/document-checklist">checklist</Link>
               {features.chat && (
                 <>
