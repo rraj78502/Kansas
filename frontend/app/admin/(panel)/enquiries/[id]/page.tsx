@@ -1,0 +1,188 @@
+"use client";
+
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import StatusBadge from "@/components/admin/StatusBadge";
+import { useAdmin } from "@/components/admin/AdminShell";
+import Icon from "@/components/Icon";
+import { AdminApiError, adminApi, formatDateTime, sourceLabel, statuses, type Enquiry } from "@/lib/admin";
+
+export default function EnquiryDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const { refreshCounts } = useAdmin();
+  const [enquiry, setEnquiry] = useState<Enquiry | null>(null);
+  const [status, setStatus] = useState("");
+  const [notes, setNotes] = useState("");
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    adminApi<Enquiry>(`/enquiries/${id}`)
+      .then((e) => {
+        setEnquiry(e);
+        setStatus(e.status);
+        setNotes(e.notes);
+      })
+      .catch((e) => setError(e instanceof AdminApiError && e.status === 404 ? "This enquiry doesn't exist or was deleted." : e.message));
+  }, [id]);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setSaved(false);
+    setError("");
+    try {
+      const updated = await adminApi<Enquiry>(`/enquiries/${id}`, { method: "PATCH", body: { status, notes } });
+      setEnquiry(updated);
+      setSaved(true);
+      refreshCounts();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't save.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function remove() {
+    setDeleting(true);
+    try {
+      await adminApi(`/enquiries/${id}`, { method: "DELETE" });
+      refreshCounts();
+      router.replace("/admin/enquiries");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't delete.");
+      setDeleting(false);
+      setConfirming(false);
+    }
+  }
+
+  const back = (
+    <Link href="/admin/enquiries" className="back-link">
+      <Icon name="arrowLeft" size={16} /> All enquiries
+    </Link>
+  );
+
+  if (error && !enquiry)
+    return (
+      <>
+        {back}
+        <div className="alert alert-error">{error}</div>
+      </>
+    );
+  if (!enquiry) return <div className="loading">Loading…</div>;
+
+  const dirty = status !== enquiry.status || notes !== enquiry.notes;
+  const wa = enquiry.phone.replace(/[^\d]/g, "");
+
+  return (
+    <>
+      {back}
+      <div className="admin-head">
+        <div>
+          <h1>{enquiry.name}</h1>
+          <p>
+            {sourceLabel(enquiry.source)} · received {formatDateTime(enquiry.createdAt)}
+          </p>
+        </div>
+        <StatusBadge status={enquiry.status} />
+      </div>
+
+      <div className="detail-grid">
+        <section className="panel">
+          <h2>Details</h2>
+          <dl className="dl">
+            <dt>Email</dt>
+            <dd>
+              <a href={`mailto:${enquiry.email}`}>{enquiry.email}</a>
+            </dd>
+            <dt>Phone</dt>
+            <dd>
+              <a href={`tel:${enquiry.phone.replace(/\s/g, "")}`}>{enquiry.phone}</a>
+              {wa.length >= 10 && (
+                <>
+                  {" · "}
+                  <a href={`https://wa.me/${wa.length === 10 ? `977${wa}` : wa}`} target="_blank" rel="noopener noreferrer">
+                    WhatsApp
+                  </a>
+                </>
+              )}
+            </dd>
+            <dt>Country</dt>
+            <dd>{enquiry.country || <span className="muted">Not specified</span>}</dd>
+            {enquiry.source === "visa" ? (
+              <>
+                <dt>Visa type</dt>
+                <dd>{enquiry.visaType || <span className="muted">Not specified</span>}</dd>
+              </>
+            ) : (
+              <>
+                <dt>Course</dt>
+                <dd>{enquiry.course || <span className="muted">Not specified</span>}</dd>
+              </>
+            )}
+            <dt>Last updated</dt>
+            <dd>{formatDateTime(enquiry.updatedAt)}</dd>
+          </dl>
+          <h2 style={{ marginTop: "1.5rem" }}>Message</h2>
+          {enquiry.message ? <p className="message-box">{enquiry.message}</p> : <p className="muted">No message.</p>}
+        </section>
+
+        <div>
+          <form className="panel" onSubmit={save}>
+            <h2>Follow-up</h2>
+            {error && <div className="alert alert-error">{error}</div>}
+            <div className="field">
+              <label htmlFor="status">Status</label>
+              <select id="status" value={status} onChange={(e) => (setStatus(e.target.value), setSaved(false))}>
+                {statuses.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="notes">Internal notes</label>
+              <textarea
+                id="notes"
+                rows={6}
+                value={notes}
+                placeholder="Calls made, documents requested, next steps…"
+                onChange={(e) => (setNotes(e.target.value), setSaved(false))}
+              />
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+              <button className="btn btn-primary" disabled={saving || !dirty}>
+                {saving ? "Saving…" : "Save changes"}
+              </button>
+              {saved && !dirty && <span className="saved-note">Saved</span>}
+            </div>
+          </form>
+          <section className="panel">
+            <h2>Danger zone</h2>
+            <p className="muted">Permanently delete this enquiry and its notes.</p>
+            <button className="btn btn-danger" onClick={() => setConfirming(true)}>
+              Delete enquiry
+            </button>
+          </section>
+        </div>
+      </div>
+
+      {confirming && (
+        <ConfirmDialog
+          title="Delete this enquiry?"
+          message={`${enquiry.name}'s enquiry and your notes will be removed permanently. This can't be undone.`}
+          busy={deleting}
+          onConfirm={remove}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
+    </>
+  );
+}

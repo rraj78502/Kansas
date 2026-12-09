@@ -18,7 +18,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://kansas:${POSTGRES_PASSWORD:-kansas}@db:5432/kansas?sslmode=disable
-      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
       TRUST_PROXY: "true"
     depends_on:
       db:

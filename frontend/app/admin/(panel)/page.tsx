@@ -1,0 +1,134 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import DailyChart from "@/components/admin/DailyChart";
+import HBars from "@/components/admin/HBars";
+import StatusBadge from "@/components/admin/StatusBadge";
+import { useAdmin } from "@/components/admin/AdminShell";
+import {
+  adminApi,
+  formatDateTime,
+  formatNumber,
+  sourceLabel,
+  statusLabel,
+  statuses,
+  type Enquiry,
+  type Paged,
+  type Stats,
+} from "@/lib/admin";
+
+export default function DashboardPage() {
+  const { user } = useAdmin();
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [recent, setRecent] = useState<Enquiry[]>([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    Promise.all([adminApi<Stats>("/stats"), adminApi<Paged<Enquiry>>("/enquiries?pageSize=6")])
+      .then(([s, r]) => {
+        setStats(s);
+        setRecent(r.items);
+      })
+      .catch((e) => setError(e.message));
+  }, []);
+
+  if (error) return <div className="alert alert-error">{error}</div>;
+  if (!stats) return <div className="loading">Loading dashboard…</div>;
+
+  const diff = stats.enquiriesLast7Days - stats.enquiriesPrevious7Days;
+  const byStatus = statuses
+    .map((s) => ({ label: s.value, count: stats.byStatus.find((b) => b.label === s.value)?.count ?? 0 }))
+    .filter((s) => s.count > 0);
+
+  return (
+    <>
+      <div className="admin-head">
+        <div>
+          <h1>Welcome back, {user.name.split(" ")[0]}</h1>
+          <p>Here&apos;s what&apos;s happening with enquiries from the website.</p>
+        </div>
+      </div>
+
+      <div className="tiles">
+        <div className="tile">
+          <div className="tile-label">New enquiries</div>
+          <div className="tile-value">{formatNumber(stats.newEnquiries)}</div>
+          <Link href="/admin/enquiries?status=new">Review now →</Link>
+        </div>
+        <div className="tile">
+          <div className="tile-label">Last 7 days</div>
+          <div className="tile-value">{formatNumber(stats.enquiriesLast7Days)}</div>
+          <div className="tile-note">
+            {diff === 0 ? "Same as" : `${formatNumber(Math.abs(diff))} ${diff > 0 ? "more than" : "fewer than"}`} the
+            previous 7 days
+          </div>
+        </div>
+        <div className="tile">
+          <div className="tile-label">All enquiries</div>
+          <div className="tile-value">{formatNumber(stats.totalEnquiries)}</div>
+          <Link href="/admin/enquiries">View all →</Link>
+        </div>
+        <div className="tile">
+          <div className="tile-label">Newsletter subscribers</div>
+          <div className="tile-value">{formatNumber(stats.totalSubscribers)}</div>
+          <Link href="/admin/subscribers">View list →</Link>
+        </div>
+      </div>
+
+      <div className="dash-grid">
+        <section className="panel">
+          <DailyChart data={stats.daily} />
+        </section>
+        <section className="panel">
+          <h2>By status</h2>
+          <HBars data={byStatus} label={statusLabel} />
+        </section>
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Latest enquiries</h2>
+            <Link href="/admin/enquiries" className="link-btn">
+              View all
+            </Link>
+          </div>
+          {recent.length === 0 ? (
+            <p className="muted">No enquiries yet. They&apos;ll appear here as soon as someone fills in a form on the website.</p>
+          ) : (
+            <div className="table-wrap">
+              <table>
+                <tbody>
+                  {recent.map((e) => (
+                    <tr key={e.id} className="clickable" onClick={() => (window.location.href = `/admin/enquiries/${e.id}`)}>
+                      <td>
+                        <Link href={`/admin/enquiries/${e.id}`}>
+                          <strong>{e.name}</strong>
+                        </Link>
+                        <span className="sub">{[e.country, e.course || e.visaType].filter(Boolean).join(" · ") || sourceLabel(e.source)}</span>
+                      </td>
+                      <td>
+                        <StatusBadge status={e.status} />
+                      </td>
+                      <td className="muted" style={{ whiteSpace: "nowrap" }}>
+                        {formatDateTime(e.createdAt)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+        <div style={{ display: "grid", gap: "1.25rem", alignContent: "start" }}>
+          <section className="panel">
+            <h2>Top countries</h2>
+            <HBars data={stats.byCountry} label={(s) => s} />
+          </section>
+          <section className="panel">
+            <h2>By form</h2>
+            <HBars data={stats.bySource} label={sourceLabel} />
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}

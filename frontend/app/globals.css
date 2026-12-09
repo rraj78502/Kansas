@@ -33,6 +33,8 @@ body {
   color: var(--text);
   background: var(--bg);
   line-height: 1.65;
+  /* Plus Jakarta Sans has a very narrow space; open words up slightly. */
+  word-spacing: 0.08em;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -236,22 +238,27 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--p
 .icon-box svg { width: 28px; height: 28px; }
 
 /* ---------- Testimonials ---------- */
-.student-card { text-align: center; position: relative; overflow: hidden; }
+.student-card { text-align: center; position: relative; overflow: hidden; padding-top: 2.25rem; display: flex; flex-direction: column; align-items: center; }
 .student-card::before {
-  content: ""; position: absolute; inset: 0 0 auto; height: 70px;
-  background: linear-gradient(135deg, var(--primary), #14b8a6); opacity: 0.95;
+  content: ""; position: absolute; inset: 0 0 auto; height: 88px;
+  background: linear-gradient(135deg, var(--primary), #14b8a6);
 }
 .avatar {
-  position: relative; width: 84px; height: 84px; border-radius: 50%; margin: 0.6rem auto 1rem; display: grid; place-items: center;
-  font-weight: 800; font-size: 1.6rem; color: #fff; border: 4px solid #fff; box-shadow: var(--shadow);
+  position: relative; width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 1rem; display: grid; place-items: center; flex: none;
+  font-weight: 800; font-size: 2.2rem; letter-spacing: 0.02em; color: #fff; background: var(--primary);
+  border: 5px solid #fff; box-shadow: 0 10px 24px -10px rgba(11, 31, 51, 0.45); overflow: hidden;
 }
-.student-card h3 { margin-bottom: 0.2rem; font-size: 1.1rem; }
-.student-card .course { color: var(--muted); font-size: 0.9rem; min-height: 2.9em; margin-bottom: 0.9rem; }
+.avatar-photo { background: var(--bg-soft); }
+.avatar-photo img { object-fit: cover; transition: transform 0.5s var(--ease); }
+.student-card:hover .avatar-photo img { transform: scale(1.06); }
+.student-card h3 { margin-bottom: 0.25rem; font-size: 1.1rem; }
+.student-country { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--navy); font-weight: 600; font-size: 0.92rem; margin: 0 0 0.35rem !important; }
+.flag-icon { width: 22px; height: 16px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px rgba(11, 31, 51, 0.12); flex: none; }
+.student-card .course { color: var(--muted); font-size: 0.88rem; min-height: 2.9em; margin-bottom: 1rem; }
 .visa-badge {
-  display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.78rem; font-weight: 700;
-  background: #ecfdf5; color: #047857; padding: 0.35rem 0.8rem; border-radius: 999px;
+  margin-top: auto; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em;
+  text-transform: uppercase; background: #ecfdf5; color: #047857; padding: 0.4rem 0.9rem; border-radius: 999px; border: 1px solid #a7f3d0;
 }
-.visa-badge img { width: 20px; height: 14px; border-radius: 2px; object-fit: cover; }
 
 .filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 2rem; }
 .chip {
@@ -423,7 +430,6 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--p
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
   clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
-.avatar { background: var(--primary); }
 .btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
 textarea { resize: vertical; }
 .form-status.error { background: #fef2f2; color: #b91c1c; }
@@ -432,3 +438,16 @@ textarea { resize: vertical; }
 .payments-title { margin-top: 1.4rem; }
 .lead { font-size: 1.1rem; color: var(--muted); }
 .not-found { text-align: center; padding: 8rem 0; }
+
+/* Students: two compact cards per row on phones */
+@media (max-width: 640px) {
+  .student-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+  .student-grid .student-card { padding: 1.5rem 0.6rem 1rem; }
+  .student-grid .student-card::before { height: 62px; }
+  .student-grid .avatar { width: 84px; height: 84px; font-size: 1.6rem; border-width: 4px; margin-bottom: 0.7rem; }
+  .student-grid .student-card h3 { font-size: 0.95rem; }
+  .student-grid .student-country { font-size: 0.8rem; gap: 0.3rem; }
+  .student-grid .flag-icon { width: 18px; height: 13px; }
+  .student-grid .course { font-size: 0.78rem; min-height: 0; margin-bottom: 0.75rem; }
+  .student-grid .visa-badge { font-size: 0.66rem; padding: 0.3rem 0.6rem; gap: 0.25rem; }
+}

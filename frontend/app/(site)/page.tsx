@@ -92,7 +92,7 @@ export default function HomePage() {
       <section className="section" id="testimonials">
         <div className="container">
           <Reveal className="section-head">
-            <span className="eyebrow">Success stories</span>
+            <span className="eyebrow">VISA Granted</span>
             <h2>See What Our Students Say</h2>
             <p>Real Kansas students who received their visas and are now studying abroad.</p>
           </Reveal>
