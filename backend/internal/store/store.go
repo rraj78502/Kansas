@@ -121,6 +121,8 @@ type Store interface {
 	SessionUser(ctx context.Context, tokenHash []byte) (User, error)
 	DeleteSession(ctx context.Context, tokenHash []byte) error
 	DeleteOtherSessions(ctx context.Context, userID int64, keep []byte) error
+
+	ContentStore
 }
 
 // Postgres implements Store.

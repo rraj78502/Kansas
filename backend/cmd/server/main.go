@@ -22,6 +22,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/rraj78502/Kansas/backend/internal/api"
+	"github.com/rraj78502/Kansas/backend/internal/notify"
 	"github.com/rraj78502/Kansas/backend/internal/store"
 )
 
@@ -60,10 +61,32 @@ func run(log *slog.Logger) error {
 	defer pool.Close()
 	log.Info("database ready")
 
+	uploadDir := os.Getenv("UPLOAD_DIR")
+	if uploadDir != "" {
+		if err := os.MkdirAll(uploadDir, 0o755); err != nil {
+			return fmt.Errorf("UPLOAD_DIR: %w", err)
+		}
+	}
+	mailer := &notify.SMTP{
+		Host:     os.Getenv("SMTP_HOST"),
+		Port:     os.Getenv("SMTP_PORT"),
+		Username: os.Getenv("SMTP_USERNAME"),
+		Password: os.Getenv("SMTP_PASSWORD"),
+		From:     os.Getenv("SMTP_FROM"),
+	}
+	log.Info("email notifications", "configured", mailer.Configured())
+
 	srv := api.New(store.NewPostgres(pool), api.Config{
-		TrustProxy:   os.Getenv("TRUST_PROXY") == "true",
-		CookieSecure: os.Getenv("COOKIE_SECURE") != "false",
+		TrustProxy:       os.Getenv("TRUST_PROXY") == "true",
+		CookieSecure:     os.Getenv("COOKIE_SECURE") != "false",
+		UploadDir:        uploadDir,
+		RevalidateURL:    os.Getenv("REVALIDATE_URL"),
+		RevalidateSecret: os.Getenv("REVALIDATE_SECRET"),
+		PublicURL:        os.Getenv("PUBLIC_URL"),
+		Mailer:           mailer,
 	}, log)
+
+	srv.RefreshWebsiteOnStart(ctx)
 
 	addr := envOr("LISTEN_ADDR", ":"+envOr("PORT", "8080"))
 	httpServer := &http.Server{

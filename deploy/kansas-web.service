@@ -1,0 +1,17 @@
+[Unit]
+Description=Kansas website (Next.js)
+After=network-online.target kansas-api.service
+Wants=network-online.target
+
+[Service]
+User=ec2-user
+WorkingDirectory=/home/ec2-user/Kansas/frontend
+Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+EnvironmentFile=/etc/kansas/web.env
+ExecStart=/usr/local/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

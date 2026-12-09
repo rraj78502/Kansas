@@ -4,6 +4,7 @@ import Counter from "@/components/Counter";
 import CtaBand from "@/components/CtaBand";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
+import { getContent } from "@/lib/content";
 import { processSteps } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about" },
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { about, home } = (await getContent()).settings;
   return (
     <>
       <PageHero title="About Us" crumb="About Us" lead="Trusted guidance for students and families in Bhaktapur and across Nepal." />
@@ -29,23 +31,26 @@ export default function AboutPage() {
               <rect x="129" y="60" width="26" height="22" rx="3" fill="#fff" opacity=".85" />
             </svg>
             <div className="experience">
-              <strong>25+</strong>
+              <strong>{home.yearsExperience}+</strong>
               <span>Years of experience in visa and immigration services</span>
             </div>
           </Reveal>
           <Reveal delay={0.1}>
-            <span className="eyebrow">We make a difference</span>
-            <h2>WE MAKE A DIFFERENCE</h2>
-            <h3 style={{ color: "var(--primary)", fontWeight: 700 }}>Welcome to immigration Advisory services</h3>
-            <p className="lead">
-              We help investors and entrepreneurs secure citizenship in major nations with our top immigration programs.
-              We have a decade of experience assisting requirements.
-            </p>
-            <ul className="check-list">
-              <li>25+ Years of experience in visa and immigration services</li>
-              <li>Free, honest counselling for every student</li>
-              <li>Support from application to arrival</li>
-            </ul>
+            <span className="eyebrow">About us</span>
+            <h2>{about.headline}</h2>
+            {about.subheading && <h3 style={{ color: "var(--primary)", fontWeight: 700 }}>{about.subheading}</h3>}
+            {about.description.split(/\n\s*\n/).map((para, i) => (
+              <p className="lead" key={i}>
+                {para}
+              </p>
+            ))}
+            {about.highlights.length > 0 && (
+              <ul className="check-list">
+                {about.highlights.map((h) => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ul>
+            )}
             <Link href="/contact#enquiry" className="btn btn-primary">
               Talk to a counsellor
             </Link>
@@ -75,11 +80,11 @@ export default function AboutPage() {
       <section className="section">
         <div className="container stats" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
           <Reveal className="stat card">
-            <Counter to={25} suffix="+" />
+            <Counter to={home.yearsExperience} suffix="+" />
             <span>Years of experience</span>
           </Reveal>
           <Reveal className="stat card" delay={0.1}>
-            <Counter to={200} suffix="+" />
+            <Counter to={home.agents} suffix="+" />
             <span>Real Agents</span>
           </Reveal>
         </div>

@@ -6,22 +6,23 @@ import Icon from "@/components/Icon";
 import Reveal from "@/components/Reveal";
 import SearchForm from "@/components/SearchForm";
 import Testimonials from "@/components/Testimonials";
+import { getContent } from "@/lib/content";
 import { countries, flagUrl, processSteps } from "@/lib/site";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { settings, students } = await getContent();
+  const { home } = settings;
+  const studentCountries = new Set(students.map((s) => s.country)).size;
   return (
     <>
       <section className="hero">
         <div className="container hero-grid">
           <div>
-            <span className="eyebrow">Study abroad consultancy &middot; Bhaktapur</span>
+            {home.heroEyebrow && <span className="eyebrow">{home.heroEyebrow}</span>}
             <h1>
-              Your future, <span className="hl">anywhere in the world</span>
+              {home.heroTitle} {home.heroHighlight && <span className="hl">{home.heroHighlight}</span>}
             </h1>
-            <p className="hero-lead">
-              Honest counselling, the right university and complete visa support for students heading to the UK, USA,
-              Australia, Canada and India.
-            </p>
+            {home.heroLead && <p className="hero-lead">{home.heroLead}</p>}
             <SearchForm />
           </div>
           <div className="hero-visual" aria-hidden="true">
@@ -32,13 +33,15 @@ export default function HomePage() {
               <span className="ico">🎓</span>
               <div>
                 Visa Granted
-                <small>Students in 4 countries</small>
+                <small>
+                  Students in {studentCountries || countries.length} countries
+                </small>
               </div>
             </div>
             <div className="float-badge b2">
               <span className="ico">✈️</span>
               <div>
-                25+ Years
+                {home.yearsExperience}+ Years
                 <small>Visa &amp; immigration experience</small>
               </div>
             </div>
@@ -49,11 +52,11 @@ export default function HomePage() {
       <section className="section" style={{ paddingBlock: "3.5rem" }}>
         <div className="container stats">
           <Reveal className="stat">
-            <Counter to={25} suffix="+" />
+            <Counter to={home.yearsExperience} suffix="+" />
             <span>Years of experience</span>
           </Reveal>
           <Reveal className="stat" delay={0.1}>
-            <Counter to={200} suffix="+" />
+            <Counter to={home.agents} suffix="+" />
             <span>Real agents</span>
           </Reveal>
           <Reveal className="stat" delay={0.2}>
@@ -89,6 +92,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {students.length > 0 && (
       <section className="section" id="testimonials">
         <div className="container">
           <Reveal className="section-head">
@@ -96,9 +100,10 @@ export default function HomePage() {
             <h2>See What Our Students Say</h2>
             <p>Real Kansas students who received their visas and are now studying abroad.</p>
           </Reveal>
-          <Testimonials />
+          <Testimonials students={students} />
         </div>
       </section>
+      )}
 
       <section className="section section-soft">
         <div className="container">

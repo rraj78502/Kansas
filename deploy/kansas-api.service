@@ -1,0 +1,19 @@
+[Unit]
+Description=Kansas website API (Go)
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+User=ec2-user
+EnvironmentFile=/etc/kansas/api.env
+ExecStart=/opt/kansas/kansas-api
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/kansas/uploads
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

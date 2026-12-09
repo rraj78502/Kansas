@@ -5,6 +5,7 @@ import EnquiryForm from "@/components/EnquiryForm";
 import Icon, { type IconName } from "@/components/Icon";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
+import { getContent } from "@/lib/content";
 import { visaHighlights, visaTypes } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -17,7 +18,8 @@ export const metadata: Metadata = {
 const visaIcons: Record<string, IconName> = { student: "graduation", business: "briefcase", working: "tool", job: "badge" };
 const highlightIcons: IconName[] = ["users", "zap", "shield", "wallet"];
 
-export default function VisaPage() {
+export default async function VisaPage() {
+  const { payments } = (await getContent()).settings;
   return (
     <>
       <PageHero
@@ -82,7 +84,7 @@ export default function VisaPage() {
             <ul className="check-list">
               <li>No fees for the first consultation</li>
               <li>Clear document checklist for your visa type</li>
-              <li>Payments accepted via Fonepay, eSewa and Khalti</li>
+              {payments.length > 0 && <li>Payments accepted via {payments.join(", ").replace(/, ([^,]*)$/, " and $1")}</li>}
             </ul>
           </Reveal>
           <Reveal className="form-card" delay={0.1}>

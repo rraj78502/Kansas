@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up the Kansas database and uploads
+After=postgresql.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/kansas/backup.env
+ExecStart=/opt/kansas/backup.sh

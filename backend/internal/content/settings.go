@@ -1,0 +1,250 @@
+// Package content defines the editable website settings and their defaults.
+package content
+
+import (
+	"net/url"
+	"regexp"
+	"strings"
+	"unicode/utf8"
+)
+
+// Settings is everything about the company that admins can edit. It is
+// stored as one JSON document; fields missing from the stored copy take
+// their default values.
+type Settings struct {
+	Company       Company       `json:"company"`
+	Social        Social        `json:"social"`
+	Payments      []string      `json:"payments"`
+	Home          Home          `json:"home"`
+	About         About         `json:"about"`
+	Notifications Notifications `json:"notifications"`
+}
+
+type Company struct {
+	Name          string `json:"name"`
+	LegalName     string `json:"legalName"`
+	ShortName     string `json:"shortName"`
+	Tagline       string `json:"tagline"`
+	Email         string `json:"email"`
+	Phone         string `json:"phone"`
+	Address       string `json:"address"`
+	MapQuery      string `json:"mapQuery"`
+	OfficeHours   string `json:"officeHours"`
+	CopyrightYear int    `json:"copyrightYear"`
+}
+
+type Social struct {
+	Facebook  string `json:"facebook"`
+	Messenger string `json:"messenger"`
+	WhatsApp  string `json:"whatsapp"`
+	Viber     string `json:"viber"`
+	LinkedIn  string `json:"linkedin"`
+	Instagram string `json:"instagram"`
+}
+
+type Home struct {
+	HeroEyebrow     string `json:"heroEyebrow"`
+	HeroTitle       string `json:"heroTitle"`
+	HeroHighlight   string `json:"heroHighlight"`
+	HeroLead        string `json:"heroLead"`
+	YearsExperience int    `json:"yearsExperience"`
+	Agents          int    `json:"agents"`
+}
+
+type About struct {
+	Headline    string   `json:"headline"`
+	Subheading  string   `json:"subheading"`
+	Description string   `json:"description"`
+	Highlights  []string `json:"highlights"`
+}
+
+type Notifications struct {
+	// Comma-separated addresses that receive an email for each new enquiry.
+	EnquiryEmails string `json:"enquiryEmails"`
+}
+
+// PaymentOptions are the payment methods the site can show.
+var PaymentOptions = []string{"Fonepay", "eSewa", "Khalti"}
+
+// Defaults are the values the site launched with.
+func Defaults() Settings {
+	return Settings{
+		Company: Company{
+			Name:          "Kansas National and International Study Consulting Service",
+			LegalName:     "Kansas National and International Study Consulting Service Pvt. Ltd.",
+			ShortName:     "Kansas Study Consulting",
+			Tagline:       "Guiding Nepali students to study abroad with honest advice and end-to-end visa support.",
+			Email:         "info.kansasconsulting@gmail.com",
+			Address:       "Lokanthali, Bhaktapur, Nepal",
+			MapQuery:      "Lokanthali, Bhaktapur, Nepal",
+			CopyrightYear: 2024,
+		},
+		Payments: []string{"Fonepay", "eSewa", "Khalti"},
+		Home: Home{
+			HeroEyebrow:     "Study abroad consultancy · Bhaktapur",
+			HeroTitle:       "Your future,",
+			HeroHighlight:   "anywhere in the world",
+			HeroLead:        "Honest counselling, the right university and complete visa support for students heading to the UK, USA, Australia, Canada and India.",
+			YearsExperience: 25,
+			Agents:          200,
+		},
+		About: About{
+			Headline:    "WE MAKE A DIFFERENCE",
+			Subheading:  "Welcome to immigration Advisory services",
+			Description: "We help investors and entrepreneurs secure citizenship in major nations with our top immigration programs. We have a decade of experience assisting requirements.",
+			Highlights: []string{
+				"25+ Years of experience in visa and immigration services",
+				"Free, honest counselling for every student",
+				"Support from application to arrival",
+			},
+		},
+	}
+}
+
+var (
+	emailRe = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
+	phoneRe = regexp.MustCompile(`^\+?[0-9][0-9\s-]{5,20}$`)
+)
+
+func ValidEmail(s string) bool { return len(s) <= 254 && emailRe.MatchString(s) }
+
+// Normalise trims every text field.
+func (s *Settings) Normalise() {
+	for _, f := range []*string{
+		&s.Company.Name, &s.Company.LegalName, &s.Company.ShortName, &s.Company.Tagline, &s.Company.Email,
+		&s.Company.Phone, &s.Company.Address, &s.Company.MapQuery, &s.Company.OfficeHours,
+		&s.Social.Facebook, &s.Social.Messenger, &s.Social.WhatsApp, &s.Social.Viber, &s.Social.LinkedIn, &s.Social.Instagram,
+		&s.Home.HeroEyebrow, &s.Home.HeroTitle, &s.Home.HeroHighlight, &s.Home.HeroLead,
+		&s.About.Headline, &s.About.Subheading, &s.About.Description, &s.Notifications.EnquiryEmails,
+	} {
+		*f = strings.TrimSpace(*f)
+	}
+	s.Company.Email = strings.ToLower(s.Company.Email)
+	var hl []string
+	for _, h := range s.About.Highlights {
+		if h = strings.TrimSpace(h); h != "" {
+			hl = append(hl, h)
+		}
+	}
+	s.About.Highlights = hl
+}
+
+// Validate returns field errors keyed by a dotted path such as "company.email".
+func (s *Settings) Validate() map[string]string {
+	errs := map[string]string{}
+	text := func(key, v string, min, max int) {
+		if n := utf8.RuneCountInString(v); n < min || n > max {
+			if min > 0 && n < min {
+				errs[key] = "This field is required."
+			} else {
+				errs[key] = "This is too long."
+			}
+		}
+	}
+	text("company.name", s.Company.Name, 2, 150)
+	text("company.legalName", s.Company.LegalName, 2, 200)
+	text("company.shortName", s.Company.ShortName, 2, 60)
+	text("company.tagline", s.Company.Tagline, 0, 300)
+	text("company.address", s.Company.Address, 2, 200)
+	text("company.mapQuery", s.Company.MapQuery, 0, 200)
+	text("company.officeHours", s.Company.OfficeHours, 0, 120)
+	if !ValidEmail(s.Company.Email) {
+		errs["company.email"] = "Enter a valid email address."
+	}
+	if s.Company.Phone != "" && !phoneRe.MatchString(s.Company.Phone) {
+		errs["company.phone"] = "Enter a phone number using digits, spaces or dashes."
+	}
+	if y := s.Company.CopyrightYear; y < 1990 || y > 2100 {
+		errs["company.copyrightYear"] = "Enter a year such as 2024."
+	}
+
+	for key, v := range map[string]string{
+		"social.facebook": s.Social.Facebook, "social.messenger": s.Social.Messenger, "social.whatsapp": s.Social.WhatsApp,
+		"social.viber": s.Social.Viber, "social.linkedin": s.Social.LinkedIn, "social.instagram": s.Social.Instagram,
+	} {
+		if v == "" {
+			continue
+		}
+		if !validLink(v) {
+			errs[key] = "Enter a full link starting with https://"
+		}
+	}
+
+	seen := map[string]bool{}
+	for _, p := range s.Payments {
+		if !contains(PaymentOptions, p) || seen[p] {
+			errs["payments"] = "Unknown payment method."
+		}
+		seen[p] = true
+	}
+
+	text("home.heroEyebrow", s.Home.HeroEyebrow, 0, 80)
+	text("home.heroTitle", s.Home.HeroTitle, 2, 80)
+	text("home.heroHighlight", s.Home.HeroHighlight, 0, 80)
+	text("home.heroLead", s.Home.HeroLead, 0, 400)
+	if s.Home.YearsExperience < 0 || s.Home.YearsExperience > 200 {
+		errs["home.yearsExperience"] = "Enter a number between 0 and 200."
+	}
+	if s.Home.Agents < 0 || s.Home.Agents > 100000 {
+		errs["home.agents"] = "Enter a number between 0 and 100000."
+	}
+
+	text("about.headline", s.About.Headline, 2, 120)
+	text("about.subheading", s.About.Subheading, 0, 200)
+	text("about.description", s.About.Description, 0, 2000)
+	if len(s.About.Highlights) > 8 {
+		errs["about.highlights"] = "Use at most 8 highlights."
+	}
+	for _, h := range s.About.Highlights {
+		if utf8.RuneCountInString(h) > 150 {
+			errs["about.highlights"] = "Each highlight must be under 150 characters."
+		}
+	}
+
+	if r := s.Notifications.EnquiryEmails; r != "" {
+		list := SplitEmails(r)
+		if len(list) > 10 {
+			errs["notifications.enquiryEmails"] = "Use at most 10 addresses."
+		}
+		for _, e := range list {
+			if !ValidEmail(e) {
+				errs["notifications.enquiryEmails"] = "\"" + e + "\" is not a valid email address."
+				break
+			}
+		}
+	}
+	return errs
+}
+
+// SplitEmails splits a comma/semicolon/space separated list of addresses.
+func SplitEmails(s string) []string {
+	var out []string
+	for _, p := range strings.FieldsFunc(s, func(r rune) bool { return r == ',' || r == ';' || r == ' ' || r == '\n' }) {
+		if p = strings.ToLower(strings.TrimSpace(p)); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func validLink(v string) bool {
+	if len(v) > 500 {
+		return false
+	}
+	u, err := url.Parse(v)
+	return err == nil && (u.Scheme == "https" || u.Scheme == "http" || u.Scheme == "viber") && (u.Host != "" || u.Scheme == "viber")
+}
+
+func contains(list []string, v string) bool {
+	for _, x := range list {
+		if x == v {
+			return true
+		}
+	}
+	return false
+}
+
+// Countries students can be shown under, keyed by the flag code the site uses.
+var Countries = map[string]string{
+	"gb": "United Kingdom", "us": "USA", "au": "Australia", "gb-eng": "England", "in": "India", "ca": "Canada",
+}

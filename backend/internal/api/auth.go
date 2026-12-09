@@ -68,7 +68,11 @@ func (s *Server) sameOrigin(next http.HandlerFunc) http.HandlerFunc {
 					return
 				}
 			}
-			if r.Method != http.MethodDelete && !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+			ct := r.Header.Get("Content-Type")
+			// Uploads are multipart; they must also carry a custom header, which
+			// a cross-site form can't send without a CORS preflight.
+			upload := strings.HasPrefix(ct, "multipart/form-data") && r.Header.Get("X-Requested-With") == "kansas-admin"
+			if r.Method != http.MethodDelete && !upload && !strings.HasPrefix(ct, "application/json") {
 				writeJSON(w, http.StatusUnsupportedMediaType, map[string]string{"error": "Expected JSON."})
 				return
 			}

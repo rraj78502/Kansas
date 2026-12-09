@@ -20,6 +20,17 @@ services:
       DATABASE_URL: postgres://kansas:${POSTGRES_PASSWORD:-kansas}@db:5432/kansas?sslmode=disable
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       TRUST_PROXY: "true"
+      UPLOAD_DIR: /data/uploads
+      REVALIDATE_URL: http://web:3000/revalidate
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?set REVALIDATE_SECRET in .env}
+      PUBLIC_URL: ${SITE_URL:-https://kansas.edu.np}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    volumes:
+      - uploads:/data/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -31,6 +42,9 @@ services:
         BACKEND_URL: http://api:8080
         NEXT_PUBLIC_SITE_URL: ${SITE_URL:-https://kansas.edu.np}
     restart: unless-stopped
+    environment:
+      BACKEND_URL: http://api:8080
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?set REVALIDATE_SECRET in .env}
     depends_on:
       - api
 
@@ -50,4 +64,5 @@ services:
 
 volumes:
   pgdata:
+  uploads:
   caddy_data:

@@ -1,11 +1,14 @@
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import { getContent } from "@/lib/content";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const content = await getContent();
+  const { company } = content.settings;
   return (
     <>
-      <Header />
+      <Header address={company.address} email={company.email} phone={company.phone} />
       <main id="main">
         <section className="container not-found">
           <h1>Page not found</h1>
@@ -15,7 +18,7 @@ export default function NotFound() {
           </Link>
         </section>
       </main>
-      <Footer />
+      <Footer content={content} />
     </>
   );
 }

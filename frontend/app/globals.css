@@ -451,3 +451,12 @@ textarea { resize: vertical; }
   .student-grid .course { font-size: 0.78rem; min-height: 0; margin-bottom: 0.75rem; }
   .student-grid .visa-badge { font-size: 0.66rem; padding: 0.3rem 0.6rem; gap: 0.25rem; }
 }
+
+/* Text pages written in the admin panel */
+.rich-text { font-size: 1.05rem; color: var(--text); }
+.rich-text h2 { font-size: 1.6rem; margin: 2rem 0 0.75rem; }
+.rich-text h3 { font-size: 1.2rem; margin: 1.5rem 0 0.5rem; }
+.rich-text > :first-child { margin-top: 0; }
+.rich-text p { margin: 0 0 1.1rem; }
+.rich-text ul { padding-left: 1.3rem; margin: 0 0 1.1rem; display: grid; gap: 0.35rem; }
+.rich-text a { text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }

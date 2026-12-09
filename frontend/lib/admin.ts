@@ -1,3 +1,5 @@
+import type { Settings } from "./content";
+
 // Client for the Go admin API. All requests are same-origin; the session lives
 // in an HttpOnly cookie scoped to /api/admin.
 
@@ -109,3 +111,53 @@ const dateTimeFmt = new Intl.DateTimeFormat("en-GB", {
 export const formatDate = (iso: string) => dateFmt.format(new Date(iso));
 export const formatDateTime = (iso: string) => dateTimeFmt.format(new Date(iso));
 export const formatNumber = (n: number) => n.toLocaleString("en-US");
+
+// ---------- Website content ----------
+
+export type AdminSettings = Settings & { notifications: { enquiryEmails: string } };
+
+export type SettingsResponse = {
+  settings: AdminSettings;
+  updatedAt: string | null;
+  emailConfigured: boolean;
+  paymentOptions: string[];
+};
+
+export type AdminStudent = {
+  id: number;
+  name: string;
+  country: string;
+  course: string;
+  photo: string;
+  position: number;
+  published: boolean;
+};
+
+export type AdminPage = {
+  slug: string;
+  title: string;
+  body: string;
+  published: boolean;
+  section: "company" | "related";
+  updatedAt: string;
+};
+
+/** Upload an image; returns its URL (e.g. /api/uploads/abc.jpg). */
+export async function adminUpload(file: Blob, filename = "photo.jpg"): Promise<string> {
+  const form = new FormData();
+  form.append("file", file, filename);
+  let res: Response;
+  try {
+    res = await fetch("/api/admin/uploads", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "X-Requested-With": "kansas-admin" },
+      body: form,
+    });
+  } catch {
+    throw new AdminApiError("Can't reach the server. Check your connection.", 0);
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new AdminApiError(data.error ?? "Upload failed.", res.status);
+  return data.url as string;
+}

@@ -1,28 +1,9 @@
-// Business content in one place. Edit here; every page reads from this file.
+// Static structure of the site. Company details, students and footer pages
+// are edited in the admin panel; see lib/content.ts.
 
-export const site = {
-  name: "Kansas National and International Study Consulting Service",
-  legalName: "Kansas National and International Study Consulting Service Pvt. Ltd.",
-  shortName: "Kansas Study Consulting",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://kansas.edu.np",
-  domain: "kansas.edu.np",
-  email: "info.kansasconsulting@gmail.com",
-  address: "Lokanthali, Bhaktapur, Nepal",
-  copyrightYear: 2024,
-  mapEmbed: "https://www.google.com/maps?q=Lokanthali,+Bhaktapur,+Nepal&output=embed",
-  // TODO: replace "#" with the real profile / chat links.
-  social: {
-    facebook: "#",
-    messenger: "#",
-    whatsapp: "#",
-    viber: "#",
-    linkedin: "#",
-    instagram: "#",
-  },
-  payments: ["Fonepay", "eSewa", "Khalti"],
-} as const;
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://kansas.edu.np";
 
-export type SocialKey = keyof typeof site.social;
+export type SocialKey = "facebook" | "messenger" | "whatsapp" | "viber" | "linkedin" | "instagram";
 
 export const nav = [
   { href: "/", label: "Home" },
@@ -31,27 +12,6 @@ export const nav = [
   { href: "/visa", label: "Visa" },
   { href: "/contact", label: "Contact Us" },
 ] as const;
-
-/**
- * A student shown under "VISA Granted". `photo` is a path under /public; leave
- * it out to show a coloured circle with the student's initials instead.
- */
-export type Student = { name: string; country: CountryCode; course: string; photo?: string };
-
-export const students: Student[] = [
-  { name: "Samjhana Niroula", country: "au", course: "Master in Information Technology", photo: "/students/samjhana-niroula.jpg" },
-  { name: "Taniya Gautam", country: "gb", course: "Master in Business Administration", photo: "/students/taniya-gautam.jpg" },
-  { name: "Urmila Ghimire", country: "ca", course: "PLC Nursing", photo: "/students/urmila-ghimire.jpg" },
-  { name: "Lekhnath Niroula", country: "us", course: "Civil Engineering", photo: "/students/lekhnath-niroula.jpg" },
-  { name: "Govinda Bhandari", country: "au", course: "Social Work", photo: "/students/govinda-bhandari.jpg" },
-  { name: "Anup Parsai", country: "gb", course: "Master of Philosophy", photo: "/students/anup-parsai.jpg" },
-  { name: "Rusa Khadka", country: "ca", course: "Art Education", photo: "/students/rusa-khadka.jpg" },
-  { name: "Isha Niraula", country: "us", course: "Diploma in Accounting", photo: "/students/isha-niraula.jpg" },
-  { name: "Nabin Upadhaya", country: "au", course: "Master of Health Economics, Management and Policy", photo: "/students/nabin-upadhaya.jpg" },
-  { name: "Shrawan Thakur", country: "gb", course: "Network Engineering", photo: "/students/shrawan-thakur.jpg" },
-  { name: "Anil Dong", country: "ca", course: "Master in Information Technology", photo: "/students/anil-dong.jpg" },
-  { name: "Abdes Ray", country: "us", course: "Network Engineering", photo: "/students/abdes-ray.jpg" },
-];
 
 export type CountryCode = "gb" | "us" | "au" | "gb-eng" | "in" | "ca";
 

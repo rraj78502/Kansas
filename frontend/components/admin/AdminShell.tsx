@@ -15,12 +15,30 @@ export function useAdmin() {
   return ctx;
 }
 
-const links: { href: string; label: string; icon: IconName; badge?: boolean }[] = [
-  { href: "/admin", label: "Dashboard", icon: "dashboard" },
-  { href: "/admin/enquiries", label: "Enquiries", icon: "inbox", badge: true },
-  { href: "/admin/subscribers", label: "Subscribers", icon: "mail" },
-  { href: "/admin/users", label: "Admin users", icon: "users" },
-  { href: "/admin/account", label: "My account", icon: "key" },
+type NavLink = { href: string; label: string; icon: IconName; badge?: boolean };
+const groups: { title?: string; links: NavLink[] }[] = [
+  {
+    links: [
+      { href: "/admin", label: "Dashboard", icon: "dashboard" },
+      { href: "/admin/enquiries", label: "Enquiries", icon: "inbox", badge: true },
+      { href: "/admin/subscribers", label: "Subscribers", icon: "mail" },
+    ],
+  },
+  {
+    title: "Website",
+    links: [
+      { href: "/admin/settings", label: "Company settings", icon: "building" },
+      { href: "/admin/students", label: "Students", icon: "graduation" },
+      { href: "/admin/pages", label: "Pages", icon: "file" },
+    ],
+  },
+  {
+    title: "Access",
+    links: [
+      { href: "/admin/users", label: "Admin users", icon: "users" },
+      { href: "/admin/account", label: "My account", icon: "key" },
+    ],
+  },
 ];
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {
@@ -67,16 +85,21 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             </span>
           </Link>
           <nav className="admin-nav" aria-label="Admin">
-            {links.map((l) => (
-              <Link key={l.href} href={l.href} aria-current={isActive(l.href) ? "page" : undefined}>
-                <Icon name={l.icon} />
-                {l.label}
-                {l.badge && newCount ? (
-                  <span className="count" aria-label={`${newCount} new`}>
-                    {newCount}
-                  </span>
-                ) : null}
-              </Link>
+            {groups.map((g, i) => (
+              <div key={i} className="admin-nav-group">
+                {g.title && <span className="admin-nav-title">{g.title}</span>}
+                {g.links.map((l) => (
+                  <Link key={l.href} href={l.href} aria-current={isActive(l.href) ? "page" : undefined}>
+                    <Icon name={l.icon} />
+                    {l.label}
+                    {l.badge && newCount ? (
+                      <span className="count" aria-label={`${newCount} new`}>
+                        {newCount}
+                      </span>
+                    ) : null}
+                  </Link>
+                ))}
+              </div>
             ))}
           </nav>
           <div className="admin-side-foot">
