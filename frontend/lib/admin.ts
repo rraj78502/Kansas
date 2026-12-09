@@ -279,3 +279,44 @@ export async function shrinkImage(file: File, max = 1600): Promise<Blob> {
   ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Couldn't read the image."))), "image/jpeg", 0.85));
 }
+
+// ---------- Visitor analytics ----------
+
+export type Period = "today" | "week" | "month" | "all";
+export const periods: { value: Period; label: string }[] = [
+  { value: "today", label: "Today" },
+  { value: "week", label: "7 days" },
+  { value: "month", label: "30 days" },
+  { value: "all", label: "All time" },
+];
+export type VisitCounts = { visits: number; visitors: number };
+export type CountRow = { label: string; visits: number; visitors: number };
+export type AnalyticsOverview = {
+  overview: { today: VisitCounts; week: VisitCounts; month: VisitCounts; all: VisitCounts; topPage: CountRow; topReferrer: CountRow };
+  online: number;
+};
+export type LocationRow = { country: string; city: string; visitors: number; visits: number; lastVisit: string };
+export type MapPoint = LocationRow & { lat: number; lng: number; pages: string[] };
+export type Realtime = { online: number; pages: CountRow[]; windowMinutes: number };
+
+const regionNames = typeof Intl !== "undefined" && "DisplayNames" in Intl ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
+/** "NP" → "Nepal"; empty for unknown. */
+export function countryName(code: string) {
+  if (!code) return "";
+  if (code === "T1") return "Tor network";
+  try {
+    return regionNames?.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** Map colours: the four main markets get their own hue, everywhere else is neutral grey. */
+export const countryColors: { code: string; label: string; color: string }[] = [
+  { code: "NP", label: "Nepal", color: "#008a17" },
+  { code: "GB", label: "United Kingdom", color: "#257de0" },
+  { code: "AU", label: "Australia", color: "#f2a600" },
+  { code: "US", label: "United States", color: "#ec4647" },
+];
+export const otherCountryColor = "#8c8c8c";
+export const countryColor = (code: string) => countryColors.find((c) => c.code === code)?.color ?? otherCountryColor;

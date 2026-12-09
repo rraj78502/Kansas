@@ -50,6 +50,9 @@ type Config struct {
 	AI *ai.Client
 	// AIModel is shown in the admin panel.
 	AIModel string
+	// GeoIPURL is the ip-api.com style batch endpoint used to look up visitor
+	// locations. Empty disables lookups.
+	GeoIPURL string
 }
 
 type Server struct {
@@ -60,7 +63,9 @@ type Server struct {
 	loginLimiter *limiter
 	pushLimiter  *limiter
 	chatLimiter  *limiter
+	trackLimiter *limiter
 	mailer       notify.Mailer
+	analytics    *analytics
 }
 
 func New(s store.Store, cfg Config, log *slog.Logger) *Server {
@@ -81,6 +86,8 @@ func New(s store.Store, cfg Config, log *slog.Logger) *Server {
 		loginLimiter: newLimiter(10, 15*time.Minute),
 		pushLimiter:  newLimiter(20, 10*time.Minute),
 		chatLimiter:  newLimiter(20, 5*time.Minute),
+		trackLimiter: newLimiter(60, time.Minute),
+		analytics:    &analytics{online: map[string]onlineVisitor{}},
 		mailer:       cfg.Mailer,
 	}
 }
@@ -97,6 +104,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/content", s.publicContent)
 	mux.HandleFunc("GET /api/pages/{slug}", s.publicPage)
 	mux.HandleFunc("GET /api/uploads/{name}", s.serveUpload)
+	mux.HandleFunc("POST /api/track", s.sameOrigin(s.rateLimited(s.trackLimiter, s.track)))
 	mux.HandleFunc("POST /api/push/subscribe", s.rateLimited(s.pushLimiter, s.pushSubscribe))
 	mux.HandleFunc("POST /api/push/unsubscribe", s.rateLimited(s.pushLimiter, s.pushUnsubscribe))
 
@@ -141,6 +149,7 @@ func (s *Server) Handler() http.Handler {
 
 	// Admin: data
 	mux.HandleFunc("GET /api/admin/stats", s.requireAdmin(s.stats))
+	s.analyticsRoutes(mux)
 	mux.HandleFunc("GET /api/admin/enquiries", s.requireAdmin(s.listEnquiries))
 	mux.HandleFunc("GET /api/admin/enquiries/export", s.requireAdmin(s.exportEnquiries))
 	mux.HandleFunc("GET /api/admin/enquiries/{id}", s.requireAdmin(s.getEnquiry))
@@ -220,7 +229,19 @@ func (s *Server) recoverer(next http.Handler) http.Handler {
 	})
 }
 
+// clientIP is the visitor's address: Cloudflare's CF-Connecting-IP when the
+// request came through Cloudflare, otherwise the proxy's or TCP peer.
 func (s *Server) clientIP(r *http.Request) string {
+	if s.fromCloudflare(r) {
+		if ip := net.ParseIP(strings.TrimSpace(r.Header.Get("CF-Connecting-IP"))); ip != nil {
+			return ip.String()
+		}
+	}
+	return s.peerIP(r)
+}
+
+// peerIP is the address that connected to us (through Nginx when TrustProxy).
+func (s *Server) peerIP(r *http.Request) string {
 	if s.cfg.TrustProxy {
 		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
 			parts := strings.Split(xff, ",")

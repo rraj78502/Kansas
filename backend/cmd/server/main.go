@@ -105,9 +105,11 @@ func run(log *slog.Logger) error {
 		InternalSecret:   os.Getenv("INTERNAL_API_SECRET"),
 		AI:               aiClient,
 		AIModel:          model,
+		GeoIPURL:         geoIPURL(),
 	}, log)
 
 	srv.RefreshWebsiteOnStart(ctx)
+	go srv.RunAnalyticsJobs(ctx)
 
 	addr := envOr("LISTEN_ADDR", ":"+envOr("PORT", "8080"))
 	httpServer := &http.Server{
@@ -262,6 +264,23 @@ func resetPassword(args []string) error {
 	}
 	fmt.Printf("password reset for %s\n", u.Email)
 	return nil
+}
+
+// geoIPURL picks the visitor location service: ip-api.com's paid HTTPS
+// endpoint when IPAPI_KEY is set, its free endpoint otherwise, or none when
+// GEOIP_URL=off.
+func geoIPURL() string {
+	switch v := os.Getenv("GEOIP_URL"); v {
+	case "off":
+		return ""
+	case "":
+	default:
+		return v
+	}
+	if key := os.Getenv("IPAPI_KEY"); key != "" {
+		return "https://pro.ip-api.com/batch?key=" + key
+	}
+	return "http://ip-api.com/batch"
 }
 
 func envOr(key, fallback string) string {

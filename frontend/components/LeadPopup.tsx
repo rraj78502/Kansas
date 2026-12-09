@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import { normalizePhone, phoneError } from "@/lib/student";
+import { CONSENT_EVENT, consentPending } from "@/lib/consent";
 
 const SHOWN_KEY = "kansas-lead-popup"; // when it was last shown
 const DONE_KEY = "kansas-lead-done"; // set once someone sends their details
@@ -37,16 +38,30 @@ export default function LeadPopup() {
   pathRef.current = pathname;
 
   // One timer for the whole visit: the layout stays mounted while people move between pages.
+  // While the cookie banner is still waiting for an answer the popup waits too,
+  // then appears a little after it is answered, so the two never stack up.
   useEffect(() => {
     if (!due()) return;
-    const t = setTimeout(() => {
+    let t: ReturnType<typeof setTimeout>;
+    const show = () => {
+      if (consentPending()) return;
       if (skip.test(pathRef.current) || !due()) return;
       try {
         localStorage.setItem(SHOWN_KEY, String(Date.now()));
       } catch {}
       setOpen(true);
-    }, DELAY_MS);
-    return () => clearTimeout(t);
+    };
+    const start = Date.now();
+    t = setTimeout(show, DELAY_MS);
+    const onConsent = () => {
+      clearTimeout(t);
+      t = setTimeout(show, Math.max(DELAY_MS - (Date.now() - start), 8_000));
+    };
+    window.addEventListener(CONSENT_EVENT, onConsent);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener(CONSENT_EVENT, onConsent);
+    };
   }, []);
 
   useEffect(() => {

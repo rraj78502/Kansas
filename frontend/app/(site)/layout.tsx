@@ -1,6 +1,8 @@
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import LeadPopup from "@/components/LeadPopup";
+import CookieConsent from "@/components/CookieConsent";
+import VisitTracker from "@/components/VisitTracker";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { getContent } from "@/lib/content";
 import Icon from "@/components/Icon";
@@ -23,6 +25,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         content.settings.social.whatsapp && <WhatsAppLink href={content.settings.social.whatsapp} />
       )}
       <LeadPopup />
+      <CookieConsent />
+      <VisitTracker />
     </>
   );
 }

@@ -132,6 +132,7 @@ type Store interface {
 	ContentStore
 	PushStore
 	PortalStore
+	AnalyticsStore
 
 	ListBlogPosts(ctx context.Context, publishedOnly bool, tag string, limit int) ([]BlogPost, error)
 	GetBlogPost(ctx context.Context, slug string) (BlogPost, error)
@@ -208,3 +209,6 @@ func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	}
 	return nil
 }
+
+// Pool exposes the connection pool, for tests.
+func (p *Postgres) Pool() *pgxpool.Pool { return p.pool }

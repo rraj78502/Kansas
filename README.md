@@ -191,3 +191,34 @@ cd frontend && npm run lint && npm run build
 - **WhatsApp button**: set the number and pre-filled message in Settings → WhatsApp button. The number must be complete (977 + 10-digit mobile); the button is hidden while it is empty.
 - **Blog** (`/blog`, `/blog/<slug>`): written in Admin → Blog with the same text format as pages (headings, lists, bold, links), a featured image, meta description and tags. Posts carry BlogPosting structured data and Facebook, WhatsApp and Viber share buttons. The three newest appear on the homepage.
 - **Homepage numbers**: edit them in Settings → Homepage. They count up when scrolled into view.
+
+## Visitor analytics
+
+Admin → **Analytics** (`/admin/analytics`) shows visits, unique visitors, a visitor map, locations, top pages, devices, traffic sources and who is online now.
+
+**How visits are collected.** The website shows a cookie banner. Only after a visitor clicks **Accept** does the page send `POST /api/track` with the page path, on each page change. Nothing is sent with **Decline**, or when the browser has Do Not Track or Global Privacy Control turned on. The API also ignores requests carrying `DNT: 1` or `Sec-GPC: 1`, as well as bots and headless browsers. The same visitor on the same page is logged at most once an hour. Admin pages and query strings are never logged.
+
+**Location.**
+- Behind Cloudflare, the API takes the visitor's address from `CF-Connecting-IP` and the country from `CF-IPCountry`. It only trusts these headers when the request really came from a Cloudflare address.
+- If Cloudflare's *Add visitor location headers* managed transform is on (Rules → Transform Rules → Managed Transforms), the city and coordinates arrive with the request. The IP address is then never stored.
+- Otherwise a background job looks the address up every 5 minutes, through ip-api.com's batch endpoint, in up to 3 batches of 100.
+- Set `IPAPI_KEY` to use ip-api's paid HTTPS endpoint. Set `GEOIP_URL=off` to turn lookups off.
+- ip-api's free endpoint is for non-commercial use only and works over plain HTTP.
+
+**Privacy.**
+- Raw IP addresses are kept only until the location lookup runs, and are deleted after 24 hours at most.
+- Visitors are counted by a keyed hash of their address, using a random key held in the database.
+- Logs older than 90 days are deleted automatically.
+- "Online now" (visitors active in the last 5 minutes) is held in memory and resets when the API restarts.
+
+| Endpoint (admin only) | Returns |
+|---|---|
+| `GET /api/admin/analytics/overview` | visits and unique visitors today, 7 and 30 days and all time; top page and referrer today; online now |
+| `GET /api/admin/analytics/visitors?period=` | visitors by country and city |
+| `GET /api/admin/analytics/map?period=` | map points with coordinates, recent pages and last visit |
+| `GET /api/admin/analytics/pages?period=` | top 10 pages |
+| `GET /api/admin/analytics/devices?period=` | mobile, desktop and tablet |
+| `GET /api/admin/analytics/referrers?period=` | where visits started, by domain |
+| `GET /api/admin/analytics/realtime` | online now, by page |
+
+`period` is `today` (Nepal time), `week` (last 7 days), `month` (last 30 days) or `all`.
