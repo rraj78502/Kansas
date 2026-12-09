@@ -5,9 +5,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Icon from "./Icon";
 import Brand from "./Brand";
-import { nav, site } from "@/lib/site";
+import { telHref } from "@/lib/format";
+import { nav } from "@/lib/site";
 
-export default function Header() {
+type Props = { address: string; email: string; phone: string };
+
+export default function Header({ address, email, phone }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -38,11 +41,16 @@ export default function Header() {
       <div className="topbar">
         <div className="container">
           <div className="topbar-info">
-            <span>
-              <Icon name="pin" size={15} /> {site.address}
+            <span className="topbar-hide-sm">
+              <Icon name="pin" size={15} /> {address}
             </span>
-            <a href={`mailto:${site.email}`} className="topbar-hide-sm">
-              <Icon name="mail" size={15} /> {site.email}
+            {phone && (
+              <a href={telHref(phone)}>
+                <Icon name="viber" size={15} /> {phone}
+              </a>
+            )}
+            <a href={`mailto:${email}`} className={phone ? "topbar-hide-sm" : undefined}>
+              <Icon name="mail" size={15} /> {email}
             </a>
           </div>
           <Link href="/visa#enquiry">Free Visa Enquiry &rarr;</Link>

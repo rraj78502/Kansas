@@ -7,14 +7,14 @@ Website for **Kansas National and International Study Consulting Service Pvt. Lt
 | Website | Next.js 16 (App Router, TypeScript), static pages | `frontend/` |
 | API | Go (standard library HTTP + pgx) | `backend/` |
 | Database | PostgreSQL 17 | schema in `backend/internal/store/migrations/` |
-| Reverse proxy | Caddy (automatic HTTPS) | `Caddyfile` |
+| Reverse proxy | Caddy for Docker (automatic HTTPS); Nginx on the live server | `Caddyfile`, `deploy/` |
 
-Pages: Home, About Us, Abroad (countries), Visa and Contact Us. The contact form, the free visa enquiry form and the newsletter sign-up save to PostgreSQL through the Go API.
+Pages: Home, About Us, Abroad (countries), Visa, Contact Us and footer pages. The contact form, the free visa enquiry form and the newsletter sign-up save to PostgreSQL through the Go API. Company details, homepage and About text, student success stories and footer pages are edited in the admin panel.
 
 ## Run everything with Docker
 
 ```bash
-cp .env.example .env      # set POSTGRES_PASSWORD
+cp .env.example .env      # set POSTGRES_PASSWORD and REVALIDATE_SECRET
 docker compose up --build
 ```
 
@@ -48,6 +48,15 @@ Staff sign in at `/admin` to:
 - search and filter enquiries, set their status (New, Contacted, In progress, Converted, Closed), keep internal notes, delete them and export to CSV
 - view, remove and export newsletter subscribers
 - add and remove admin users, and change their own password
+- **Company settings**: company name, email, phone, address, map location, office hours, social and chat links, payment methods, homepage banner and numbers, About page text, and who gets enquiry emails
+- **Students**: add, edit, reorder, hide or delete the "VISA Granted" stories, with a photo cropper (drag and zoom to frame the face)
+- **Pages**: write the footer pages (FAQ, Careers, Scholarship, Terms…) with headings, lists and bold text; a page appears on the site once published
+
+Saved changes show on the website within a few seconds: the API stores them in PostgreSQL and tells the website to refresh (`REVALIDATE_URL` + `REVALIDATE_SECRET`, which must match the website's `REVALIDATE_SECRET`). If the API is down, the website keeps serving the last content it had.
+
+### Email alerts for new enquiries
+
+Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `SMTP_FROM` for the API, then add recipients under **Company settings → Email alerts** and use **Send a test email**. With Gmail: host `smtp.gmail.com`, port `587`, the Gmail address as username, and an [app password](https://myaccount.google.com/apppasswords) (needs 2-step verification). Replying to an alert answers the student directly.
 
 ### First admin
 
@@ -83,14 +92,42 @@ With Docker: `docker compose run --rm -T api create-admin -email you@example.com
 | `GET` | `/api/admin/enquiries/export` · `/api/admin/subscribers/export` | CSV downloads |
 | `GET` `DELETE` | `/api/admin/subscribers`, `/api/admin/subscribers/{id}` | Subscribers |
 | `GET` `POST` `DELETE` | `/api/admin/users`, `/api/admin/users/{id}` | Admin users |
+| `GET` | `/api/content` · `/api/pages/{slug}` · `/api/uploads/{name}` | Public website content, published pages, uploaded photos |
+| `GET` `PUT` | `/api/admin/settings` | Company settings; `POST /api/admin/settings/test-email` sends a test |
+| `GET` `POST` · `PUT` `DELETE` | `/api/admin/students`, `/api/admin/students/{id}` | Students; `POST /api/admin/students/reorder` with `ids` |
+| `POST` | `/api/admin/uploads` | Upload a JPEG/PNG (multipart `file`, header `X-Requested-With: kansas-admin`) |
+| `GET` · `GET` `PUT` | `/api/admin/pages`, `/api/admin/pages/{slug}` | Footer pages |
 
 Public form endpoints are rate limited per visitor (10 per 10 minutes) and use a hidden honeypot field to drop simple spam bots. Set `TRUST_PROXY=true` only when a reverse proxy that sets `X-Forwarded-For` (Caddy, Nginx) is in front of the site.
 
 ## Editing content
 
-All business details live in `frontend/lib/site.ts`: contact info, social links, students, countries, courses, visa types and process steps.
+Day-to-day content is edited in the admin panel (see above). Fixed structure lives in code: navigation, countries, courses, visa types and process steps in `frontend/lib/site.ts`; styles in `frontend/app/globals.css`. The original student photos are in `frontend/public/students/`; new ones uploaded in the admin panel are stored in `UPLOAD_DIR`.
 
-Student photos are in `frontend/public/students/` (square JPEGs, 320px or larger). To replace one, overwrite the file with the same name. To add a student, add a line to `students` in `site.ts`; leave out `photo` and the card shows the student's initials instead. Styles are in `frontend/app/globals.css`.
+## Live server (EC2)
+
+Nginx on port 80 sends `/api/` to the Go API (`kansas-api`, port 8080) and everything else to Next.js (`kansas-web`, port 3000). Config files are in `deploy/`; secrets live in `/etc/kansas/api.env` and `/etc/kansas/web.env` (not in git).
+
+**Deploy an update** (pulls, builds, restarts, checks; migrations run on API start):
+
+```bash
+~/Kansas/deploy/deploy.sh                      # main branch
+BRANCH=some-branch ~/Kansas/deploy/deploy.sh
+```
+
+**Backups** run nightly at 02:00 Nepal time (`kansas-backup.timer`): a database dump and the uploaded photos go to `/var/backups/kansas`, kept for 14 days. Set `BACKUP_S3_URI` in `/etc/kansas/backup.env` to also copy them to S3. Backups on the same server don't survive losing the server, so an off-server copy is recommended.
+
+```bash
+sudo systemctl start kansas-backup        # back up now
+sudo ls -l /var/backups/kansas            # list backups
+# restore the database and photos
+sudo systemctl stop kansas-api
+sudo -u postgres pg_restore --clean --if-exists -d kansas < /var/backups/kansas/kansas-YYYYMMDD-HHMMSS.dump
+sudo tar -xzf /var/backups/kansas/kansas-YYYYMMDD-HHMMSS-uploads.tar.gz -C /var/lib/kansas
+sudo systemctl start kansas-api
+```
+
+Logs: `sudo journalctl -u kansas-api -u kansas-web -f`.
 
 ## Tests
 

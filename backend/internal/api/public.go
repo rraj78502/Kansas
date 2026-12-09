@@ -99,6 +99,7 @@ func (s *Server) createEnquiry(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.log.Info("enquiry received", "id", e.ID, "source", e.Source)
+	s.notifyEnquiry(*e)
 	writeJSON(w, http.StatusCreated, map[string]any{"ok": true, "id": e.ID})
 }
 

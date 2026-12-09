@@ -2,15 +2,9 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { countryByCode, flagUrl, students, type CountryCode, type Student } from "@/lib/site";
+import type { Student } from "@/lib/content";
+import { countryByCode, flagUrl, type CountryCode } from "@/lib/site";
 
-const filters: { code: CountryCode | "all"; label: string }[] = [
-  { code: "all", label: "All" },
-  { code: "au", label: "Australia" },
-  { code: "gb", label: "UK" },
-  { code: "ca", label: "Canada" },
-  { code: "us", label: "USA" },
-];
 
 const palette = ["#0e7490", "#0f766e", "#1d4ed8", "#7c3aed", "#c2410c", "#be123c", "#047857", "#4338ca"];
 
@@ -31,7 +25,14 @@ function Avatar({ student }: { student: Student }) {
   if (student.photo && !failed) {
     return (
       <div className="avatar avatar-photo">
-        <Image src={student.photo} alt={`Photo of ${student.name}`} fill sizes="120px" onError={() => setFailed(true)} />
+        <Image
+          src={student.photo}
+          alt={`Photo of ${student.name}`}
+          fill
+          sizes="120px"
+          unoptimized={student.photo.startsWith("/api/")}
+          onError={() => setFailed(true)}
+        />
       </div>
     );
   }
@@ -42,8 +43,14 @@ function Avatar({ student }: { student: Student }) {
   );
 }
 
-export default function Testimonials() {
+export default function Testimonials({ students }: { students: Student[] }) {
   const [active, setActive] = useState<CountryCode | "all">("all");
+  // Filter chips for the countries that actually have students, in first-seen order.
+  const codes = [...new Set(students.map((s) => s.country))];
+  const filters: { code: CountryCode | "all"; label: string }[] = [
+    { code: "all", label: "All" },
+    ...codes.map((c) => ({ code: c, label: countryByCode[c]?.short ?? c })),
+  ];
   const shown = students.filter((s) => active === "all" || s.country === active);
 
   return (
@@ -64,8 +71,9 @@ export default function Testimonials() {
       <div className="grid grid-4 student-grid">
         {shown.map((s) => {
           const country = countryByCode[s.country];
+          if (!country) return null;
           return (
-            <article key={s.name} className="card student-card">
+            <article key={s.id} className="card student-card">
               <Avatar student={s} />
               <h3>{s.name}</h3>
               <p className="student-country">

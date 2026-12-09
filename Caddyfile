@@ -1,5 +1,9 @@
 # Set SITE_ADDRESS=kansas.edu.np, www.kansas.edu.np in production for automatic HTTPS.
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
+	respond /revalidate 404
+	request_body /api/admin/uploads {
+		max_size 6MB
+	}
 	reverse_proxy web:3000
 }

@@ -1,0 +1,118 @@
+import "server-only";
+import type { CountryCode, SocialKey } from "./site";
+
+// Editable website content, served by the Go API (GET /api/content) and
+// edited in the admin panel. Mirrors backend/internal/content/settings.go.
+
+export type Settings = {
+  company: {
+    name: string;
+    legalName: string;
+    shortName: string;
+    tagline: string;
+    email: string;
+    phone: string;
+    address: string;
+    mapQuery: string;
+    officeHours: string;
+    copyrightYear: number;
+  };
+  social: Record<SocialKey, string>;
+  payments: string[];
+  home: {
+    heroEyebrow: string;
+    heroTitle: string;
+    heroHighlight: string;
+    heroLead: string;
+    yearsExperience: number;
+    agents: number;
+  };
+  about: { headline: string; subheading: string; description: string; highlights: string[] };
+};
+
+export type Student = { id: number; name: string; country: CountryCode; course: string; photo: string };
+export type PageLink = { slug: string; title: string; section: "company" | "related" };
+export type SiteContent = { settings: Settings; students: Student[]; pages: PageLink[] };
+export type Page = { slug: string; title: string; body: string; updatedAt: string };
+
+const backend = process.env.BACKEND_URL ?? "http://localhost:8080";
+
+/** Cache tag the API asks us to refresh after an admin edits content. */
+export const CONTENT_TAG = "content";
+
+// Used only if the API can't be reached (e.g. while building without it).
+const fallback: SiteContent = {
+  settings: {
+    company: {
+      name: "Kansas National and International Study Consulting Service",
+      legalName: "Kansas National and International Study Consulting Service Pvt. Ltd.",
+      shortName: "Kansas Study Consulting",
+      tagline: "Guiding Nepali students to study abroad with honest advice and end-to-end visa support.",
+      email: "info.kansasconsulting@gmail.com",
+      phone: "",
+      address: "Lokanthali, Bhaktapur, Nepal",
+      mapQuery: "Lokanthali, Bhaktapur, Nepal",
+      officeHours: "",
+      copyrightYear: 2024,
+    },
+    social: { facebook: "", messenger: "", whatsapp: "", viber: "", linkedin: "", instagram: "" },
+    payments: ["Fonepay", "eSewa", "Khalti"],
+    home: {
+      heroEyebrow: "Study abroad consultancy · Bhaktapur",
+      heroTitle: "Your future,",
+      heroHighlight: "anywhere in the world",
+      heroLead:
+        "Honest counselling, the right university and complete visa support for students heading to the UK, USA, Australia, Canada and India.",
+      yearsExperience: 25,
+      agents: 200,
+    },
+    about: {
+      headline: "WE MAKE A DIFFERENCE",
+      subheading: "Welcome to immigration Advisory services",
+      description:
+        "We help investors and entrepreneurs secure citizenship in major nations with our top immigration programs. We have a decade of experience assisting requirements.",
+      highlights: [
+        "25+ Years of experience in visa and immigration services",
+        "Free, honest counselling for every student",
+        "Support from application to arrival",
+      ],
+    },
+  },
+  students: [],
+  pages: [],
+};
+
+async function fetchJSON<T>(path: string): Promise<T | null> {
+  try {
+    const res = await fetch(`${backend}${path}`, {
+      // Re-check every 5 minutes as a safety net; saves in the admin panel
+      // refresh it immediately through /revalidate.
+      next: { revalidate: 300, tags: [CONTENT_TAG] },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as T;
+  } catch (err) {
+    console.error(`content: ${path}:`, err);
+    throw err;
+  }
+}
+
+export async function getContent(): Promise<SiteContent> {
+  try {
+    return (await fetchJSON<SiteContent>("/api/content")) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/** A published footer page, or null if it doesn't exist or isn't published. */
+export async function getPage(slug: string): Promise<Page | null> {
+  if (!/^[a-z0-9-]{1,60}$/.test(slug)) return null;
+  try {
+    return await fetchJSON<Page>(`/api/pages/${slug}`);
+  } catch {
+    return null;
+  }
+}

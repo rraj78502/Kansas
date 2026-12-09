@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/rraj78502/Kansas/backend/internal/notify"
 	"github.com/rraj78502/Kansas/backend/internal/store"
 )
 
@@ -28,6 +29,17 @@ type Config struct {
 	// RateLimit is how many public form submissions one client may make per RateWindow.
 	RateLimit  int
 	RateWindow time.Duration
+
+	// UploadDir is where uploaded images are stored. Empty disables uploads.
+	UploadDir string
+	// RevalidateURL is called (with RevalidateSecret) after website content
+	// changes, so the Next.js site re-renders. Empty disables it.
+	RevalidateURL    string
+	RevalidateSecret string
+	// PublicURL is the site's address, used in notification emails.
+	PublicURL string
+	// Mailer sends enquiry notifications. Nil disables email.
+	Mailer notify.Mailer
 }
 
 type Server struct {
@@ -36,6 +48,7 @@ type Server struct {
 	log          *slog.Logger
 	formLimiter  *limiter
 	loginLimiter *limiter
+	mailer       notify.Mailer
 }
 
 func New(s store.Store, cfg Config, log *slog.Logger) *Server {
@@ -54,6 +67,7 @@ func New(s store.Store, cfg Config, log *slog.Logger) *Server {
 		log:          log,
 		formLimiter:  newLimiter(cfg.RateLimit, cfg.RateWindow),
 		loginLimiter: newLimiter(10, 15*time.Minute),
+		mailer:       cfg.Mailer,
 	}
 }
 
@@ -65,6 +79,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /healthz", s.health)
 	mux.HandleFunc("POST /api/enquiries", s.rateLimited(s.formLimiter, s.createEnquiry))
 	mux.HandleFunc("POST /api/newsletter", s.rateLimited(s.formLimiter, s.subscribe))
+	mux.HandleFunc("GET /api/content", s.publicContent)
+	mux.HandleFunc("GET /api/pages/{slug}", s.publicPage)
+	mux.HandleFunc("GET /api/uploads/{name}", s.serveUpload)
 
 	// Admin: authentication
 	mux.HandleFunc("POST /api/admin/auth/login", s.sameOrigin(s.rateLimited(s.loginLimiter, s.login)))
@@ -85,6 +102,20 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/users", s.requireAdmin(s.listUsers))
 	mux.HandleFunc("POST /api/admin/users", s.requireAdmin(s.createUser))
 	mux.HandleFunc("DELETE /api/admin/users/{id}", s.requireAdmin(s.deleteUser))
+
+	// Admin: website content
+	mux.HandleFunc("GET /api/admin/settings", s.requireAdmin(s.getSettings))
+	mux.HandleFunc("PUT /api/admin/settings", s.requireAdmin(s.saveSettings))
+	mux.HandleFunc("POST /api/admin/settings/test-email", s.requireAdmin(s.testEmail))
+	mux.HandleFunc("GET /api/admin/students", s.requireAdmin(s.listStudents))
+	mux.HandleFunc("POST /api/admin/students", s.requireAdmin(s.createStudent))
+	mux.HandleFunc("POST /api/admin/students/reorder", s.requireAdmin(s.reorderStudents))
+	mux.HandleFunc("PUT /api/admin/students/{id}", s.requireAdmin(s.updateStudent))
+	mux.HandleFunc("DELETE /api/admin/students/{id}", s.requireAdmin(s.deleteStudent))
+	mux.HandleFunc("POST /api/admin/uploads", s.requireAdmin(s.upload))
+	mux.HandleFunc("GET /api/admin/pages", s.requireAdmin(s.listPages))
+	mux.HandleFunc("GET /api/admin/pages/{slug}", s.requireAdmin(s.getPage))
+	mux.HandleFunc("PUT /api/admin/pages/{slug}", s.requireAdmin(s.updatePage))
 
 	return s.recoverer(mux)
 }
@@ -136,7 +167,11 @@ func (s *Server) serverError(w http.ResponseWriter, op string, err error) {
 }
 
 func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
-	r.Body = http.MaxBytesReader(w, r.Body, 16<<10)
+	return decodeJSONMax(w, r, dst, 16<<10)
+}
+
+func decodeJSONMax(w http.ResponseWriter, r *http.Request, dst any, max int64) bool {
+	r.Body = http.MaxBytesReader(w, r.Body, max)
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(dst); err != nil {

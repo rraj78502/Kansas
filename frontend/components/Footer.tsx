@@ -3,28 +3,23 @@ import Brand from "./Brand";
 import Icon from "./Icon";
 import NewsletterForm from "./NewsletterForm";
 import Social from "./Social";
-import { site } from "@/lib/site";
+import { telHref } from "@/lib/format";
+import type { SiteContent } from "@/lib/content";
 
-// TODO: pages marked "#" don't exist yet.
-const company = [
-  { href: "/about", label: "About Us" },
-  { href: "/contact", label: "Contact Us" },
-  { href: "/#testimonials", label: "Success Gallery" },
-  { href: "#", label: "Our Partners" },
-  { href: "/visa", label: "Our Services" },
-  { href: "#", label: "Terms and Conditions" },
-];
+export default function Footer({ content }: { content: SiteContent }) {
+  const { company, social, payments } = content.settings;
+  const pages = (section: string) =>
+    content.pages.filter((p) => p.section === section).map((p) => ({ href: `/p/${p.slug}`, label: p.title }));
 
-const related = [
-  { href: "#payments", label: "Payment Option" },
-  { href: "#", label: "Placement Partner" },
-  { href: "#", label: "Career / Vacancy" },
-  { href: "#", label: "Scholarship" },
-  { href: "#", label: "Notice" },
-  { href: "#", label: "Help & FAQ" },
-];
+  const companyLinks = [
+    { href: "/about", label: "About Us" },
+    { href: "/contact", label: "Contact Us" },
+    { href: "/#testimonials", label: "Success Gallery" },
+    { href: "/visa", label: "Our Services" },
+    ...pages("company"),
+  ];
+  const related = [...(payments.length ? [{ href: "#payments", label: "Payment Option" }] : []), ...pages("related")];
 
-export default function Footer() {
   return (
     <>
       <footer className="site-footer">
@@ -32,53 +27,64 @@ export default function Footer() {
           <div>
             <Brand />
             <p>
-              {site.legalName} &mdash; guiding Nepali students to study abroad with honest advice and end-to-end visa
-              support.
+              {company.legalName}
+              {company.tagline && <> &mdash; {company.tagline}</>}
             </p>
             <p className="footer-contact">
               <span>
-                <Icon name="pin" size={16} /> {site.address}
+                <Icon name="pin" size={16} /> {company.address}
               </span>
-              <a href={`mailto:${site.email}`}>
-                <Icon name="mail" size={16} /> {site.email}
+              {company.phone && (
+                <a href={telHref(company.phone)}>
+                  <Icon name="viber" size={16} /> {company.phone}
+                </a>
+              )}
+              <a href={`mailto:${company.email}`}>
+                <Icon name="mail" size={16} /> {company.email}
               </a>
             </p>
-            <Social />
+            <Social links={social} />
           </div>
           <div>
             <h4>Company</h4>
             <ul>
-              {company.map((l) => (
-                <li key={l.label}>
+              {companyLinks.map((l) => (
+                <li key={l.href}>
                   <Link href={l.href}>{l.label}</Link>
                 </li>
               ))}
             </ul>
           </div>
-          <div>
-            <h4>Related Links</h4>
-            <ul>
-              {related.map((l) => (
-                <li key={l.label}>
-                  <Link href={l.href}>{l.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {related.length > 0 && (
+            <div>
+              <h4>Related Links</h4>
+              <ul>
+                {related.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href}>{l.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div>
             <h4>Newsletter</h4>
             <p>Get scholarship alerts, intake dates and visa updates in your inbox.</p>
             <NewsletterForm />
-            <h4 id="payments" className="payments-title">
-              We Accept
-            </h4>
-            <div className="payments">
-              {site.payments.map((p) => (
-                <span key={p} className={`pay-badge ${p.toLowerCase()}`}>
-                  {p}
-                </span>
-              ))}
-            </div>
+            {payments.length > 0 && (
+              <>
+                <h4 id="payments" className="payments-title">
+                  We Accept
+                </h4>
+                <div className="payments">
+                  {payments.map((p) => (
+                    <span key={p} className={`pay-badge ${p.toLowerCase()}`}>
+                      {p}
+                    </span>
+                  ))}
+                </div>
+              </>
+            )}
             <Link className="instructor-link" href="/contact?subject=Becoming%20an%20instructor#enquiry">
               Become an Instructor &rarr;
             </Link>
@@ -86,14 +92,15 @@ export default function Footer() {
         </div>
         <div className="container footer-bottom">
           <span>
-            &copy; {site.copyrightYear} {site.legalName}. All rights reserved.
+            &copy; {company.copyrightYear} {company.legalName}. All rights reserved.
           </span>
-          <span>{site.domain}</span>
         </div>
       </footer>
-      <a className="chat-fab" href={site.social.whatsapp} aria-label="Chat with us on WhatsApp" target="_blank" rel="noopener noreferrer">
-        <Icon name="whatsapp" />
-      </a>
+      {social.whatsapp && (
+        <a className="chat-fab" href={social.whatsapp} aria-label="Chat with us on WhatsApp" target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" />
+        </a>
+      )}
     </>
   );
 }

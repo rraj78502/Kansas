@@ -5,7 +5,8 @@ import Icon from "@/components/Icon";
 import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import Social from "@/components/Social";
-import { site } from "@/lib/site";
+import { getContent } from "@/lib/content";
+import { mapEmbedUrl, telHref } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { company, social } = (await getContent()).settings;
   return (
     <>
       <PageHero title="Contact Us" crumb="Contact Us" lead="Visit our office, send us a message or reach us on social media." />
@@ -31,21 +33,47 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <strong>Office Address</strong>
-                  <span>{site.address}</span>
+                  <span>{company.address}</span>
                 </div>
               </div>
+              {company.phone && (
+                <div className="info-item">
+                  <div className="icon-box">
+                    <Icon name="viber" />
+                  </div>
+                  <div>
+                    <strong>Phone</strong>
+                    <a href={telHref(company.phone)}>{company.phone}</a>
+                  </div>
+                </div>
+              )}
               <div className="info-item">
                 <div className="icon-box">
                   <Icon name="mail" />
                 </div>
                 <div>
                   <strong>Email</strong>
-                  <a href={`mailto:${site.email}`}>{site.email}</a>
+                  <a href={`mailto:${company.email}`}>{company.email}</a>
                 </div>
               </div>
+              {company.officeHours && (
+                <div className="info-item">
+                  <div className="icon-box">
+                    <Icon name="globe" />
+                  </div>
+                  <div>
+                    <strong>Office hours</strong>
+                    <span>{company.officeHours}</span>
+                  </div>
+                </div>
+              )}
             </div>
-            <h3>Follow us</h3>
-            <Social only={["facebook", "whatsapp", "linkedin", "instagram"]} />
+            {Object.values(social).some(Boolean) && (
+              <>
+                <h3>Follow us</h3>
+                <Social links={social} />
+              </>
+            )}
           </Reveal>
           <Reveal className="form-card" delay={0.1}>
             <Suspense>
@@ -56,8 +84,8 @@ export default function ContactPage() {
         <div className="container">
           <iframe
             className="map-frame"
-            src={site.mapEmbed}
-            title="Map showing Lokanthali, Bhaktapur"
+            src={mapEmbedUrl(company.mapQuery || company.address)}
+            title={`Map showing ${company.address}`}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
           />
