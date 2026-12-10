@@ -108,7 +108,10 @@ export default function SetPasswordDialog({ path, name, email, note, onClose }: 
                   type={show ? "text" : "password"}
                   autoComplete="new-password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setError("");
+                  }}
                   minLength={10}
                   maxLength={72}
                   required
@@ -130,7 +133,7 @@ export default function SetPasswordDialog({ path, name, email, note, onClose }: 
                   Generate
                 </button>
               </div>
-              <p id="setpw-help" className="field-error" role={error ? "alert" : undefined}>
+              <p id="setpw-help" className={error ? "field-error" : "hint"} role={error ? "alert" : undefined}>
                 {error || "At least 10 characters. They'll be signed out on every device."}
               </p>
             </div>
