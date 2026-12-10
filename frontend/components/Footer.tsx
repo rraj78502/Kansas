@@ -32,7 +32,7 @@ export default function Footer({ content }: { content: SiteContent }) {
     ...(content.features.chat ? [{ href: "/counsellor", label: "Ask our AI assistant" }] : []),
     ...pages("company"),
   ];
-  const related = [...(payments.length ? [{ href: "#payments", label: "Payment Option" }] : []), ...pages("related")];
+  const related = pages("related");
 
   return (
     <>
@@ -90,7 +90,7 @@ export default function Footer({ content }: { content: SiteContent }) {
             <h2>Newsletter</h2>
             <p>Get scholarship alerts, intake dates and visa updates in your inbox.</p>
             <NewsletterForm />
-            {push && <PushToggle config={push} />}
+            {push && content.features.push && <PushToggle config={push} />}
             {payments.length > 0 && (
               <>
                 <h3 id="payments" className="payments-title">

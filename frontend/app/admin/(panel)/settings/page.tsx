@@ -222,7 +222,7 @@ export default function SettingsPage() {
             {field("home.heroLead", "Introduction", { textarea: true })}
             <div className="form-row">
               {field("home.yearsExperience", "Years of experience", { type: "number", hint: "Shown as “25+” in the banner and on the About page." })}
-              {field("home.agents", "Real agents", { type: "number", hint: "Shown on the About page." })}
+              
             </div>
             <div className="field" id="f-home.stats">
               <label>Numbers below the banner</label>

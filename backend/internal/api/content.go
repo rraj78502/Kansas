@@ -99,6 +99,7 @@ func (s *Server) publicContent(w http.ResponseWriter, r *http.Request) {
 			"practice": ai.PracticeEnabled && s.cfg.AI.Configured(),
 			// Email-and-password accounts need confirmation emails.
 			"emailSignup": s.emailSignupEnabled(),
+			"push":        s.pushConfigured(),
 		},
 	})
 }

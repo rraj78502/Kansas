@@ -110,7 +110,7 @@ export default async function HomePage() {
         <div className="container">
           <Reveal className="section-head">
             <span className="eyebrow">VISA Granted</span>
-            <h2>See What Our Students Say</h2>
+            <h2>{students.some((s) => s.quote) ? "See What Our Students Say" : "Our Students, Now Studying Abroad"}</h2>
             <p>Real Kansas students who received their visas and are now studying abroad.</p>
           </Reveal>
           <Testimonials students={students} />

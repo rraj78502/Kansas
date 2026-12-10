@@ -87,15 +87,17 @@ export default async function AboutPage() {
       </section>
 
       <section className="section">
-        <div className="container stats" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
+        <div className="container stats" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
           <Reveal className="stat card">
             <Counter to={home.yearsExperience} suffix="+" />
             <span>Years of experience</span>
           </Reveal>
-          <Reveal className="stat card" delay={0.1}>
-            <Counter to={home.agents} suffix="+" />
-            <span>Real Agents</span>
-          </Reveal>
+          {home.stats.slice(0, 3).map((s, i) => (
+            <Reveal key={s.label} className="stat card" delay={0.1 * (i + 1)}>
+              <Counter to={s.value} suffix={s.suffix} />
+              <span>{s.label}</span>
+            </Reveal>
+          ))}
         </div>
       </section>
 

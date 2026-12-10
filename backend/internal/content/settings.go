@@ -140,8 +140,8 @@ func Defaults() Settings {
 		},
 		About: About{
 			Headline:    "WE MAKE A DIFFERENCE",
-			Subheading:  "Welcome to immigration Advisory services",
-			Description: "We help investors and entrepreneurs secure citizenship in major nations with our top immigration programs. We have a decade of experience assisting requirements.",
+			Subheading:  "Study abroad counselling in Lokanthali, Bhaktapur",
+			Description: "We help Nepali students choose the right country, course and university, prepare their documents and funds, and get ready for the visa interview, with honest advice at every step.",
 			Highlights: []string{
 				"25+ Years of experience in visa and immigration services",
 				"Free, honest counselling for every student",

@@ -67,7 +67,7 @@ export type GuideLink = {
   updatedAt: string;
   minutes: number;
 };
-export type Features = { chat: boolean; practice: boolean; emailSignup: boolean };
+export type Features = { chat: boolean; practice: boolean; emailSignup: boolean; push?: boolean };
 export type SiteContent = {
   settings: Settings;
   settingsUpdatedAt?: string | null;
@@ -127,9 +127,9 @@ const fallback: SiteContent = {
     whatsapp: { number: "9779769327855", message: "Hi, I'm interested in studying abroad. Can I get free counselling?" },
     about: {
       headline: "WE MAKE A DIFFERENCE",
-      subheading: "Welcome to immigration Advisory services",
+      subheading: "Study abroad counselling in Lokanthali, Bhaktapur",
       description:
-        "We help investors and entrepreneurs secure citizenship in major nations with our top immigration programs. We have a decade of experience assisting requirements.",
+        "We help Nepali students choose the right country, course and university, prepare their documents and funds, and get ready for the visa interview, with honest advice at every step.",
       highlights: [
         "25+ Years of experience in visa and immigration services",
         "Free, honest counselling for every student",
@@ -147,7 +147,7 @@ const fallback: SiteContent = {
   },
   guides: [],
   guideTopics: {},
-  features: { chat: false, practice: false, emailSignup: false },
+  features: { chat: false, practice: false, emailSignup: false, push: false },
 };
 
 async function fetchJSON<T>(path: string): Promise<T | null> {
