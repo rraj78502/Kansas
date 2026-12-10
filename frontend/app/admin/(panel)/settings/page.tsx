@@ -148,7 +148,7 @@ export default function SettingsPage() {
             {field("company.legalName", "Registered name", { required: true, hint: "Used in the footer and copyright line." })}
             <div className="form-row">
               {field("company.shortName", "Short name", { required: true, hint: "Used in browser tabs and emails." })}
-              {field("company.copyrightYear", "Copyright year", { type: "number", required: true })}
+              {field("company.copyrightYear", "Copyright year (first year)", { type: "number", required: true })}
             </div>
             {field("company.tagline", "Tagline", { textarea: true, hint: "One sentence shown in the footer." })}
             <div className="form-row">

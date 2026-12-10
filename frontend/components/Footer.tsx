@@ -8,6 +8,12 @@ import Social from "./Social";
 import { telHref } from "@/lib/format";
 import type { SiteContent } from "@/lib/content";
 
+// "2024–2026": the year set in admin settings up to the current year.
+function copyrightYears(first: number): string {
+  const now = new Date().getFullYear();
+  return first && first < now ? `${first}–${now}` : String(now);
+}
+
 export default function Footer({ content }: { content: SiteContent }) {
   const { company, social, payments } = content.settings;
   const push = getPushConfig();
@@ -106,7 +112,7 @@ export default function Footer({ content }: { content: SiteContent }) {
         </div>
         <div className="container footer-bottom">
           <span>
-            &copy; {company.copyrightYear} {company.legalName}. All rights reserved.
+            &copy; {copyrightYears(company.copyrightYear)} {company.legalName.replace(/\.$/, "")}. All rights reserved.
           </span>
         </div>
       </footer>

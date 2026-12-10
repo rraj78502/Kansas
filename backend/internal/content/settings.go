@@ -134,7 +134,7 @@ func Defaults() Settings {
 			Stats: []Stat{
 				{500, "+", "Students Counselled"},
 				{150, "+", "Visas Granted"},
-				{4, "", "Countries"},
+				{5, "", "Study Destinations"},
 				{25, "+", "Partner Universities"},
 			},
 		},
@@ -347,7 +347,7 @@ func contains(list []string, v string) bool {
 
 // Countries students can be shown under, keyed by the flag code the site uses.
 var Countries = map[string]string{
-	"gb": "United Kingdom", "us": "USA", "au": "Australia", "gb-eng": "England", "in": "India", "ca": "Canada",
+	"gb": "United Kingdom", "us": "USA", "au": "Australia", "in": "India", "ca": "Canada",
 }
 
 // ValidWhatsApp checks a digits-only international number. Nepali numbers

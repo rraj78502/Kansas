@@ -15,7 +15,7 @@ export const nav = [
   { href: "/contact", label: "Contact Us" },
 ] as const;
 
-export type CountryCode = "gb" | "us" | "au" | "gb-eng" | "in" | "ca";
+export type CountryCode = "gb" | "us" | "au" | "in" | "ca";
 
 export type Country = {
   code: CountryCode;
@@ -50,14 +50,6 @@ export const countries: Country[] = [
     short: "Australia",
     intro: "High quality of life with globally ranked universities and colleges.",
     points: ["Part-time work during study", "Post-study work visa pathways", "Large Nepali student community"],
-  },
-  {
-    code: "gb-eng",
-    flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
-    name: "England",
-    short: "England",
-    intro: "Historic university cities from London to Manchester, Birmingham and beyond.",
-    points: ["Russell Group universities", "Strong industry links", "Rich cultural experience"],
   },
   {
     code: "in",

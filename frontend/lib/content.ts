@@ -120,7 +120,7 @@ const fallback: SiteContent = {
       stats: [
         { value: 500, suffix: "+", label: "Students Counselled" },
         { value: 150, suffix: "+", label: "Visas Granted" },
-        { value: 4, suffix: "", label: "Countries" },
+        { value: 5, suffix: "", label: "Study Destinations" },
         { value: 25, suffix: "+", label: "Partner Universities" },
       ],
     },

@@ -198,7 +198,7 @@ func (s *Server) listStudents(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	countries := make([]map[string]string, 0, len(content.Countries))
-	for _, code := range []string{"au", "gb", "ca", "us", "gb-eng", "in"} {
+	for _, code := range []string{"au", "gb", "ca", "us", "in"} {
 		countries = append(countries, map[string]string{"code": code, "name": content.Countries[code]})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": list, "countries": countries})
