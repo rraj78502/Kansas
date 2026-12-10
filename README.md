@@ -105,6 +105,7 @@ With Docker: `docker compose run --rm -T api create-admin -email you@example.com
 | `GET` | `/api/admin/enquiries/export` · `/api/admin/subscribers/export` | CSV downloads |
 | `GET` `DELETE` | `/api/admin/subscribers`, `/api/admin/subscribers/{id}` | Subscribers |
 | `GET` `POST` `DELETE` | `/api/admin/users`, `/api/admin/users/{id}` | Admin users |
+| `POST` | `/api/admin/users/{id}/password` | Set another admin's password (`password`); signs them out everywhere |
 | `GET` | `/api/content` · `/api/pages/{slug}` · `/api/uploads/{name}` | Public website content, published pages, uploaded photos |
 | `GET` `PUT` | `/api/admin/settings` | Company settings; `POST /api/admin/settings/test-email` sends a test |
 | `GET` `POST` · `PUT` `DELETE` | `/api/admin/students`, `/api/admin/students/{id}` | Students; `POST /api/admin/students/reorder` with `ids` |
@@ -125,6 +126,7 @@ With Docker: `docker compose run --rm -T api create-admin -email you@example.com
 | `GET` `PUT` | `/api/admin/tools` · `/api/admin/ai` | Funding calculator figures; AI limits and usage |
 | `GET` `POST` · `PUT` `DELETE` | `/api/admin/questions`, `/api/admin/questions/{id}` | Interview question bank |
 | `GET` · `GET` `DELETE` | `/api/admin/student-accounts`, `/api/admin/student-accounts/{id}` | Student accounts with practice, checklist and enquiries |
+| `POST` | `/api/admin/student-accounts/{id}/password` | Set a student's password (`password`); confirms their email and signs them out everywhere |
 | `GET` | `/api/admin/chats`, `/api/admin/chats/{id}` | AI assistant conversations |
 | `GET` `POST` · `GET` `PUT` `DELETE` | `/api/admin/guides`, `/api/admin/guides/{slug}` | Guides |
 

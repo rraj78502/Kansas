@@ -394,3 +394,23 @@ func (s *Server) publicGuide(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"guide": g, "sources": sources, "topicName": guideTopics[g.Topic]})
 }
+
+// adminSetStudentPassword gives a student a new password so they can sign in
+// with their email, and signs them out everywhere. Setting it also confirms
+// their email address: the admin is vouching for the account.
+func (s *Server) adminSetStudentPassword(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	hash, ok := s.newPasswordHash(w, r)
+	if !ok {
+		return
+	}
+	_, err := s.store.SetStudentPassword(r.Context(), id, hash)
+	if s.notFoundOr(w, err, "set student password") {
+		return
+	}
+	s.log.Info("student password set by admin", "student", id, "by", currentUser(r).ID)
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+}

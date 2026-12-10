@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { studentApi, StudentApiError } from "@/lib/student";
 
-export default function PasswordLoginForm({ next }: { next: string }) {
+/** canReset: show "Forgot password?", which needs outgoing email. */
+export default function PasswordLoginForm({ next, canReset = true }: { next: string; canReset?: boolean }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -34,7 +35,7 @@ export default function PasswordLoginForm({ next }: { next: string }) {
       </label>
       <label>
         <span className="label-row">
-          Password <Link href="/account/forgot">Forgot password?</Link>
+          Password {canReset && <Link href="/account/forgot">Forgot password?</Link>}
         </span>
         <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
       </label>

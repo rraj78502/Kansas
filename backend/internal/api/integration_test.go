@@ -165,6 +165,28 @@ func TestAdminFlow(t *testing.T) {
 	if code, _ := c.call("DELETE", "/api/admin/users/"+jsonNum(me["user"].(map[string]any)["id"]), ""); code != 400 {
 		t.Fatalf("delete self: %d", code)
 	}
+	// Set another admin's password: too short, own account, then it works
+	staffPw := "/api/admin/users/" + jsonNum(created["id"]) + "/password"
+	if code, out := c.call("POST", staffPw, `{"password":"short"}`); code != 400 || out["fields"] == nil {
+		t.Fatalf("short admin password: %d %v", code, out)
+	}
+	if code, _ := c.call("POST", "/api/admin/users/"+jsonNum(me["user"].(map[string]any)["id"])+"/password", `{"password":"a very long password"}`); code != 400 {
+		t.Fatalf("set own password via users: %d", code)
+	}
+	if code, _ := c.call("POST", "/api/admin/users/999999/password", `{"password":"a very long password"}`); code != 404 {
+		t.Fatalf("set password unknown admin: %d", code)
+	}
+	if code, _ := c.call("POST", staffPw, `{"password":"staff new password"}`); code != 200 {
+		t.Fatalf("set admin password: %d", code)
+	}
+	sjar, _ := cookiejar.New(nil)
+	staff := &client{t: t, base: c.base, http: &http.Client{Jar: sjar}}
+	if code, _ := staff.call("POST", "/api/admin/auth/login", `{"email":"staff@kansas.test","password":"another long password"}`); code != 401 {
+		t.Fatalf("old staff password still works: %d", code)
+	}
+	if code, _ := staff.call("POST", "/api/admin/auth/login", `{"email":"staff@kansas.test","password":"staff new password"}`); code != 200 {
+		t.Fatalf("new staff password: %d", code)
+	}
 	if code, _ := c.call("DELETE", "/api/admin/users/"+jsonNum(created["id"]), ""); code != 200 {
 		t.Fatalf("delete other: %d", code)
 	}

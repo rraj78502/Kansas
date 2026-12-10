@@ -64,14 +64,11 @@ export default async function StudentLogin({ searchParams }: { searchParams: Pro
                 .
               </p>
             )}
-            {features.emailSignup && (
-              <>
-                <div className="or-divider">
-                  <span>or with your email</span>
-                </div>
-                <PasswordLoginForm next={next} />
-              </>
-            )}
+            {/* Shown even when email sign-up is off: an admin can set a password for a student. */}
+            <div className="or-divider">
+              <span>or with your email</span>
+            </div>
+            <PasswordLoginForm next={next} canReset={features.emailSignup} />
             <p className="auth-switch">
               New here? <Link href={signupHref}>Create an account</Link>
             </p>

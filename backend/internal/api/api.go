@@ -161,6 +161,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/users", s.requireAdmin(s.listUsers))
 	mux.HandleFunc("POST /api/admin/users", s.requireAdmin(s.createUser))
 	mux.HandleFunc("DELETE /api/admin/users/{id}", s.requireAdmin(s.deleteUser))
+	mux.HandleFunc("POST /api/admin/users/{id}/password", s.requireAdmin(s.setUserPassword))
 
 	// Admin: website content
 	mux.HandleFunc("GET /api/admin/settings", s.requireAdmin(s.getSettings))
@@ -186,6 +187,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/student-accounts", s.requireAdmin(s.adminStudentAccounts))
 	mux.HandleFunc("GET /api/admin/student-accounts/{id}", s.requireAdmin(s.adminStudentAccount))
 	mux.HandleFunc("DELETE /api/admin/student-accounts/{id}", s.requireAdmin(s.adminDeleteStudentAccount))
+	mux.HandleFunc("POST /api/admin/student-accounts/{id}/password", s.requireAdmin(s.adminSetStudentPassword))
 	mux.HandleFunc("GET /api/admin/chats", s.requireAdmin(s.adminChats))
 	mux.HandleFunc("GET /api/admin/chats/{id}", s.requireAdmin(s.adminChat))
 	mux.HandleFunc("GET /api/admin/guides", s.requireAdmin(s.adminGuides))

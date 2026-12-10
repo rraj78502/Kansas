@@ -397,3 +397,9 @@ textarea.tall { min-height: 480px; }
 .vm-popup .vm-label { margin-top: 0.4rem; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; }
 .vm-popup ul { margin: 0.15rem 0 0.4rem; padding-left: 1rem; }
 .vm-popup li { overflow-wrap: anywhere; }
+
+/* Set password dialog */
+.admin td .row-actions { justify-content: flex-end; gap: 0.5rem; }
+.admin .setpw-row { display: flex; gap: 0.5rem; align-items: center; }
+.admin .setpw-row input { flex: 1; min-width: 0; }
+.admin .setpw-show { flex: 1; padding: 0.55rem 0.75rem; border-radius: 8px; background: #f1f5f9; font-size: 1rem; letter-spacing: 0.04em; overflow-wrap: anywhere; }

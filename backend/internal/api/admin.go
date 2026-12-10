@@ -228,7 +228,53 @@ func (s *Server) deleteUser(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
+// setUserPassword gives another admin a new password and signs them out everywhere.
+func (s *Server) setUserPassword(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	if id == currentUser(r).ID {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Change your own password under My account."})
+		return
+	}
+	hash, ok := s.newPasswordHash(w, r)
+	if !ok {
+		return
+	}
+	if s.notFoundOr(w, s.store.SetPassword(r.Context(), id, hash), "set password") {
+		return
+	}
+	if err := s.store.DeleteOtherSessions(r.Context(), id, []byte{}); err != nil {
+		s.serverError(w, "revoke sessions", err)
+		return
+	}
+	s.log.Info("admin password set by another admin", "id", id, "by", currentUser(r).ID)
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
 // ---------- Helpers ----------
+
+// newPasswordHash reads {"password": "..."}, checks it and returns its hash,
+// or writes the error and reports false.
+func (s *Server) newPasswordHash(w http.ResponseWriter, r *http.Request) (string, bool) {
+	var req struct {
+		Password string `json:"password"`
+	}
+	if !decodeJSON(w, r, &req) {
+		return "", false
+	}
+	if msg := ValidatePassword(req.Password); msg != "" {
+		fieldErrors(w, map[string]string{"password": msg})
+		return "", false
+	}
+	hash, err := HashPassword(req.Password)
+	if err != nil {
+		s.serverError(w, "hash password", err)
+		return "", false
+	}
+	return hash, true
+}
 
 // notFoundOr writes a 404 or 500 for err and reports whether it did.
 func (s *Server) notFoundOr(w http.ResponseWriter, err error, op string) bool {

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import SetPasswordDialog from "@/components/admin/SetPasswordDialog";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { AdminApiError, adminApi, formatDate, formatDateTime, type AdminUser } from "@/lib/admin";
 
@@ -13,6 +14,7 @@ export default function UsersPage() {
   const [created, setCreated] = useState("");
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<AdminUser | null>(null);
+  const [resetting, setResetting] = useState<AdminUser | null>(null);
 
   const load = useCallback(() => {
     adminApi<{ items: AdminUser[] }>("/users")
@@ -64,7 +66,7 @@ export default function UsersPage() {
       <div className="admin-head">
         <div>
           <h1>Admin users</h1>
-          <p>Staff who can sign in to this panel. Every admin has full access.</p>
+          <p>Staff who can sign in to this panel. Every admin has full access. To change your own password, use My account.</p>
         </div>
       </div>
       {error && <div className="alert alert-error">{error}</div>}
@@ -97,9 +99,14 @@ export default function UsersPage() {
                     <td className="muted">{formatDate(u.createdAt)}</td>
                     <td className="num">
                       {u.id !== me.id && (
-                        <button className="btn btn-danger btn-sm" onClick={() => setRemoving(u)}>
-                          Remove
-                        </button>
+                        <div className="row-actions">
+                          <button className="btn btn-light btn-sm" onClick={() => setResetting(u)}>
+                            Set password
+                          </button>
+                          <button className="btn btn-danger btn-sm" onClick={() => setRemoving(u)}>
+                            Remove
+                          </button>
+                        </div>
                       )}
                     </td>
                   </tr>
@@ -131,6 +138,9 @@ export default function UsersPage() {
           </button>
         </form>
       </div>
+      {resetting && (
+        <SetPasswordDialog path={`/users/${resetting.id}/password`} name={resetting.name} email={resetting.email} onClose={() => setResetting(null)} />
+      )}
       {removing && (
         <ConfirmDialog
           title="Remove admin?"

@@ -333,6 +333,22 @@ func TestStudentPortal(t *testing.T) {
 	if code, d := adm.call("GET", "/api/admin/student-accounts/"+sid, ""); code != 200 || len(d["sessions"].([]any)) != 2 {
 		t.Fatalf("student detail: %d %v", code, d)
 	}
+	// Admin sets a password for this Google student: they're signed out and can use email sign-in
+	if code, _ := adm.call("POST", "/api/admin/student-accounts/"+sid+"/password", `{"password":"short"}`); code != 400 {
+		t.Fatalf("short student password: %d", code)
+	}
+	if code, _ := adm.call("POST", "/api/admin/student-accounts/999999/password", `{"password":"sita new password"}`); code != 404 {
+		t.Fatalf("unknown student password: %d", code)
+	}
+	if code, _ := adm.call("POST", "/api/admin/student-accounts/"+sid+"/password", `{"password":"sita new password"}`); code != 200 {
+		t.Fatalf("set student password: %d", code)
+	}
+	if code, _ := stu.call("GET", "/api/student/me", ""); code != 401 {
+		t.Fatalf("student still signed in after reset: %d", code)
+	}
+	if code, out := stu.call("POST", "/api/student/login", `{"email":"sita@example.com","password":"sita new password"}`); code != 200 {
+		t.Fatalf("student login with new password: %d %v", code, out)
+	}
 	// Questions
 	if code, _ := adm.call("POST", "/api/admin/questions", `{"kind":"uk_visa","category":"nope","question":"Why this university?"}`); code != 400 {
 		t.Fatalf("bad question: %d", code)

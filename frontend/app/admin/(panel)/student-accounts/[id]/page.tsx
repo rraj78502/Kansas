@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import SetPasswordDialog from "@/components/admin/SetPasswordDialog";
 import StatusBadge from "@/components/admin/StatusBadge";
 import Icon from "@/components/Icon";
 import { adminApi, formatDate, formatDateTime, type InterviewKindInfo, type StudentAccountRow } from "@/lib/admin";
@@ -28,6 +29,7 @@ export default function StudentAccountPage() {
   const [open, setOpen] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [settingPw, setSettingPw] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -60,7 +62,10 @@ export default function StudentAccountPage() {
           <h1>{s.name || s.email}</h1>
           <p>{s.email}{s.phone && <> · <a href={`tel:${s.phone}`}>{s.phone}</a></>} · {s.hasGoogle ? "signs in with Google" : "signs in with email"}{!s.emailVerified && " (email not confirmed)"} · joined {formatDate(s.createdAt)}{s.lastLoginAt && ` · last signed in ${formatDateTime(s.lastLoginAt)}`}</p>
         </div>
-        <button className="btn btn-light danger" onClick={() => setConfirm(true)}>Delete account</button>
+        <div className="row-actions">
+          <button className="btn btn-light" onClick={() => setSettingPw(true)}>Set password</button>
+          <button className="btn btn-light danger" onClick={() => setConfirm(true)}>Delete account</button>
+        </div>
       </div>
       {error && <div className="alert alert-error">{error}</div>}
       <div className="editor-grid">
@@ -139,6 +144,18 @@ export default function StudentAccountPage() {
           </ul>
         )}
       </section>
+      {settingPw && (
+        <SetPasswordDialog
+          path={`/student-accounts/${id}/password`}
+          name={s.name}
+          email={s.email}
+          note={s.hasGoogle ? "They can keep using Google too; this adds email sign-in." : !s.emailVerified ? "This also confirms their email address." : undefined}
+          onClose={() => {
+            setSettingPw(false);
+            adminApi<Detail>(`/student-accounts/${id}`).then(setD).catch(() => {});
+          }}
+        />
+      )}
       {confirm && (
         <ConfirmDialog
           title="Delete this student account?"
