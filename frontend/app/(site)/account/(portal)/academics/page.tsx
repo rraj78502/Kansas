@@ -221,7 +221,7 @@ export default function AcademicsPage() {
                     </label>
                   )}
                   {input("startYear", "Started", year)}
-                  {input("endYear", q.status === "completed" ? "Passed in" : "Finishes in", year, "Year in AD. 2080 BS ≈ 2023 AD.")}
+                  {input("endYear", q.status === "completed" ? "Passed in" : "Finishes in", year, "Year in AD. 2080 BS is about 2023 AD.")}
                   {l.degree && input("years", "Course length (years)", { type: "number", inputMode: "numeric", min: 1, max: 6 }, "Nepali bachelor's are 3 or 4 years.")}
                   {input("gpa", q.status === "completed" ? "GPA / CGPA (out of 4)" : "GPA so far (out of 4)", { type: "number", inputMode: "decimal", step: 0.01, min: 0, max: 4 })}
                   {input("percent", "Percentage", { type: "number", inputMode: "decimal", step: 0.01, min: 0, max: 100 }, "If your marksheet shows one.")}
