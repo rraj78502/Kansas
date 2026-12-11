@@ -154,6 +154,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/stats", s.requireAdmin(s.stats))
 	s.analyticsRoutes(mux)
 	s.courseRoutes(mux)
+	s.universityRoutes(mux)
 	s.filesRoutes(mux)
 	mux.HandleFunc("GET /api/admin/enquiries", s.requireAdmin(s.listEnquiries))
 	mux.HandleFunc("GET /api/admin/enquiries/export", s.requireAdmin(s.exportEnquiries))

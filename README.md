@@ -241,6 +241,15 @@ deploy/import-ucas.sh /home/ec2-user/ucas_courses_2026_2027.jsonl
 
 The swap happens in one transaction, so the site never sees a half-loaded table. Check UCAS's terms before showing this data on public pages.
 
+Admin → **Course finder** searches it (admin-only: `GET /api/admin/courses`, `/courses/filters`, `/courses/{id}`).
+
+### University requirements for Nepali students
+
+UCAS lists entry grades for UK qualifications only, so counsellors keep what each university asks of Nepali applicants in Admin → **Universities** (`university_requirements`, keyed by the UCAS provider id so it survives a reload of `ucas_courses`): partner flag, +2 and bachelor's minimums (percentage or GPA), foundation route, whether a 3-year bachelor's is accepted, IELTS overall and lowest band, English waiver and other tests, fees, deposit, intakes, deadlines, scholarships, the university's Nepal page and the date the details were checked.
+
+- API (admin-only): `GET /api/admin/universities`, `GET|PUT|DELETE /api/admin/universities/{id}`. `PUT` replaces the whole record.
+- The course finder shows these details on each course, filters to partners (`partner=1`) or universities with saved details (`saved=1`), and has a **Check a student** panel: it compares a student's +2 or bachelor's result and IELTS with each university's minimums and marks every course Meets, Below, Foundation route or Check. Percentages are compared only with percentages and GPAs only with GPAs; anything missing shows as Check. The student's results stay in the browser tab.
+
 ## Cloudflare-only origin
 
 Nginx accepts requests only from Cloudflare's IP ranges (and localhost), so nobody can bypass Cloudflare's firewall by calling the server's IP directly. Anyone else gets 403.

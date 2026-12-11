@@ -37,6 +37,8 @@ func (s *Server) searchCourses(w http.ResponseWriter, r *http.Request) {
 		Country:       v.Get("country"),
 		Provider:      v.Get("provider"),
 		International: v.Get("intl") == "1",
+		Partner:       v.Get("partner") == "1",
+		Saved:         v.Get("saved") == "1",
 		Sort:          v.Get("sort"),
 		Limit:         coursePageSize,
 	}

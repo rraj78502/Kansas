@@ -330,6 +330,7 @@ export type Course = {
   code: string;
   level: string;
   year: number;
+  providerId: string;
   provider: string;
   town: string;
   campus: string;
@@ -377,4 +378,183 @@ export function courseStart(c: Pick<Course, "startMonth" | "startYear">): string
 /** The course's page on the UCAS website. */
 export function ucasCourseUrl(c: Pick<Course, "courseId" | "year">): string {
   return `https://digital.ucas.com/coursedisplay/courses/${encodeURIComponent(c.courseId)}?academicYearId=${c.year}`;
+}
+
+// ---------- University requirements for Nepali applicants ----------
+
+export type Foundation = "" | "direct" | "below_min" | "always";
+
+export type UniversityRequirement = {
+  providerId: string;
+  providerName: string;
+  partner: boolean;
+  ugMinPercent: number | null;
+  ugMinGpa: number | null;
+  ugFoundation: Foundation;
+  pgMinPercent: number | null;
+  pgMinGpa: number | null;
+  pgThreeYearOk: boolean | null;
+  ieltsUgOverall: number | null;
+  ieltsUgMin: number | null;
+  ieltsPgOverall: number | null;
+  ieltsPgMin: number | null;
+  englishWaiver: string;
+  otherTests: string;
+  feeUgMin: number | null;
+  feeUgMax: number | null;
+  feePgMin: number | null;
+  feePgMax: number | null;
+  deposit: number | null;
+  scholarships: string;
+  intakes: string;
+  deadlines: string;
+  nepalUrl: string;
+  notes: string;
+  verifiedOn: string | null;
+  updatedBy: string;
+  updatedAt: string | null;
+};
+
+export type University = {
+  id: string;
+  name: string;
+  town: string;
+  courses: number;
+  ugCourses: number;
+  pgCourses: number;
+  requirement: UniversityRequirement | null;
+};
+
+export const foundationLabels: Record<Foundation, string> = {
+  "": "Not known",
+  direct: "Direct entry only, no foundation route",
+  below_min: "Foundation year if below the minimum",
+  always: "Foundation year needed for all +2 students",
+};
+
+const gbp = (n: number) => `£${n.toLocaleString("en-GB")}`;
+
+export function feeRange(min: number | null, max: number | null): string {
+  if (min == null && max == null) return "";
+  if (min == null || max == null || min === max) return gbp((min ?? max)!);
+  return `${gbp(min)}–${gbp(max)}`;
+}
+
+export function ieltsText(overall: number | null, min: number | null): string {
+  if (overall == null) return "";
+  return min == null ? `${overall.toFixed(1)} overall` : `${overall.toFixed(1)} overall, no band below ${min.toFixed(1)}`;
+}
+
+export function academicText(percent: number | null, gpa: number | null): string {
+  return [percent != null && `${percent}%`, gpa != null && `GPA ${gpa.toFixed(2)}`].filter(Boolean).join(" or ");
+}
+
+/** A student's results, as a counsellor enters them in the course finder. */
+export type StudentProfile = {
+  plus2Percent: string;
+  plus2Gpa: string;
+  bachelorPercent: string;
+  bachelorGpa: string;
+  bachelorYears: "" | "3" | "4";
+  ieltsOverall: string;
+  ieltsMin: string;
+};
+
+export const emptyProfile: StudentProfile = {
+  plus2Percent: "",
+  plus2Gpa: "",
+  bachelorPercent: "",
+  bachelorGpa: "",
+  bachelorYears: "",
+  ieltsOverall: "",
+  ieltsMin: "",
+};
+
+export const profileIsEmpty = (p: StudentProfile) => Object.values(p).every((v) => v === "");
+
+export type FitStatus = "meets" | "foundation" | "below" | "check";
+export type Fit = { status: FitStatus; points: { ok: boolean | null; text: string }[] };
+
+export const fitLabels: Record<FitStatus, string> = {
+  meets: "Meets",
+  foundation: "Foundation route",
+  below: "Below",
+  check: "Check",
+};
+
+const num = (v: string) => {
+  const n = Number(v);
+  return v.trim() === "" || !Number.isFinite(n) ? null : n;
+};
+
+/**
+ * Compares a student with what a university asks of Nepali applicants for
+ * one level of study. Only like is compared with like (percent with
+ * percent, GPA with GPA); anything missing on either side becomes "check".
+ */
+export function assessFit(req: UniversityRequirement | null | undefined, level: string, p: StudentProfile): Fit {
+  const points: Fit["points"] = [];
+  if (!req) return { status: "check", points: [{ ok: null, text: "No requirements saved for this university yet." }] };
+  const pg = level === "Postgraduate";
+  const [stuPct, stuGpa] = pg ? [num(p.bachelorPercent), num(p.bachelorGpa)] : [num(p.plus2Percent), num(p.plus2Gpa)];
+  const [minPct, minGpa] = pg ? [req.pgMinPercent, req.pgMinGpa] : [req.ugMinPercent, req.ugMinGpa];
+  const what = pg ? "Bachelor's" : "+2";
+
+  let academic: boolean | null = null;
+  if (stuPct != null && minPct != null) {
+    academic = stuPct >= minPct;
+    points.push({ ok: academic, text: `${what} ${stuPct}% against a minimum of ${minPct}%` });
+  } else if (stuGpa != null && minGpa != null) {
+    academic = stuGpa >= minGpa;
+    points.push({ ok: academic, text: `${what} GPA ${stuGpa.toFixed(2)} against a minimum of ${minGpa.toFixed(2)}` });
+  } else if (minPct == null && minGpa == null) {
+    points.push({ ok: null, text: `No ${what} minimum saved for this university.` });
+  } else {
+    points.push({ ok: null, text: `Enter the student's ${what} ${minPct != null ? "percentage" : "GPA"} to compare (minimum ${academicText(minPct, minGpa)}).` });
+  }
+
+  let foundation = false;
+  if (!pg && req.ugFoundation === "always") {
+    foundation = true;
+    points.push({ ok: null, text: "This university asks +2 students to take a foundation year first." });
+  } else if (!pg && academic === false && req.ugFoundation === "below_min") {
+    foundation = true;
+    points.push({ ok: null, text: "A foundation year is offered to students below the minimum." });
+  }
+
+  if (pg && p.bachelorYears === "3" && req.pgThreeYearOk === false) {
+    academic = false;
+    points.push({ ok: false, text: "This university doesn't accept a 3-year bachelor's degree." });
+  } else if (pg && p.bachelorYears === "3" && req.pgThreeYearOk == null) {
+    points.push({ ok: null, text: "Not known whether a 3-year bachelor's is accepted." });
+  }
+
+  const [needO, needMin] = pg ? [req.ieltsPgOverall, req.ieltsPgMin] : [req.ieltsUgOverall, req.ieltsUgMin];
+  const [hasO, hasMin] = [num(p.ieltsOverall), num(p.ieltsMin)];
+  let english: boolean | null = null;
+  if (needO == null) {
+    points.push({ ok: null, text: "No IELTS score saved for this university." });
+  } else if (hasO == null) {
+    points.push({ ok: null, text: `IELTS needed: ${ieltsText(needO, needMin)}.${req.englishWaiver ? ` Waiver: ${req.englishWaiver}` : ""}` });
+  } else {
+    english = hasO >= needO && (needMin == null || hasMin == null || hasMin >= needMin);
+    const parts = [`IELTS ${hasO.toFixed(1)}${hasMin != null ? ` (lowest band ${hasMin.toFixed(1)})` : ""} against ${ieltsText(needO, needMin)}`];
+    if (needMin != null && hasMin == null) {
+      parts.push("enter the lowest band to check it");
+      if (english) english = null;
+    }
+    points.push({ ok: english, text: parts.join("; ") });
+  }
+
+  const status: FitStatus =
+    academic === false && !foundation
+      ? "below"
+      : english === false
+        ? "below"
+        : foundation
+          ? "foundation"
+          : academic === true && english === true
+            ? "meets"
+            : "check";
+  return { status, points };
 }

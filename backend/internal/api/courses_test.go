@@ -116,4 +116,65 @@ func TestCourseFinder(t *testing.T) {
 	if code, _ := c.call("GET", "/api/admin/courses/nope", ""); code != 404 {
 		t.Fatalf("missing course: %d", code)
 	}
+
+	// --- University requirements ---
+	code, ul := c.call("GET", "/api/admin/universities", "")
+	unis := ul["items"].([]any)
+	if code != 200 || len(unis) != 3 || unis[0].(map[string]any)["name"] != "Aston University, Birmingham" ||
+		unis[0].(map[string]any)["requirement"] != nil || unis[2].(map[string]any)["ugCourses"].(float64) != 1 {
+		t.Fatalf("universities: %d %v", code, ul)
+	}
+	bad := `{"ugMinPercent":120,"ugMinGpa":4.5,"ieltsUgOverall":6.3,"ieltsUgMin":7,"feeUgMin":20000,"feeUgMax":10000,
+		"ugFoundation":"maybe","nepalUrl":"javascript:alert(1)","verifiedOn":"2999-01-01"}`
+	code, out := c.call("PUT", "/api/admin/universities/p1", bad)
+	fields, _ := out["fields"].(map[string]any)
+	for _, f := range []string{"ugMinPercent", "ugMinGpa", "ieltsUgOverall", "feeUgMax", "ugFoundation", "nepalUrl", "verifiedOn"} {
+		if fields[f] == nil {
+			t.Fatalf("expected error for %s: %d %v", f, code, out)
+		}
+	}
+	if code, _ := c.call("PUT", "/api/admin/universities/nope", `{}`); code != 404 {
+		t.Fatalf("unknown university: %d", code)
+	}
+	good := `{"partner":true,"ugMinPercent":60,"ugMinGpa":2.8,"ugFoundation":"below_min","pgMinPercent":55,"pgThreeYearOk":false,
+		"ieltsUgOverall":6,"ieltsUgMin":5.5,"englishWaiver":"  NEB English B+ accepted  ","feeUgMin":19000,"feeUgMax":24000,
+		"deposit":4000,"intakes":"September","nepalUrl":"https://www.surrey.ac.uk/nepal","verifiedOn":"2026-12-01",
+		"providerName":"ignored, taken from the data"}`
+	code, saved := c.call("PUT", "/api/admin/universities/p1", good)
+	if code != 200 || saved["providerName"] != "University of Surrey" || saved["englishWaiver"] != "NEB English B+ accepted" ||
+		saved["ugMinGpa"].(float64) != 2.8 || saved["pgThreeYearOk"] != false || saved["pgMinGpa"] != nil ||
+		saved["verifiedOn"] != "2026-12-01" || saved["updatedBy"] != "Admin" {
+		t.Fatalf("save: %d %v", code, saved)
+	}
+	// Saving again updates in place
+	if code, again := c.call("PUT", "/api/admin/universities/p1", `{"partner":true,"ugMinPercent":65}`); code != 200 || again["ugMinPercent"].(float64) != 65 || again["deposit"] != nil {
+		t.Fatalf("update: %d %v", code, again)
+	}
+	if code, _ := c.call("PUT", "/api/admin/universities/p3", `{"pgMinPercent":50}`); code != 200 {
+		t.Fatal("save p3")
+	}
+	// Course finder filters
+	for params, want := range map[string]int{"partner=1": 1, "saved=1": 2, "saved=1&level=Postgraduate": 1} {
+		if code, ids := search(params); code != 200 || len(ids) != want {
+			t.Fatalf("%s: %d %v", params, code, ids)
+		}
+	}
+	code, one := c.call("GET", "/api/admin/universities/p1", "")
+	if code != 200 || one["requirement"].(map[string]any)["partner"] != true || one["courses"].(float64) != 1 {
+		t.Fatalf("get university: %d %v", code, one)
+	}
+	// A saved university that leaves the course data stays listed
+	if _, err := st.Pool().Exec(ctx, `DELETE FROM ucas_courses WHERE provider_id = 'p3'`); err != nil {
+		t.Fatal(err)
+	}
+	code, ul = c.call("GET", "/api/admin/universities", "")
+	if code != 200 || len(ul["items"].([]any)) != 3 {
+		t.Fatalf("after reload: %d %v", code, ul)
+	}
+	if code, _ := c.call("DELETE", "/api/admin/universities/p1", ""); code != 200 {
+		t.Fatal("delete")
+	}
+	if code, _ := c.call("DELETE", "/api/admin/universities/p1", ""); code != 404 {
+		t.Fatal("delete twice")
+	}
 }

@@ -22,6 +22,7 @@ const groups: { title?: string; links: NavLink[] }[] = [
       { href: "/admin", label: "Dashboard", icon: "dashboard" },
       { href: "/admin/enquiries", label: "Enquiries", icon: "inbox", badge: true },
       { href: "/admin/courses", label: "Course finder", icon: "globe" },
+      { href: "/admin/universities", label: "Universities", icon: "building" },
       { href: "/admin/analytics", label: "Analytics", icon: "trend" },
       { href: "/admin/subscribers", label: "Subscribers", icon: "mail" },
     ],

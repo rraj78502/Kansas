@@ -19,6 +19,8 @@ type CourseQuery struct {
 	Country       string // England | Scotland | Wales | Northern Ireland | Outside of the UK
 	Provider      string // exact university name
 	International bool   // only courses open to International (Non-EU) applicants
+	Partner       bool   // only partner universities (university_requirements.partner)
+	Saved         bool   // only universities with saved requirements
 	MaxPoints     int    // the student's UCAS points: courses whose lowest listed offer is at most this
 	Sort          string // relevance | title | university | points
 	Limit, Offset int
@@ -32,6 +34,7 @@ type Course struct {
 	Code          string   `json:"code"`
 	Level         string   `json:"level"`
 	Year          int      `json:"year"`
+	ProviderID    string   `json:"providerId"`
 	Provider      string   `json:"provider"`
 	Town          string   `json:"town"`
 	Campus        string   `json:"campus"`
@@ -90,7 +93,7 @@ type CourseStore interface {
 }
 
 const courseCols = `id, course_id, title, coalesce(application_code, ''), study_level, academic_year,
-	provider_name, provider_town, campus, region, country, qualification, study_mode,
+	provider_id, provider_name, provider_town, campus, region, country, qualification, study_mode,
 	start_month, start_year, duration_text, tariff_min, tariff_max, international, subjects`
 
 func scanCourse(row pgx.Row, extra ...any) (Course, error) {
@@ -98,7 +101,7 @@ func scanCourse(row pgx.Row, extra ...any) (Course, error) {
 	var year int16
 	var startYear *int16
 	dest := append([]any{&c.ID, &c.CourseID, &c.Title, &c.Code, &c.Level, &year,
-		&c.Provider, &c.Town, &c.Campus, &c.Region, &c.Country, &c.Qualification, &c.Mode,
+		&c.ProviderID, &c.Provider, &c.Town, &c.Campus, &c.Region, &c.Country, &c.Qualification, &c.Mode,
 		&c.StartMonth, &startYear, &c.Duration, &c.TariffMin, &c.TariffMax, &c.International, &c.Subjects}, extra...)
 	err := row.Scan(dest...)
 	c.Year = int(year)
@@ -135,6 +138,11 @@ func (p *Postgres) SearchCourses(ctx context.Context, q CourseQuery) ([]Course, 
 	}
 	if q.International {
 		where = append(where, "international")
+	}
+	if q.Partner {
+		where = append(where, "provider_id IN (SELECT provider_id FROM university_requirements WHERE partner)")
+	} else if q.Saved {
+		where = append(where, "provider_id IN (SELECT provider_id FROM university_requirements)")
 	}
 	if q.MaxPoints > 0 {
 		where = append(where, "tariff_min IS NOT NULL AND tariff_min <= "+arg(q.MaxPoints))
