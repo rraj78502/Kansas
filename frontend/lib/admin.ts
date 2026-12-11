@@ -320,3 +320,61 @@ export const countryColors: { code: string; label: string; color: string }[] = [
 ];
 export const otherCountryColor = "#8c8c8c";
 export const countryColor = (code: string) => countryColors.find((c) => c.code === code)?.color ?? otherCountryColor;
+
+// ---------- Course finder (UK courses from UCAS data) ----------
+
+export type Course = {
+  id: string;
+  courseId: string;
+  title: string;
+  code: string;
+  level: string;
+  year: number;
+  provider: string;
+  town: string;
+  campus: string;
+  region: string;
+  country: string;
+  qualification: string;
+  mode: string;
+  startMonth: string;
+  startYear: number | null;
+  duration: string;
+  tariffMin: number | null;
+  tariffMax: number | null;
+  international: boolean;
+  subjects: string[];
+};
+
+export type CourseDetail = Course & {
+  qualificationFull: string;
+  entry: { name: string; grades: string; requirements: string }[];
+  notAccepted: string[];
+  vacancies: string[];
+  importedAt: string;
+};
+
+export type CourseFacet = { value: string; count: number };
+export type CourseFilters = {
+  providers: CourseFacet[];
+  countries: CourseFacet[];
+  modes: CourseFacet[];
+  years: CourseFacet[];
+  levels: CourseFacet[];
+  total: number;
+  imported: string | null;
+};
+
+export function coursePoints(c: Pick<Course, "tariffMin" | "tariffMax">): string {
+  if (c.tariffMin == null) return "Not listed";
+  return c.tariffMin === c.tariffMax ? String(c.tariffMin) : `${c.tariffMin}–${c.tariffMax}`;
+}
+
+export function courseStart(c: Pick<Course, "startMonth" | "startYear">): string {
+  return [c.startMonth, c.startYear].filter(Boolean).join(" ") || "Not listed";
+}
+
+/** The course's page on the UCAS website. */
+export function ucasCourseUrl(c: Pick<Course, "courseId" | "year">): string {
+  return `https://digital.ucas.com/coursedisplay/courses/${encodeURIComponent(c.courseId)}?academicYearId=${c.year}`;
+}

@@ -403,3 +403,32 @@ textarea.tall { min-height: 480px; }
 .admin .setpw-row { display: flex; gap: 0.5rem; align-items: center; }
 .admin .setpw-row input { flex: 1; min-width: 0; }
 .admin .setpw-show { flex: 1; padding: 0.55rem 0.75rem; border-radius: 8px; background: #f1f5f9; font-size: 1rem; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+
+/* Course finder */
+.admin .cf-points { display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; font-weight: 600; color: var(--a-ink-2, #334155); }
+.admin .cf-points input { width: 6.5rem; }
+.admin .cf-check { display: flex; align-items: center; gap: 0.45rem; font-size: 0.88rem; font-weight: 600; white-space: nowrap; }
+.admin .cf-check input { width: 1.05rem; height: 1.05rem; accent-color: #0e7490; }
+.admin .toolbar select[aria-label="University"] { max-width: 16rem; }
+.admin .cf-help { margin: -0.4rem 0 1rem; font-size: 0.8rem; color: var(--a-ink-3); }
+.admin .cf-pick { width: 2.5rem; text-align: center; }
+.admin .cf-pick input { width: 1.05rem; height: 1.05rem; accent-color: #0e7490; cursor: pointer; }
+.admin .table-wrap.is-loading { opacity: 0.55; transition: opacity 0.15s; }
+.admin .cf-modal { width: min(100%, 760px); }
+.admin .cf-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.admin .cf-provider { margin: 0 0 1rem; }
+.admin .cf-provider .link-btn { font-size: 1rem; }
+.admin .cf-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem 1.25rem; }
+.admin .cf-h3 { margin: 1.4rem 0 0.6rem; font-size: 1rem; }
+.admin .cf-entry { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.admin .cf-entry li { border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.75rem 0.9rem; }
+.admin .cf-entry .cf-grades { margin-left: 0.6rem; font-weight: 700; color: #0e7490; white-space: pre-line; }
+.admin .cf-entry p { margin: 0.35rem 0 0; font-size: 0.88rem; color: var(--a-ink-2, #334155); white-space: pre-line; }
+.admin .cf-not { margin-top: 0.75rem; font-size: 0.88rem; }
+.admin .cf-not summary { cursor: pointer; font-weight: 600; }
+.admin .cf-note { margin-top: 1rem; font-size: 0.8rem; }
+.admin .cf-shortlist { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; }
+.admin .cf-shortlist li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 1px solid #eef2f6; padding-bottom: 0.5rem; }
+.admin .cf-shortlist .sub { display: block; color: var(--a-ink-3); font-size: 0.82rem; }
+.admin .cf-text { width: 100%; font-family: ui-monospace, monospace; font-size: 0.82rem; }
+.admin .cf-facts div { grid-template-columns: 1fr; gap: 0.1rem; }
