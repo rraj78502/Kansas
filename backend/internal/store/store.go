@@ -135,6 +135,7 @@ type Store interface {
 	AnalyticsStore
 	CourseStore
 	UniversityStore
+	AcademicStore
 
 	ListBlogPosts(ctx context.Context, publishedOnly bool, tag string, limit int) ([]BlogPost, error)
 	GetBlogPost(ctx context.Context, slug string) (BlogPost, error)

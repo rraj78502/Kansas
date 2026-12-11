@@ -11,6 +11,7 @@ const links = [
   { href: "/account/practice", label: "Interview practice", icon: "mic" },
   { href: "/account/progress", label: "Progress", icon: "trend" },
   { href: "/tools/document-checklist", label: "Checklist", icon: "check" },
+  { href: "/account/academics", label: "Academics", icon: "graduation" },
   { href: "/account/profile", label: "Profile", icon: "user" },
 ] as const;
 

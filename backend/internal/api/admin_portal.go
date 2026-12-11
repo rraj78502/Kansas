@@ -178,8 +178,13 @@ func (s *Server) adminStudentAccount(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, "checklist", err)
 		return
 	}
+	academics, err := s.store.GetAcademics(r.Context(), id)
+	if err != nil {
+		s.serverError(w, "academics", err)
+		return
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"student": a, "sessions": sessions, "enquiries": enquiries,
-		"checklist": checklist, "kinds": interviewKinds})
+		"checklist": checklist, "kinds": interviewKinds, "academics": academics})
 }
 
 func (s *Server) adminDeleteStudentAccount(w http.ResponseWriter, r *http.Request) {

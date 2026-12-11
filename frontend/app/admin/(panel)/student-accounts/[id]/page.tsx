@@ -10,6 +10,7 @@ import Icon from "@/components/Icon";
 import { adminApi, formatDate, formatDateTime, type InterviewKindInfo, type StudentAccountRow } from "@/lib/admin";
 import type { PracticeSession } from "@/lib/student";
 import { checklists } from "@/lib/checklists";
+import { type Academics, boardName, courseFinderProfile, gradeText, levels as acadLevels, statusLabels, testExpiry, testName } from "@/lib/academics";
 
 type Detail = {
   student: StudentAccountRow;
@@ -17,6 +18,7 @@ type Detail = {
   enquiries: { id: number; course: string; country: string; visaType: string; status: string; createdAt: string }[];
   checklist: Record<string, string[]>;
   kinds: InterviewKindInfo[];
+  academics: Academics;
 };
 const levels: Record<string, string> = { foundation: "Foundation", diploma: "Diploma", bachelor: "Bachelor's", master: "Master's", phd: "PhD" };
 const countries: Record<string, string> = { gb: "United Kingdom", us: "USA", au: "Australia", ca: "Canada", in: "India" };
@@ -95,6 +97,15 @@ export default function StudentAccountPage() {
         </section>
       </div>
 
+      <AcademicsPanel a={d.academics} onCheck={() => {
+        try {
+          sessionStorage.setItem("kansas-course-student", JSON.stringify(courseFinderProfile(d.academics)));
+        } catch {
+          // storage blocked: the course finder just opens without the student's grades
+        }
+        router.push("/admin/courses");
+      }} />
+
       <section className="panel">
         <h2>Enquiries from this email</h2>
         {d.enquiries.length === 0 ? <p className="muted">None.</p> : (
@@ -166,5 +177,102 @@ export default function StudentAccountPage() {
         />
       )}
     </>
+  );
+}
+
+function AcademicsPanel({ a, onCheck }: { a: Academics; onCheck: () => void }) {
+  const filled = acadLevels.filter((l) => a[l.key]);
+  const empty = filled.length === 0 && a.englishTests.length === 0 && !a.gaps;
+  return (
+    <section className="panel">
+      <div className="panel-head-row">
+        <h2>Academic record</h2>
+        {!empty && (
+          <button className="btn btn-light" onClick={onCheck}>
+            <Icon name="graduation" size={16} /> Check against universities
+          </button>
+        )}
+      </div>
+      {empty ? (
+        <p className="muted">The student hasn&apos;t added their academic record yet.</p>
+      ) : (
+        <>
+          {a.updatedAt && <p className="muted small">Last updated {formatDateTime(a.updatedAt)}</p>}
+          {filled.length > 0 && (
+            <div className="table-wrap">
+              <table className="table acad-table">
+                <thead>
+                  <tr>
+                    <th>Level</th>
+                    <th>Board or university</th>
+                    <th>Programme and college</th>
+                    <th>Years</th>
+                    <th>Result</th>
+                    <th>English grade</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filled.map((l) => {
+                    const q = a[l.key]!;
+                    return (
+                      <tr key={l.key}>
+                        <td>
+                          <strong>{l.short}</strong>
+                          <span className="sub">{statusLabels[q.status as keyof typeof statusLabels]}</span>
+                        </td>
+                        <td>{boardName(l.key, q.board) || "Not given"}</td>
+                        <td>
+                          {q.programme || (l.key === "see" ? "" : "Not given")}
+                          {q.institution && <span className="sub">{q.institution}</span>}
+                        </td>
+                        <td>
+                          {[q.startYear, q.endYear].filter(Boolean).join("–") || "Not given"}
+                          {q.years != null && <span className="sub">{q.years}-year course</span>}
+                        </td>
+                        <td>
+                          {gradeText(q) || "Not given"}
+                          {q.backlogs != null && q.backlogs > 0 && <span className="sub">{q.backlogs} back paper{q.backlogs === 1 ? "" : "s"}</span>}
+                        </td>
+                        <td>{q.englishGrade || (l.englishGrade ? "Not given" : "")}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {filled.some((l) => a[l.key]!.notes) && (
+            <dl className="detail-list acad-notes">
+              {filled.filter((l) => a[l.key]!.notes).map((l) => (
+                <div key={l.key}><dt>{l.short} notes</dt><dd>{a[l.key]!.notes}</dd></div>
+              ))}
+            </dl>
+          )}
+          <h3 className="acad-sub">English tests</h3>
+          {a.englishTests.length === 0 ? <p className="muted">None added.</p> : (
+            <ul className="plain-list">
+              {a.englishTests.map((t, i) => {
+                const exp = testExpiry(t);
+                const bands = (["listening", "reading", "writing", "speaking"] as const).filter((k) => t[k] != null).map((k) => `${k[0].toUpperCase()} ${t[k]}`);
+                return (
+                  <li key={i}>
+                    <strong>{testName(t)}</strong>{" "}
+                    {t.status === "booked" ? <>booked{t.date && ` for ${formatDate(t.date)}`}</> : (
+                      <>
+                        overall <strong>{t.overall}</strong>{bands.length > 0 && ` (${bands.join(", ")})`}
+                        {t.date && <span className="muted"> · taken {formatDate(t.date)}</span>}
+                        {exp?.expired && <span className="acad-expired"> · expired</span>}
+                      </>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <h3 className="acad-sub">Gaps and work experience</h3>
+          <p className={a.gaps ? "acad-gaps" : "muted"}>{a.gaps || "Nothing added."}</p>
+        </>
+      )}
+    </section>
   );
 }

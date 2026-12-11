@@ -171,6 +171,32 @@ func TestStudentPortal(t *testing.T) {
 		t.Fatalf("profile: %d", code)
 	}
 
+	// --- Academic record ---
+	if code, out := pub.call("GET", "/api/student/academics", ""); code != 401 {
+		t.Fatalf("academics signed out: %d %v", code, out)
+	}
+	if code, out := stu.call("GET", "/api/student/academics", ""); code != 200 || out["academics"].(map[string]any)["see"] != nil {
+		t.Fatalf("empty academics: %d %v", code, out)
+	}
+	if code, out := stu.call("PUT", "/api/student/academics", `{"plus2":{"status":"completed","gpa":4.5,"endYear":2080},"englishTests":[{"test":"ielts","status":"taken","overall":6.3}]}`); code != 400 ||
+		out["fields"].(map[string]any)["plus2.gpa"] == nil || out["fields"].(map[string]any)["plus2.endYear"] == nil || out["fields"].(map[string]any)["englishTests.0.overall"] == nil {
+		t.Fatalf("bad academics: %d %v", code, out)
+	}
+	code, acad := stu.call("PUT", "/api/student/academics", `{"see":{"status":"completed","board":"neb","endYear":2019,"gpa":3.6,"englishGrade":"A"},
+		"plus2":{"status":"completed","board":"neb","programme":"Management","startYear":2019,"endYear":2021,"gpa":3.25,"englishGrade":"B+"},
+		"bachelor":{"status":"studying","board":"tu","programme":"BBS","years":4,"endYear":2026,"backlogs":0},
+		"master":{"status":""},
+		"englishTests":[{"test":"ielts_ukvi","status":"taken","date":"2026-05-01","overall":6.5,"listening":7,"reading":6,"writing":6,"speaking":6.5},{"test":"pte","status":"booked","date":"2027-01-10","overall":60}],
+		"gaps":"Worked at a bank since 2025."}`)
+	if code != 200 {
+		t.Fatalf("save academics: %d %v", code, acad)
+	}
+	ac := acad["academics"].(map[string]any)
+	if ac["master"] != nil || ac["updatedAt"] == nil || ac["englishTests"].([]any)[1].(map[string]any)["overall"] != nil ||
+		ac["plus2"].(map[string]any)["years"] != nil || ac["bachelor"].(map[string]any)["board"] != "tu" {
+		t.Fatalf("saved academics: %v", ac)
+	}
+
 	// --- Checklist ---
 	if code, out := stu.call("PUT", "/api/student/checklist", `{"list":"uk","items":["passport","cas"],"done":true}`); code != 200 || len(out["done"].(map[string]any)["uk"].([]any)) != 2 {
 		t.Fatalf("checklist merge: %d %v", code, out)
@@ -330,7 +356,8 @@ func TestStudentPortal(t *testing.T) {
 		t.Fatalf("student list: %d %v", code, list)
 	}
 	sid := jsonNum(list["items"].([]any)[0].(map[string]any)["id"])
-	if code, d := adm.call("GET", "/api/admin/student-accounts/"+sid, ""); code != 200 || len(d["sessions"].([]any)) != 2 {
+	if code, d := adm.call("GET", "/api/admin/student-accounts/"+sid, ""); code != 200 || len(d["sessions"].([]any)) != 2 ||
+		d["academics"].(map[string]any)["plus2"].(map[string]any)["programme"] != "Management" {
 		t.Fatalf("student detail: %d %v", code, d)
 	}
 	// Admin sets a password for this Google student: they're signed out and can use email sign-in

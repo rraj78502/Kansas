@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
 import { useAccount } from "@/components/account/AccountProvider";
+import { type Academics, completeness } from "@/lib/academics";
 import { checklists } from "@/lib/checklists";
 import { formatDay, scoreBand, studentApi, type InterviewKind, type PracticeSession } from "@/lib/student";
 
@@ -22,12 +23,14 @@ export default function AccountHome() {
   const [sessions, setSessions] = useState<PracticeSession[] | null>(null);
   const [kinds, setKinds] = useState<InterviewKind[]>([]);
   const [done, setDone] = useState<Record<string, string[]>>({});
+  const [academics, setAcademics] = useState<Academics | null>(null);
 
   useEffect(() => {
     studentApi<{ items: Enquiry[] }>("/enquiries").then((d) => setEnquiries(d.items)).catch(() => setEnquiries([]));
     studentApi<{ items: PracticeSession[] }>("/practice").then((d) => setSessions(d.items)).catch(() => setSessions([]));
     studentApi<{ kinds: InterviewKind[] }>("/practice/options").then((d) => setKinds(d.kinds)).catch(() => {});
     studentApi<{ done: Record<string, string[]> }>("/checklist").then((d) => setDone(d.done)).catch(() => {});
+    studentApi<{ academics: Academics }>("/academics").then((d) => setAcademics(d.academics)).catch(() => {});
   }, []);
 
   const scored = (sessions ?? []).filter((s) => s.status === "scored");
@@ -41,6 +44,13 @@ export default function AccountHome() {
       {profileGaps && (
         <div className="alert alert-info">
           <Icon name="user" size={18} /> Add your destination and course in your <Link href="/account/profile">profile</Link> so interview feedback can check your answers against your plans.
+        </div>
+      )}
+
+      {academics && completeness(academics).done < completeness(academics).total && (
+        <div className="alert alert-info">
+          <Icon name="graduation" size={18} /> Add your SEE, +2, degree and English test results in your <Link href="/account/academics">academic record</Link> (
+          {completeness(academics).done} of {completeness(academics).total} done) so our counsellors can shortlist universities you qualify for.
         </div>
       )}
 
