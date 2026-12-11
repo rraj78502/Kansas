@@ -432,3 +432,22 @@ textarea.tall { min-height: 480px; }
 .admin .cf-shortlist .sub { display: block; color: var(--a-ink-3); font-size: 0.82rem; }
 .admin .cf-text { width: 100%; font-family: ui-monospace, monospace; font-size: 0.82rem; }
 .admin .cf-facts div { grid-template-columns: 1fr; gap: 0.1rem; }
+
+/* Files */
+.admin .fs-drop { border: 2px dashed #cbd5e1; border-radius: 14px; background: #fff; padding: 1.5rem; text-align: center; margin-bottom: 1rem; color: var(--a-ink-2, #334155); transition: border-color 0.15s, background 0.15s; }
+.admin .fs-drop.is-over { border-color: #0e7490; background: #ecfeff; }
+.admin .fs-drop p { margin: 0.4rem 0 0; }
+.admin .fs-drop .link-btn { font-size: 1rem; }
+.admin .fs-jobs { list-style: none; padding: 0; margin: 0 0 1.25rem; display: grid; gap: 0.6rem; }
+.admin .fs-job { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.75rem 0.9rem; }
+.admin .fs-job-top { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: baseline; }
+.admin .fs-job-top .muted { font-size: 0.85rem; }
+.admin .fs-job-top .link-btn { margin-left: auto; }
+.admin .fs-name { overflow-wrap: anywhere; }
+.admin .fs-bar { height: 8px; border-radius: 99px; background: #e2e8f0; overflow: hidden; margin: 0.55rem 0 0.35rem; }
+.admin .fs-bar span { display: block; height: 100%; background: #0e7490; border-radius: 99px; transition: width 0.3s; }
+.admin .fs-job.is-done .fs-bar span { background: #059669; }
+.admin .fs-job.is-failed .fs-bar span, .admin .fs-job.is-cancelled .fs-bar span { background: #94a3b8; }
+.admin .fs-status { font-size: 0.82rem; color: var(--a-ink-3); }
+.admin .fs-job.is-failed .fs-status { color: #b91c1c; }
+.admin .fs-usage { margin-top: 0.75rem; font-size: 0.85rem; }

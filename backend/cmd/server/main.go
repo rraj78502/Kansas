@@ -68,6 +68,12 @@ func run(log *slog.Logger) error {
 			return fmt.Errorf("UPLOAD_DIR: %w", err)
 		}
 	}
+	filesDir := os.Getenv("FILES_DIR")
+	if filesDir != "" {
+		if err := os.MkdirAll(filesDir, 0o700); err != nil {
+			return fmt.Errorf("FILES_DIR: %w", err)
+		}
+	}
 	mailer := &notify.SMTP{
 		Host:     os.Getenv("SMTP_HOST"),
 		Port:     os.Getenv("SMTP_PORT"),
@@ -95,6 +101,7 @@ func run(log *slog.Logger) error {
 
 	srv := api.New(store.NewPostgres(pool), api.Config{
 		TrustProxy:       os.Getenv("TRUST_PROXY") == "true",
+		FilesDir:         filesDir,
 		CookieSecure:     os.Getenv("COOKIE_SECURE") != "false",
 		UploadDir:        uploadDir,
 		RevalidateURL:    os.Getenv("REVALIDATE_URL"),
@@ -110,6 +117,7 @@ func run(log *slog.Logger) error {
 
 	srv.RefreshWebsiteOnStart(ctx)
 	go srv.RunAnalyticsJobs(ctx)
+	go srv.RunFileJobs(ctx)
 
 	addr := envOr("LISTEN_ADDR", ":"+envOr("PORT", "8080"))
 	httpServer := &http.Server{

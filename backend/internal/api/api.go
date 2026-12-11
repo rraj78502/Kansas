@@ -33,6 +33,9 @@ type Config struct {
 
 	// UploadDir is where uploaded images are stored. Empty disables uploads.
 	UploadDir string
+	// FilesDir holds the admin file store (any file, private to admins).
+	// Empty disables it.
+	FilesDir string
 	// RevalidateURL is called (with RevalidateSecret) after website content
 	// changes, so the Next.js site re-renders. Empty disables it.
 	RevalidateURL    string
@@ -151,6 +154,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/stats", s.requireAdmin(s.stats))
 	s.analyticsRoutes(mux)
 	s.courseRoutes(mux)
+	s.filesRoutes(mux)
 	mux.HandleFunc("GET /api/admin/enquiries", s.requireAdmin(s.listEnquiries))
 	mux.HandleFunc("GET /api/admin/enquiries/export", s.requireAdmin(s.exportEnquiries))
 	mux.HandleFunc("GET /api/admin/enquiries/{id}", s.requireAdmin(s.getEnquiry))

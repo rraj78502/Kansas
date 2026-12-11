@@ -225,6 +225,12 @@ Admin → **Analytics** (`/admin/analytics`) shows visits, unique visitors, a vi
 
 `period` is `today` (Nepal time), `week` (last 7 days), `month` (last 30 days) or `all`.
 
+## Admin file store
+
+Admin → Files keeps private files of any type and size on the server (`FILES_DIR`, e.g. `/var/lib/kansas/files`, which the `kansas-api` unit must list in `ReadWritePaths`). Only signed-in admins can list, download or delete them; downloads are always attachments, so an uploaded page or script never runs on the site.
+
+Cloudflare's free plan refuses request bodies over 100 MB, so the browser sends files in 16 MB chunks (`POST /api/admin/files/uploads`, then `PUT /api/admin/files/uploads/{id}?offset=N`). An interrupted upload continues from the server's offset when the same file is chosen again; unfinished uploads untouched for 3 days are deleted. A new upload is refused if it would leave less than 5 GB free on the disk. nginx needs the `/api/admin/files/` block from `deploy/nginx-kansas.conf` (20 MB bodies, no buffering). These files are not in the nightly backup.
+
 ## UK course data (UCAS)
 
 `ucas_courses` holds UK course listings, one row per course option (title, university, qualification, mode, start date, duration, campus, UCAS points, whether international applicants can apply, subjects), with the full original record in `data` and a full-text index on title, subjects and university. Load or replace it from a JSONL export:

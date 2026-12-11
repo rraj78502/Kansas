@@ -12,7 +12,7 @@ Restart=always
 RestartSec=3
 NoNewPrivileges=true
 ProtectSystem=strict
-ReadWritePaths=/var/lib/kansas/uploads
+ReadWritePaths=/var/lib/kansas/uploads /var/lib/kansas/files
 PrivateTmp=true
 
 [Install]

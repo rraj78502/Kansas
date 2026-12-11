@@ -50,6 +50,7 @@ const groups: { title?: string; links: NavLink[] }[] = [
     title: "Access",
     links: [
       { href: "/admin/users", label: "Admin users", icon: "users" },
+      { href: "/admin/files", label: "Files", icon: "download" },
       { href: "/admin/account", label: "My account", icon: "key" },
     ],
   },
