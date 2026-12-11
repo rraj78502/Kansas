@@ -111,7 +111,9 @@ function CourseFinder() {
   }, [query]);
 
   function update(next: Record<string, string>) {
-    const qs = new URLSearchParams(params);
+    // Read the live address, not the render's params: two debounced inputs
+    // can fire back to back, and the second must keep the first's change.
+    const qs = new URLSearchParams(window.location.search);
     for (const [k, v] of Object.entries(next)) {
       if (v) qs.set(k, v);
       else qs.delete(k);
