@@ -182,7 +182,7 @@ export default function UniversityPage() {
       <>
         <p>
           <Link href="/admin/universities" className="link-btn">
-            ← Universities
+            Back to universities
           </Link>
         </p>
         {error ? <div className="alert alert-error">{error}</div> : <div className="loading">Loading…</div>}
@@ -194,7 +194,7 @@ export default function UniversityPage() {
     <form onSubmit={save} noValidate>
       <p>
         <Link href="/admin/universities" className="link-btn">
-          ← Universities
+          Back to universities
         </Link>
       </p>
       <div className="admin-head">
