@@ -495,8 +495,5 @@ textarea.tall { min-height: 480px; }
 .admin .cf-fit-foundation { background: #f0f9ff; border-color: #bae6fd; }
 .admin .cf-fit p { display: flex; gap: 0.6rem; align-items: center; margin: 0 0 0.4rem; font-weight: 600; }
 .admin .cf-fit ul { margin: 0; padding-left: 1.1rem; font-size: 0.88rem; }
-.admin .cf-fit li.ok::marker { content: "✓  "; color: #166534; }
-.admin .cf-fit li.no::marker { content: "✗  "; color: #b91c1c; }
-.admin .cf-fit li.unknown::marker { content: "?  "; color: #64748b; }
 .admin .cf-nepal { margin-bottom: 0.4rem; }
 .admin .cf-nepal dd { white-space: pre-line; }

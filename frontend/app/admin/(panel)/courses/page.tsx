@@ -677,6 +677,8 @@ function NepalSection({ course, req, profile }: { course: CourseDetail; req: Uni
           <ul>
             {fit.points.map((pt) => (
               <li key={pt.text} className={pt.ok === true ? "ok" : pt.ok === false ? "no" : "unknown"}>
+                {pt.ok === null ? <span className="cf-q" aria-hidden="true">?</span> : <Icon name={pt.ok ? "check" : "x"} size={14} />}
+                <span className="sr-only">{pt.ok === true ? "Meets: " : pt.ok === false ? "Below: " : "To check: "}</span>
                 {pt.text}
               </li>
             ))}
