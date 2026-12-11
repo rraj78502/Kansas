@@ -243,6 +243,15 @@ The swap happens in one transaction, so the site never sees a half-loaded table.
 
 Admin → **Course finder** searches it (admin-only: `GET /api/admin/courses`, `/courses/filters`, `/courses/{id}`).
 
+Two smaller UCAS exports load the same way, each replacing its table in one transaction:
+
+```bash
+deploy/import-ucas-providers.sh    /home/ec2-user/ucas_providers.jsonl     # ucas_providers: website, UCAS code, UKPRN, region
+deploy/import-ucas-scholarships.sh /home/ec2-user/ucas_scholarships.jsonl  # ucas_scholarships: awards by university, nationality and level
+```
+
+Admin → **Universities** shows each university's website, codes and UCAS-listed scholarships; course cards in the course finder list the scholarships open to international students at that course's level.
+
 ### University requirements for Nepali students
 
 UCAS lists entry grades for UK qualifications only, so counsellors keep what each university asks of Nepali applicants in Admin → **Universities** (`university_requirements`, keyed by the UCAS provider id so it survives a reload of `ucas_courses`): partner flag, +2 and bachelor's minimums (percentage or GPA), foundation route, whether a 3-year bachelor's is accepted, IELTS overall and lowest band, English waiver and other tests, fees, deposit, intakes, deadlines, scholarships, the university's Nepal page and the date the details were checked.

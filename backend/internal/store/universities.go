@@ -49,7 +49,51 @@ type University struct {
 	Courses     int                    `json:"courses"`
 	UGCourses   int                    `json:"ugCourses"`
 	PGCourses   int                    `json:"pgCourses"`
+	Website     string                 `json:"website"`
+	UCASCode    string                 `json:"ucasCode"`
+	UKPRN       string                 `json:"ukprn"`
+	Region      string                 `json:"region"`
+	Alias       string                 `json:"alias"`
 	Requirement *UniversityRequirement `json:"requirement"`
+	// IntlScholarships counts UCAS-listed awards open to international
+	// students; Scholarships lists every award, on the single-university view.
+	IntlScholarships int           `json:"intlScholarships"`
+	Scholarships     []Scholarship `json:"scholarships,omitempty"`
+}
+
+// Scholarship is an award from the UCAS scholarship data.
+type Scholarship struct {
+	ID            string   `json:"id"`
+	Name          string   `json:"name"`
+	Nationalities []string `json:"nationalities"`
+	Levels        []string `json:"levels"`
+	Value         string   `json:"value"`
+	AmountMin     *int     `json:"amountMin"`
+	AmountMax     *int     `json:"amountMax"`
+	Deadline      *string  `json:"deadline"` // YYYY-MM-DD
+	Places        string   `json:"places"`
+}
+
+// scholarships lists a university's awards, largest first. With intlOnly,
+// only those open to international students at level ("" for any).
+func (p *Postgres) scholarships(ctx context.Context, providerID, level string, intlOnly bool) ([]Scholarship, error) {
+	rows, err := p.pool.Query(ctx, `SELECT id, name, nationalities, levels, value_text, amount_min, amount_max,
+			to_char(deadline, 'YYYY-MM-DD'), places
+		FROM ucas_scholarships
+		WHERE provider_id = $1 AND (NOT $3 OR 'International' = ANY (nationalities)) AND ($2 = '' OR $2 = ANY (levels))
+		ORDER BY coalesce(amount_max, amount_min) DESC NULLS LAST, name`, providerID, level, intlOnly)
+	if err != nil {
+		return nil, err
+	}
+	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (Scholarship, error) {
+		var s Scholarship
+		err := row.Scan(&s.ID, &s.Name, &s.Nationalities, &s.Levels, &s.Value, &s.AmountMin, &s.AmountMax, &s.Deadline, &s.Places)
+		return s, err
+	})
+	if list == nil {
+		list = []Scholarship{}
+	}
+	return list, err
 }
 
 type UniversityStore interface {
@@ -73,8 +117,13 @@ const universitySelect = `WITH p AS (
 			count(*) FILTER (WHERE study_level = 'Postgraduate') AS pg
 		FROM ucas_courses GROUP BY provider_id)
 	SELECT coalesce(p.provider_id, r.provider_id), coalesce(p.name, r.provider_name), coalesce(p.town, ''),
-		coalesce(p.n, 0), coalesce(p.ug, 0), coalesce(p.pg, 0), r.provider_id IS NOT NULL, ` + reqCols + `
+		coalesce(p.n, 0), coalesce(p.ug, 0), coalesce(p.pg, 0),
+		coalesce(v.website, ''), coalesce(v.ucas_code, ''), coalesce(v.ukprn, ''), coalesce(v.region, ''), coalesce(v.alias, ''),
+		(SELECT count(*) FROM ucas_scholarships s WHERE s.provider_id = coalesce(p.provider_id, r.provider_id)
+			AND 'International' = ANY (s.nationalities)),
+		r.provider_id IS NOT NULL, ` + reqCols + `
 	FROM p FULL JOIN university_requirements r ON r.provider_id = p.provider_id
+	LEFT JOIN ucas_providers v ON v.provider_id = coalesce(p.provider_id, r.provider_id)
 	LEFT JOIN admin_users u ON u.id = r.updated_by`
 
 func scanUniversity(row pgx.Row) (University, error) {
@@ -83,7 +132,8 @@ func scanUniversity(row pgx.Row) (University, error) {
 	var r UniversityRequirement
 	var rid, rname, foundation, waiver, other, schol, intakes, deadlines, url, notes, by *string
 	var partner *bool
-	err := row.Scan(&u.ID, &u.Name, &u.Town, &u.Courses, &u.UGCourses, &u.PGCourses, &has,
+	err := row.Scan(&u.ID, &u.Name, &u.Town, &u.Courses, &u.UGCourses, &u.PGCourses,
+		&u.Website, &u.UCASCode, &u.UKPRN, &u.Region, &u.Alias, &u.IntlScholarships, &has,
 		&rid, &rname, &partner, &r.UGMinPercent, &r.UGMinGPA, &foundation,
 		&r.PGMinPercent, &r.PGMinGPA, &r.PGThreeYearOK, &r.IELTSUGOverall, &r.IELTSUGMin,
 		&r.IELTSPGOverall, &r.IELTSPGMin, &waiver, &other, &r.FeeUGMin, &r.FeeUGMax,
@@ -119,6 +169,10 @@ func (p *Postgres) GetUniversity(ctx context.Context, id string) (University, er
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, ErrNotFound
 	}
+	if err != nil {
+		return u, err
+	}
+	u.Scholarships, err = p.scholarships(ctx, u.ID, "", false)
 	return u, err
 }
 

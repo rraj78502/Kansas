@@ -159,8 +159,26 @@ func TestCourseFinder(t *testing.T) {
 			t.Fatalf("%s: %d %v", params, code, ids)
 		}
 	}
+	if _, err := st.Pool().Exec(ctx, `INSERT INTO ucas_providers (provider_id, name, ucas_code, ukprn, region, website, data)
+		VALUES ('p1', 'University of Surrey', 'S85', '10007160', 'South East', 'https://www.surrey.ac.uk', '{}')`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.Pool().Exec(ctx, `INSERT INTO ucas_scholarships (id, provider_id, provider_name, name, nationalities, levels, value_text, amount_min, amount_max, deadline, data) VALUES
+		('s1', 'p1', 'Surrey', 'International Merit', '{International}', '{Undergraduate}', '£3,000.00', 3000, 3000, '2027-05-01', '{}'),
+		('s2', 'p1', 'Surrey', 'Home Bursary', '{UK}', '{Undergraduate}', '£1,000.00', 1000, 1000, NULL, '{}'),
+		('s3', 'p1', 'Surrey', 'Masters Award', '{International}', '{Postgraduate}', '10% of tuition fee', NULL, NULL, NULL, '{}')`); err != nil {
+		t.Fatal(err)
+	}
 	code, one := c.call("GET", "/api/admin/universities/p1", "")
-	if code != 200 || one["requirement"].(map[string]any)["partner"] != true || one["courses"].(float64) != 1 {
+	if sch := one["scholarships"].([]any); len(sch) != 3 || sch[0].(map[string]any)["name"] != "International Merit" || one["intlScholarships"].(float64) != 2 {
+		t.Fatalf("university scholarships: %v", one)
+	}
+	if code, d := c.call("GET", "/api/admin/courses/a1", ""); code != 200 || len(d["scholarships"].([]any)) != 1 ||
+		d["scholarships"].([]any)[0].(map[string]any)["deadline"] != "2027-05-01" {
+		t.Fatalf("course scholarships: %d %v", code, d["scholarships"])
+	}
+	if code != 200 || one["requirement"].(map[string]any)["partner"] != true || one["courses"].(float64) != 1 ||
+		one["website"] != "https://www.surrey.ac.uk" || one["ucasCode"] != "S85" || one["region"] != "South East" {
 		t.Fatalf("get university: %d %v", code, one)
 	}
 	// A saved university that leaves the course data stays listed

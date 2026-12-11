@@ -16,6 +16,7 @@ import {
   foundationLabels,
   ieltsText,
   profileIsEmpty,
+  scholarshipValue,
   type Fit,
   type StudentProfile,
   type University,
@@ -490,6 +491,29 @@ function CourseDialog({
 
             <NepalSection course={d} req={reqs.get(d.providerId)} profile={profile} />
 
+            {d.scholarships.length > 0 && (
+              <>
+                <h3 className="cf-h3">Scholarships for international students ({d.scholarships.length})</h3>
+                <ul className="uni-sch">
+                  {d.scholarships.slice(0, 6).map((sc) => (
+                    <li key={sc.id}>
+                      <span>
+                        <strong>{sc.name}</strong>
+                        {sc.deadline && <span className="sub">Apply by {formatDate(sc.deadline)}</span>}
+                      </span>
+                      <span className="uni-sch-value">{scholarshipValue(sc)}</span>
+                    </li>
+                  ))}
+                </ul>
+                {d.scholarships.length > 6 && (
+                  <p className="cf-help-inline muted">
+                    {d.scholarships.length - 6} more on the{" "}
+                    <Link href={`/admin/universities/${encodeURIComponent(d.providerId)}`}>university&apos;s page</Link>.
+                  </p>
+                )}
+              </>
+            )}
+
             <h3 className="cf-h3">Entry requirements in the UCAS data</h3>
             {d.entry.length === 0 ? (
               <div className="cf-empty">
@@ -696,8 +720,8 @@ function NepalSection({ course, req, profile }: { course: CourseDetail; req: Uni
           ))}
       </dl>
       <p className="cf-note muted">
-        Saved by {req.updatedBy || "a counsellor"}
-        {req.verifiedOn ? `, checked ${formatDate(req.verifiedOn)}` : ", not marked as checked"}.{" "}
+        {req.updatedBy ? `Saved by ${req.updatedBy}` : "Taken from the university's own page"}
+        {req.verifiedOn ? `, checked ${formatDate(req.verifiedOn)}` : ", not yet checked by a counsellor"}.{" "}
         {req.nepalUrl && (
           <a href={req.nepalUrl} target="_blank" rel="noopener noreferrer">
             University&apos;s page for Nepali students <Icon name="external" size={12} />

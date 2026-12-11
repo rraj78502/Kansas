@@ -504,3 +504,12 @@ textarea.tall { min-height: 480px; }
 .admin .cf-fit li.no svg { color: #b91c1c; }
 .admin .cf-fit li .cf-q { color: #64748b; font-weight: 800; text-align: center; top: 0; }
 .admin .cf-sc .cf-help { margin: 0.8rem 0 0; }
+.admin .uni-ids { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0.4rem 0 0; font-size: 0.88rem; color: var(--a-ink-3); }
+.admin .uni-ids a { display: inline-flex; gap: 0.3rem; align-items: center; }
+.admin .uni-sch { list-style: none; margin: 0; padding: 0; }
+.admin .uni-sch li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid var(--a-border); }
+.admin .uni-sch li:first-child { border-top: 0; }
+.admin .uni-sch .sub { display: block; color: var(--a-ink-3); font-size: 0.82rem; }
+.admin .uni-sch-value { font-weight: 700; color: #0e7490; white-space: nowrap; text-align: right; }
+.admin .uni-sch-home { opacity: 0.65; }
+.admin .uni-sch-intro { margin: -0.4rem 0 0.6rem; font-size: 0.88rem; }

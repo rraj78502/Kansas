@@ -5,7 +5,18 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import Icon from "@/components/Icon";
-import { AdminApiError, adminApi, foundationLabels, formatDate, formatDateTime, formatNumber, type Foundation, type University, type UniversityRequirement } from "@/lib/admin";
+import {
+  AdminApiError,
+  adminApi,
+  foundationLabels,
+  formatDate,
+  formatDateTime,
+  formatNumber,
+  scholarshipValue,
+  type Foundation,
+  type University,
+  type UniversityRequirement,
+} from "@/lib/admin";
 
 // Form state keeps numbers as text so a half-typed "6." doesn't jump about.
 type NumKey =
@@ -207,6 +218,16 @@ export default function UniversityPage() {
               See courses
             </Link>
           </p>
+          <p className="uni-ids">
+            {u.website && (
+              <a href={u.website} target="_blank" rel="noopener noreferrer" className="link-btn">
+                {u.website.replace(/^https?:\/\//, "")} <Icon name="external" size={12} />
+              </a>
+            )}
+            {u.region && <span>{u.region}</span>}
+            {u.ucasCode && <span>UCAS code {u.ucasCode}</span>}
+            {u.ukprn && <span>UKPRN {u.ukprn}</span>}
+          </p>
         </div>
       </div>
       {r?.updatedAt && (
@@ -315,6 +336,35 @@ export default function UniversityPage() {
               Open the page <Icon name="external" size={13} />
             </a>
           </p>
+        )}
+      </section>
+
+      <section className="panel">
+        <h2>Scholarships listed on UCAS ({u.scholarships?.length ?? 0})</h2>
+        {!u.scholarships?.length ? (
+          <p className="muted">UCAS lists no scholarships for this university. Check its own scholarships page.</p>
+        ) : (
+          <>
+            <p className="muted uni-sch-intro">From the UCAS scholarship data. Read-only; record Nepal-specific awards in the Scholarships field above.</p>
+            <ul className="uni-sch">
+              {u.scholarships.map((s) => {
+                const intl = s.nationalities.includes("International");
+                return (
+                  <li key={s.id} className={intl ? undefined : "uni-sch-home"}>
+                    <span>
+                      <strong>{s.name}</strong>
+                      <span className="sub">
+                        {[s.levels.join(" and "), `for ${s.nationalities.join(", ")} students`, s.deadline && `apply by ${formatDate(s.deadline)}`, s.places && `${s.places} places`]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    </span>
+                    <span className="uni-sch-value">{scholarshipValue(s)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
       </section>
 

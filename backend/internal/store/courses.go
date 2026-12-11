@@ -68,6 +68,9 @@ type CourseDetail struct {
 	Lat               *float64           `json:"lat"`
 	Lng               *float64           `json:"lng"`
 	ImportedAt        time.Time          `json:"importedAt"`
+	// Scholarships at this university open to international students at
+	// this level.
+	Scholarships []Scholarship `json:"scholarships"`
 }
 
 type CourseFacet struct {
@@ -225,7 +228,8 @@ func (p *Postgres) GetCourse(ctx context.Context, id string) (CourseDetail, erro
 				Grades: strings.TrimSpace(e.Offer.Grades), Requirements: strings.TrimSpace(e.Offer.Requirements)})
 		}
 	}
-	return d, nil
+	d.Scholarships, err = p.scholarships(ctx, d.ProviderID, d.Level, true)
+	return d, err
 }
 
 func (p *Postgres) CourseFilters(ctx context.Context) (CourseFilters, error) {

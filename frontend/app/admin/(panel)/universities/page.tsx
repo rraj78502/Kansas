@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { adminApi, academicText, feeRange, formatDate, formatNumber, type University } from "@/lib/admin";
 
-type Show = "all" | "partner" | "saved" | "missing";
+type Show = "all" | "partner" | "saved" | "missing" | "scholarships";
 
 export default function UniversitiesPage() {
   const [items, setItems] = useState<University[] | null>(null);
   const [error, setError] = useState("");
   const [q, setQ] = useState("");
   const [show, setShow] = useState<Show>("all");
+  const [region, setRegion] = useState("");
 
   useEffect(() => {
     adminApi<{ items: University[] }>("/universities")
@@ -25,22 +26,36 @@ export default function UniversitiesPage() {
       partner: list.filter((u) => u.requirement?.partner).length,
       saved: list.filter((u) => u.requirement).length,
       missing: list.filter((u) => !u.requirement).length,
+      scholarships: list.filter((u) => u.intlScholarships > 0).length,
     };
   }, [items]);
 
   const shown = useMemo(() => {
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return (items ?? [])
-      .filter((u) => (show === "partner" ? u.requirement?.partner : show === "saved" ? u.requirement : show === "missing" ? !u.requirement : true))
-      .filter((u) => words.every((w) => `${u.name} ${u.town}`.toLowerCase().includes(w)))
+      .filter((u) =>
+        show === "partner"
+          ? u.requirement?.partner
+          : show === "saved"
+            ? u.requirement
+            : show === "missing"
+              ? !u.requirement
+              : show === "scholarships"
+                ? u.intlScholarships > 0
+                : true,
+      )
+      .filter((u) => !region || u.region === region)
+      .filter((u) => words.every((w) => `${u.name} ${u.town} ${u.alias} ${u.ucasCode}`.toLowerCase().includes(w)))
       .sort((a, b) => Number(!!b.requirement?.partner) - Number(!!a.requirement?.partner) || a.name.localeCompare(b.name));
-  }, [items, q, show]);
+  }, [items, q, show, region]);
+  const regions = useMemo(() => [...new Set((items ?? []).map((u) => u.region).filter(Boolean))].sort(), [items]);
 
   const tabs: { key: Show; label: string }[] = [
     { key: "all", label: "All" },
     { key: "partner", label: "Partners" },
     { key: "saved", label: "Requirements saved" },
     { key: "missing", label: "Not filled in yet" },
+    { key: "scholarships", label: "International scholarships" },
   ];
 
   return (
@@ -56,7 +71,21 @@ export default function UniversitiesPage() {
       </div>
 
       <div className="toolbar">
-        <input type="search" placeholder="Search universities or towns" aria-label="Search universities" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input
+          type="search"
+          placeholder="Search by name, town or UCAS code"
+          aria-label="Search universities"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+        <select aria-label="Region" value={region} onChange={(e) => setRegion(e.target.value)}>
+          <option value="">All regions</option>
+          {regions.map((r) => (
+            <option key={r} value={r}>
+              {r}
+            </option>
+          ))}
+        </select>
       </div>
       <div className="tabs" role="tablist" aria-label="Show">
         {tabs.map((t) => (
@@ -105,7 +134,15 @@ export default function UniversitiesPage() {
                         {u.name}
                       </Link>
                       {r?.partner && <span className="tag uni-partner">Partner</span>}
-                      <span className="sub">{u.town || (u.courses === 0 ? "No longer in the course data" : "")}</span>
+                      <span className="sub">
+                        {[u.town, u.region !== u.town && u.region, u.ucasCode && `UCAS ${u.ucasCode}`].filter(Boolean).join(" · ") ||
+                          (u.courses === 0 ? "No longer in the course data" : "")}
+                      </span>
+                      {u.intlScholarships > 0 && (
+                        <span className="sub">
+                          {u.intlScholarships} international scholarship{u.intlScholarships === 1 ? "" : "s"}
+                        </span>
+                      )}
                     </td>
                     <td className="muted" style={{ whiteSpace: "nowrap" }}>
                       {formatNumber(u.ugCourses)} UG · {formatNumber(u.pgCourses)} PG

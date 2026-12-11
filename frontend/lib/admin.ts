@@ -353,7 +353,24 @@ export type CourseDetail = Course & {
   notAccepted: string[];
   vacancies: string[];
   importedAt: string;
+  scholarships: Scholarship[];
 };
+
+/** A scholarship from the UCAS scholarship data. */
+export type Scholarship = {
+  id: string;
+  name: string;
+  nationalities: string[];
+  levels: string[];
+  value: string;
+  amountMin: number | null;
+  amountMax: number | null;
+  deadline: string | null;
+  places: string;
+};
+
+/** "£3,000" rather than UCAS's "£3,000.00". */
+export const scholarshipValue = (s: Scholarship) => s.value.replace(/\.00\b/g, "") || "Amount not listed";
 
 export type CourseFacet = { value: string; count: number };
 export type CourseFilters = {
@@ -422,6 +439,13 @@ export type University = {
   courses: number;
   ugCourses: number;
   pgCourses: number;
+  website: string;
+  ucasCode: string;
+  ukprn: string;
+  region: string;
+  alias: string;
+  intlScholarships: number;
+  scholarships?: Scholarship[];
   requirement: UniversityRequirement | null;
 };
 
