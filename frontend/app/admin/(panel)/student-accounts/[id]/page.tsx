@@ -19,6 +19,7 @@ type Detail = {
   checklist: Record<string, string[]>;
   kinds: InterviewKindInfo[];
   academics: Academics;
+  impersonations: { adminEmail: string; ip: string; startedAt: string }[];
 };
 const levels: Record<string, string> = { foundation: "Foundation", diploma: "Diploma", bachelor: "Bachelor's", master: "Master's", phd: "PhD" };
 const countries: Record<string, string> = { gb: "United Kingdom", us: "USA", au: "Australia", ca: "Canada", in: "India" };
@@ -32,11 +33,24 @@ export default function StudentAccountPage() {
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [settingPw, setSettingPw] = useState(false);
+  const [impersonating, setImpersonating] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     adminApi<Detail>(`/student-accounts/${id}`).then(setD).catch((e) => setError(e.message));
   }, [id]);
+
+  async function signInAs() {
+    setBusy(true);
+    try {
+      await adminApi(`/student-accounts/${id}/impersonate`, { method: "POST", body: {} });
+      window.location.assign("/account");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't sign in as this student.");
+      setBusy(false);
+      setImpersonating(false);
+    }
+  }
 
   async function remove() {
     setBusy(true);
@@ -65,6 +79,7 @@ export default function StudentAccountPage() {
           <p>{s.email}{s.phone && <> · <a href={`tel:${s.phone}`}>{s.phone}</a></>} · {s.hasGoogle ? "signs in with Google" : "signs in with email"}{!s.emailVerified && " (email not confirmed)"} · joined {formatDate(s.createdAt)}{s.lastLoginAt && ` · last signed in ${formatDateTime(s.lastLoginAt)}`}</p>
         </div>
         <div className="row-actions">
+          <button className="btn btn-primary" onClick={() => setImpersonating(true)}><Icon name="key" size={16} /> Sign in as student</button>
           <button className="btn btn-light" onClick={() => setSettingPw(true)}>Set password</button>
           <button className="btn btn-light danger" onClick={() => setConfirm(true)}>Delete account</button>
         </div>
@@ -166,6 +181,30 @@ export default function StudentAccountPage() {
             adminApi<Detail>(`/student-accounts/${id}`).then(setD).catch(() => {});
           }}
         />
+      )}
+      {impersonating && (
+        <ConfirmDialog
+          title={`Sign in as ${s.name || s.email}?`}
+          message="You'll see the student portal exactly as they do, for up to an hour, on this browser. Anything you change is saved to their account. Their own sign-in isn't affected, and this is recorded on their page."
+          confirmLabel="Sign in as student"
+          busyLabel="Signing in…"
+          tone="primary"
+          busy={busy}
+          onConfirm={signInAs}
+          onCancel={() => setImpersonating(false)}
+        />
+      )}
+      {d.impersonations.length > 0 && (
+        <section className="panel">
+          <h2>Staff sign-ins as this student</h2>
+          <ul className="plain-list">
+            {d.impersonations.map((x, k) => (
+              <li key={k}>
+                {x.adminEmail} <span className="muted">· {formatDateTime(x.startedAt)}{x.ip && ` · ${x.ip}`}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {confirm && (
         <ConfirmDialog

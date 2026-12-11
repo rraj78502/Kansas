@@ -55,7 +55,7 @@ func (s *Server) studentOnly(needPhone bool, next http.HandlerFunc) http.Handler
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Please sign in."})
 			return
 		}
-		if needPhone && a.Phone == "" {
+		if needPhone && a.Phone == "" && a.ImpersonatedBy == "" {
 			writeJSON(w, http.StatusForbidden, map[string]any{"error": "Add your mobile number to continue.", "needsPhone": true})
 			return
 		}
@@ -182,6 +182,7 @@ func (s *Server) updateStudentProfile(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, "update profile", err)
 		return
 	}
+	updated.ImpersonatedBy = a.ImpersonatedBy
 	writeJSON(w, http.StatusOK, map[string]any{"student": updated})
 }
 
@@ -189,6 +190,10 @@ var studyLevels = map[string]bool{"foundation": true, "diploma": true, "bachelor
 
 func (s *Server) deleteStudentSelf(w http.ResponseWriter, r *http.Request) {
 	a := currentStudent(r)
+	if a.ImpersonatedBy != "" {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "You're signed in as this student. Delete the account from the admin panel instead."})
+		return
+	}
 	if err := s.store.DeleteStudentAccount(r.Context(), a.ID); err != nil {
 		s.serverError(w, "delete student", err)
 		return

@@ -16,7 +16,7 @@ export default function AccountProvider({ children }: { children: React.ReactNod
   const load = useCallback(() => {
     studentApi<{ student: StudentAccount }>("/me")
       .then((d) => {
-        if (!d.student.phone) {
+        if (!d.student.phone && !d.student.impersonatedBy) {
           // Google sign-ups add a mobile number before using the portal.
           const here = window.location.pathname + window.location.search;
           window.location.replace(`/account/complete?next=${encodeURIComponent(here)}`);

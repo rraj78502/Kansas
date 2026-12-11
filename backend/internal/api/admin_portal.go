@@ -1,6 +1,8 @@
 package api
 
 import (
+	"crypto/rand"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -183,8 +185,13 @@ func (s *Server) adminStudentAccount(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, "academics", err)
 		return
 	}
+	impersonations, err := s.store.ListImpersonations(r.Context(), id, 10)
+	if err != nil {
+		s.serverError(w, "impersonations", err)
+		return
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"student": a, "sessions": sessions, "enquiries": enquiries,
-		"checklist": checklist, "kinds": interviewKinds, "academics": academics})
+		"checklist": checklist, "kinds": interviewKinds, "academics": academics, "impersonations": impersonations})
 }
 
 func (s *Server) adminDeleteStudentAccount(w http.ResponseWriter, r *http.Request) {
@@ -417,5 +424,43 @@ func (s *Server) adminSetStudentPassword(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	s.log.Info("student password set by admin", "student", id, "by", currentUser(r).ID)
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
+// impersonationTTL is how long an admin stays signed in as a student.
+const impersonationTTL = time.Hour
+
+// adminImpersonateStudent signs the admin in as the student on this browser,
+// for an hour. The student's own sessions are untouched and the start is logged.
+func (s *Server) adminImpersonateStudent(w http.ResponseWriter, r *http.Request) {
+	id, ok := idParam(r)
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	a, err := s.store.GetStudentAccount(r.Context(), id)
+	if s.notFoundOr(w, err, "get student") {
+		return
+	}
+	// End an earlier impersonation from this browser.
+	if prev, ok := s.studentFromCookie(r); ok && prev.ImpersonatedBy != "" {
+		if c, err := r.Cookie(studentCookie); err == nil {
+			_ = s.store.DeleteStudentSession(r.Context(), hashToken(c.Value))
+		}
+	}
+	buf := make([]byte, 32)
+	if _, err := rand.Read(buf); err != nil {
+		s.serverError(w, "impersonate token", err)
+		return
+	}
+	token := base64.RawURLEncoding.EncodeToString(buf)
+	admin := currentUser(r)
+	ip := s.clientIP(r)
+	if err := s.store.CreateImpersonationSession(r.Context(), hashToken(token), a, admin, ip, time.Now().Add(impersonationTTL)); err != nil {
+		s.serverError(w, "impersonate", err)
+		return
+	}
+	s.setStudentCookie(w, token, int(impersonationTTL.Seconds()))
+	s.log.Info("admin signed in as student", "admin", admin.ID, "student", a.ID, "ip", ip)
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }

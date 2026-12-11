@@ -360,6 +360,39 @@ func TestStudentPortal(t *testing.T) {
 		d["academics"].(map[string]any)["plus2"].(map[string]any)["programme"] != "Management" {
 		t.Fatalf("student detail: %d %v", code, d)
 	}
+	// Admin signs in as the student: the student's own session keeps working
+	if code, _ := stu.call("POST", "/api/admin/student-accounts/"+sid+"/impersonate", "{}"); code != 401 {
+		t.Fatalf("student impersonating: %d", code)
+	}
+	if code, _ := adm.call("POST", "/api/admin/student-accounts/999999/impersonate", "{}"); code != 404 {
+		t.Fatalf("impersonate unknown: %d", code)
+	}
+	if code, out := adm.call("POST", "/api/admin/student-accounts/"+sid+"/impersonate", "{}"); code != 200 {
+		t.Fatalf("impersonate: %d %v", code, out)
+	}
+	if code, out := adm.call("GET", "/api/student/me", ""); code != 200 || out["student"].(map[string]any)["impersonatedBy"] != "Admin" ||
+		out["student"].(map[string]any)["email"] != "sita@example.com" {
+		t.Fatalf("me as student: %d %v", code, out)
+	}
+	if code, out := adm.call("PUT", "/api/student/me", `{"name":"Sita Sharma","phone":"+9779841234567","destination":"gb"}`); code != 200 || out["student"].(map[string]any)["impersonatedBy"] != "Admin" {
+		t.Fatalf("profile as student: %d %v", code, out)
+	}
+	if code, _ := adm.call("DELETE", "/api/student/me", ""); code != 403 {
+		t.Fatalf("delete while impersonating: %d", code)
+	}
+	if code, out := stu.call("GET", "/api/student/me", ""); code != 200 || out["student"].(map[string]any)["impersonatedBy"] != nil {
+		t.Fatalf("student's own session: %d %v", code, out)
+	}
+	if code, d := adm.call("GET", "/api/admin/student-accounts/"+sid, ""); code != 200 || len(d["impersonations"].([]any)) != 1 ||
+		d["impersonations"].([]any)[0].(map[string]any)["adminEmail"] != "admin@kansas.test" {
+		t.Fatalf("impersonation log: %d %v", code, d["impersonations"])
+	}
+	if code, _ := adm.call("POST", "/api/student/logout", "{}"); code != 200 {
+		t.Fatalf("end impersonation: %d", code)
+	}
+	if code, _ := adm.call("GET", "/api/student/me", ""); code != 401 {
+		t.Fatalf("still impersonating after sign-out: %d", code)
+	}
 	// Admin sets a password for this Google student: they're signed out and can use email sign-in
 	if code, _ := adm.call("POST", "/api/admin/student-accounts/"+sid+"/password", `{"password":"short"}`); code != 400 {
 		t.Fatalf("short student password: %d", code)

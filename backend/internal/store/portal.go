@@ -32,6 +32,8 @@ type StudentAccount struct {
 	HasGoogle     bool `json:"hasGoogle"`
 	HasPassword   bool `json:"hasPassword"`
 	EmailVerified bool `json:"emailVerified"`
+	// ImpersonatedBy names the admin when an admin has signed in as this student.
+	ImpersonatedBy string `json:"impersonatedBy,omitempty"`
 }
 
 // StudentSummary adds practice statistics for the admin list.
@@ -149,6 +151,8 @@ type PortalStore interface {
 	CreateStudentSession(ctx context.Context, tokenHash []byte, studentID int64, expires time.Time) error
 	StudentSessionAccount(ctx context.Context, tokenHash []byte) (StudentAccount, error)
 	DeleteStudentSession(ctx context.Context, tokenHash []byte) error
+	CreateImpersonationSession(ctx context.Context, tokenHash []byte, student StudentAccount, admin User, ip string, expires time.Time) error
+	ListImpersonations(ctx context.Context, studentID int64, limit int) ([]Impersonation, error)
 	EnquiriesByEmail(ctx context.Context, email string) ([]Enquiry, error)
 
 	ListChecklist(ctx context.Context, studentID int64) (map[string][]string, error)
@@ -221,10 +225,10 @@ func (p *Postgres) SaveJSONSetting(ctx context.Context, key string, v any, userI
 
 const accountCols = `id, email, name, picture, phone, destination, study_level, course, university, intake, created_at, last_login_at, google_sub IS NOT NULL, password_hash <> '', email_verified_at IS NOT NULL`
 
-func scanAccount(row pgx.Row) (StudentAccount, error) {
+func scanAccount(row pgx.Row, extra ...any) (StudentAccount, error) {
 	var a StudentAccount
-	err := row.Scan(&a.ID, &a.Email, &a.Name, &a.Picture, &a.Phone, &a.Destination, &a.StudyLevel, &a.Course,
-		&a.University, &a.Intake, &a.CreatedAt, &a.LastLoginAt, &a.HasGoogle, &a.HasPassword, &a.EmailVerified)
+	err := row.Scan(append([]any{&a.ID, &a.Email, &a.Name, &a.Picture, &a.Phone, &a.Destination, &a.StudyLevel, &a.Course,
+		&a.University, &a.Intake, &a.CreatedAt, &a.LastLoginAt, &a.HasGoogle, &a.HasPassword, &a.EmailVerified}, extra...)...)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return a, ErrNotFound
 	}
@@ -427,9 +431,52 @@ func (p *Postgres) CreateStudentSession(ctx context.Context, tokenHash []byte, s
 }
 
 func (p *Postgres) StudentSessionAccount(ctx context.Context, tokenHash []byte) (StudentAccount, error) {
-	return scanAccount(p.pool.QueryRow(ctx, `
-		SELECT `+prefixCols("a.", accountCols)+` FROM student_sessions s JOIN student_accounts a ON a.id = s.student_id
-		WHERE s.token_hash = $1 AND s.expires_at > now()`, tokenHash))
+	var by string
+	a, err := scanAccount(p.pool.QueryRow(ctx, `
+		SELECT `+prefixCols("a.", accountCols)+`, COALESCE(NULLIF(u.name, ''), u.email, '')
+		FROM student_sessions s JOIN student_accounts a ON a.id = s.student_id
+		LEFT JOIN admin_users u ON u.id = s.impersonated_by
+		WHERE s.token_hash = $1 AND s.expires_at > now()`, tokenHash), &by)
+	a.ImpersonatedBy = by
+	return a, err
+}
+
+// Impersonation is one time an admin signed in as a student.
+type Impersonation struct {
+	AdminEmail string    `json:"adminEmail"`
+	IP         string    `json:"ip"`
+	StartedAt  time.Time `json:"startedAt"`
+}
+
+// CreateImpersonationSession signs an admin in as a student, without touching
+// the student's own sessions or last sign-in time, and logs it.
+func (p *Postgres) CreateImpersonationSession(ctx context.Context, tokenHash []byte, student StudentAccount, admin User, ip string, expires time.Time) error {
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx) //nolint:errcheck
+	if _, err := tx.Exec(ctx, `INSERT INTO student_sessions (token_hash, student_id, expires_at, impersonated_by) VALUES ($1, $2, $3, $4)`,
+		tokenHash, student.ID, expires, admin.ID); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO impersonation_log (admin_id, admin_email, student_id, student_email, ip) VALUES ($1, $2, $3, $4, $5)`,
+		admin.ID, admin.Email, student.ID, student.Email, ip); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
+func (p *Postgres) ListImpersonations(ctx context.Context, studentID int64, limit int) ([]Impersonation, error) {
+	rows, err := p.pool.Query(ctx, `SELECT admin_email, ip, started_at FROM impersonation_log
+		WHERE student_id = $1 ORDER BY started_at DESC LIMIT $2`, studentID, limit)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (Impersonation, error) {
+		var i Impersonation
+		return i, r.Scan(&i.AdminEmail, &i.IP, &i.StartedAt)
+	})
 }
 
 func (p *Postgres) DeleteStudentSession(ctx context.Context, tokenHash []byte) error {

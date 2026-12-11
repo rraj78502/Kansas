@@ -195,6 +195,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/student-accounts/{id}", s.requireAdmin(s.adminStudentAccount))
 	mux.HandleFunc("DELETE /api/admin/student-accounts/{id}", s.requireAdmin(s.adminDeleteStudentAccount))
 	mux.HandleFunc("POST /api/admin/student-accounts/{id}/password", s.requireAdmin(s.adminSetStudentPassword))
+	mux.HandleFunc("POST /api/admin/student-accounts/{id}/impersonate", s.requireAdmin(s.adminImpersonateStudent))
 	mux.HandleFunc("GET /api/admin/chats", s.requireAdmin(s.adminChats))
 	mux.HandleFunc("GET /api/admin/chats/{id}", s.requireAdmin(s.adminChat))
 	mux.HandleFunc("GET /api/admin/guides", s.requireAdmin(s.adminGuides))

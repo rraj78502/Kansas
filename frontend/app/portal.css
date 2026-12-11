@@ -352,3 +352,9 @@
   .acad-scores { grid-template-columns: repeat(2, 1fr); }
   .acad-card { padding: 1rem; }
 }
+
+/* Admin signed in as a student */
+.impersonate-bar { background: #fef3c7; border-bottom: 1px solid #f59e0b; color: #78350f; font-size: 0.9rem; }
+.impersonate-bar .container { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-top: 0.6rem; padding-bottom: 0.6rem; }
+.impersonate-bar span { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.impersonate-bar .btn { padding: 0.45rem 1rem; }

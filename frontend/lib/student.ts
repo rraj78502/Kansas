@@ -26,6 +26,8 @@ export type StudentAccount = {
   hasGoogle: boolean;
   hasPassword: boolean;
   emailVerified: boolean;
+  /** Set when an admin is signed in as this student. */
+  impersonatedBy?: string;
 };
 
 export type PracticeQuestion = { id: number; category: string; question: string };

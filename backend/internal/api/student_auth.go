@@ -318,5 +318,6 @@ func (s *Server) setStudentPhone(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, "set phone", err)
 		return
 	}
+	a.ImpersonatedBy = currentStudent(r).ImpersonatedBy
 	writeJSON(w, http.StatusOK, map[string]any{"student": a})
 }
