@@ -208,10 +208,11 @@ func (p *Postgres) GetCourse(ctx context.Context, id string) (CourseDetail, erro
 		d.Vacancies = []string{}
 	}
 	for _, e := range doc.Entry {
-		switch {
-		case e.NotAccepted:
+		// Accepted qualifications are kept even without grades: knowing
+		// which ones a course takes is still useful.
+		if e.NotAccepted {
 			d.NotAccepted = append(d.NotAccepted, e.Name)
-		case strings.TrimSpace(e.Offer.Grades+e.Offer.Requirements) != "":
+		} else if e.Name != "" {
 			d.Entry = append(d.Entry, EntryRequirement{Name: e.Name,
 				Grades: strings.TrimSpace(e.Offer.Grades), Requirements: strings.TrimSpace(e.Offer.Requirements)})
 		}

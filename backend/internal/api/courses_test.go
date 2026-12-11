@@ -25,7 +25,8 @@ func TestCourseFinder(t *testing.T) {
 	('a1', 'c1', 'Adult Nursing', 'B740', 'Undergraduate', 2027, 'p1', 'University of Surrey', 'Guildford', 'BSc (Hons)', 'Full-time',
 	 'September', 2027, '3 years', 'Guildford', 'England', 112, 128, true, '{Nursing}', 'Nursing',
 	 '{"academicEntryRequirements":[{"name":"A level","notAccepted":false,"offer":{"grades":"BBB","requirements":"Biology preferred."}},
-	   {"name":"Scottish Higher","notAccepted":true,"offer":{"grades":"","requirements":""}}],"vacancies":["England","International (Non-EU)"]}'),
+	   {"name":"Scottish Higher","notAccepted":true,"offer":{"grades":"","requirements":""}},
+	   {"name":"Access to HE Diploma","notAccepted":false,"offer":{"grades":"","requirements":""}}],"vacancies":["England","International (Non-EU)"]}'),
 	('a2', 'c2', 'Mental Health Nursing', NULL, 'Undergraduate', 2027, 'p2', 'Aston University, Birmingham', 'Birmingham', 'BSc (Hons)', 'Full-time',
 	 'September', 2027, '3 years', 'Birmingham', 'England', 96, 112, false, '{Nursing}', 'Nursing', '{"vacancies":["England"]}'),
 	('a3', 'c3', 'Computer Science', NULL, 'Postgraduate', 2026, 'p3', 'University of Strathclyde', 'Glasgow', 'MSc', 'Full-time',
@@ -108,7 +109,7 @@ func TestCourseFinder(t *testing.T) {
 
 	code, d := c.call("GET", "/api/admin/courses/a1", "")
 	entry := d["entry"].([]any)
-	if code != 200 || len(entry) != 1 || entry[0].(map[string]any)["grades"] != "BBB" ||
+	if code != 200 || len(entry) != 2 || entry[0].(map[string]any)["grades"] != "BBB" || entry[1].(map[string]any)["grades"] != "" ||
 		len(d["notAccepted"].([]any)) != 1 || d["code"] != "B740" {
 		t.Fatalf("detail: %d %v", code, d)
 	}

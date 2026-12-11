@@ -391,17 +391,37 @@ function CourseDialog({
 
             <h3 className="cf-h3">Entry requirements</h3>
             {d.entry.length === 0 ? (
-              <p className="muted">None listed in the data. Check the university&apos;s course page.</p>
+              <div className="cf-empty">
+                {d.level === "Postgraduate" ? (
+                  <p>
+                    UCAS doesn&apos;t publish entry requirements for most postgraduate courses (97% in this data). Check the degree class and English
+                    score the university asks for on its course page.
+                  </p>
+                ) : (
+                  <p>This course has no entry requirements in the UCAS data. Check the course page for grades and English requirements.</p>
+                )}
+                <a href={ucasCourseUrl(d)} target="_blank" rel="noopener noreferrer">
+                  Open the course on UCAS <Icon name="external" size={13} />
+                </a>
+              </div>
             ) : (
-              <ul className="cf-entry">
-                {d.entry.map((e) => (
-                  <li key={e.name}>
-                    <strong>{e.name}</strong>
-                    {e.grades && <span className="cf-grades">{e.grades}</span>}
-                    {e.requirements && <p>{e.requirements}</p>}
-                  </li>
-                ))}
-              </ul>
+              <>
+                <ul className="cf-entry">
+                  {d.entry.map((e) => (
+                    <li key={e.name}>
+                      <strong>{e.name}</strong>
+                      {e.grades ? <span className="cf-grades">{e.grades}</span> : !e.requirements && <span className="cf-accepted">Accepted; no grades listed</span>}
+                      {e.requirements && <p>{e.requirements}</p>}
+                    </li>
+                  ))}
+                </ul>
+                {d.entry.every((e) => !e.requirements) && (
+                  <p className="cf-help-inline muted">
+                    Only {d.entry.some((e) => e.grades) ? "grades or points are" : "the accepted qualifications are"} listed for this course. English language and subject
+                    requirements are on the course page.
+                  </p>
+                )}
+              </>
             )}
             {d.notAccepted.length > 0 && (
               <details className="cf-not">
