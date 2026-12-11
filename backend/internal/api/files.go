@@ -74,9 +74,19 @@ func lockFile(id string) func() {
 func (s *Server) filesRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/admin/files", s.requireAdmin(s.listFiles))
 	mux.HandleFunc("POST /api/admin/files/uploads", s.requireAdmin(s.startFileUpload))
-	mux.HandleFunc("PUT /api/admin/files/uploads/{id}", s.requireAdmin(s.putFileChunk))
+	mux.HandleFunc("PUT /api/admin/files/uploads/{id}", drainBody(s.requireAdmin(s.putFileChunk)))
 	mux.HandleFunc("GET /api/admin/files/{id}", s.requireAdmin(s.downloadFile))
 	mux.HandleFunc("DELETE /api/admin/files/{id}", s.requireAdmin(s.deleteFile))
+}
+
+// drainBody reads what's left of a chunk before the response goes out, so
+// an early refusal (signed out, wrong offset) reaches the browser as itself
+// instead of a dropped connection.
+func drainBody(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		defer io.Copy(io.Discard, io.LimitReader(r.Body, fileChunkSize+1)) //nolint:errcheck
+		next(w, r)
+	}
 }
 
 func (s *Server) filesReady(w http.ResponseWriter) bool {
