@@ -43,14 +43,20 @@ export default function AccountHome() {
       <h1>Namaste, {student?.name?.split(" ")[0] || "there"}</h1>
       {profileGaps && (
         <div className="alert alert-info">
-          <Icon name="user" size={18} /> Add your destination and course in your <Link href="/account/profile">profile</Link> so interview feedback can check your answers against your plans.
+          <Icon name="user" size={18} />
+          <span>
+            Add your destination and course in your <Link href="/account/profile">profile</Link> so interview feedback can check your answers against your plans.
+          </span>
         </div>
       )}
 
       {academics && completeness(academics).done < completeness(academics).total && (
         <div className="alert alert-info">
-          <Icon name="graduation" size={18} /> Add your SEE, +2, degree and English test results in your <Link href="/account/academics">academic record</Link> (
-          {completeness(academics).done} of {completeness(academics).total} done) so our counsellors can shortlist universities you qualify for.
+          <Icon name="graduation" size={18} />
+          <span>
+            Add your SEE, +2, degree and English test results in your <Link href="/account/academics">academic record</Link> ({completeness(academics).done} of{" "}
+            {completeness(academics).total} done) so our counsellors can shortlist universities you qualify for.
+          </span>
         </div>
       )}
 
