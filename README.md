@@ -225,6 +225,16 @@ Admin → **Analytics** (`/admin/analytics`) shows visits, unique visitors, a vi
 
 `period` is `today` (Nepal time), `week` (last 7 days), `month` (last 30 days) or `all`.
 
+## UK course data (UCAS)
+
+`ucas_courses` holds UK course listings, one row per course option (title, university, qualification, mode, start date, duration, campus, UCAS points, whether international applicants can apply, subjects), with the full original record in `data` and a full-text index on title, subjects and university. Load or replace it from a JSONL export:
+
+```bash
+deploy/import-ucas.sh /home/ec2-user/ucas_courses_2026_2027.jsonl
+```
+
+The swap happens in one transaction, so the site never sees a half-loaded table. Check UCAS's terms before showing this data on public pages.
+
 ## Cloudflare-only origin
 
 Nginx accepts requests only from Cloudflare's IP ranges (and localhost), so nobody can bypass Cloudflare's firewall by calling the server's IP directly. Anyone else gets 403.
