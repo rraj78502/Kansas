@@ -5,9 +5,11 @@ import { useEffect, useState } from "react";
 import DailyChart from "@/components/admin/DailyChart";
 import HBars from "@/components/admin/HBars";
 import StatusBadge from "@/components/admin/StatusBadge";
-import { useAdmin } from "@/components/admin/AdminShell";
+import Icon from "@/components/Icon";
+import { groups, useAdmin } from "@/components/admin/AdminShell";
 import {
   adminApi,
+  can,
   formatDateTime,
   formatNumber,
   sourceLabel,
@@ -19,6 +21,39 @@ import {
 } from "@/lib/admin";
 
 export default function DashboardPage() {
+  const { user } = useAdmin();
+  if (!can(user, "enquiries.manage")) return <RoleHome />;
+  return <EnquiryDashboard />;
+}
+
+/** The start page for roles that don't handle enquiries: shortcuts to what they can use. */
+function RoleHome() {
+  const { user } = useAdmin();
+  const links = groups.flatMap((g) => g.links).filter((l) => l.href !== "/admin" && l.href !== "/admin/account" && can(user, l.perm));
+  return (
+    <>
+      <div className="admin-head">
+        <div>
+          <h1>Welcome back, {user.name.split(" ")[0]}</h1>
+          <p>
+            You&apos;re signed in as <strong>{user.role}</strong>. These are the parts of the panel your role can use.
+          </p>
+        </div>
+      </div>
+      <div className="role-home">
+        {links.map((l) => (
+          <Link key={l.href} href={l.href} className="panel role-home-card">
+            <Icon name={l.icon} size={22} />
+            <strong>{l.label}</strong>
+          </Link>
+        ))}
+        {!links.length && <p className="muted">Your role has no sections yet. Ask an admin to give it permissions.</p>}
+      </div>
+    </>
+  );
+}
+
+function EnquiryDashboard() {
   const { user } = useAdmin();
   const [stats, setStats] = useState<Stats | null>(null);
   const [recent, setRecent] = useState<Enquiry[]>([]);

@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -67,7 +68,7 @@ func TestAdminFlow(t *testing.T) {
 	st := testDB(t)
 	ctx := context.Background()
 	hash, _ := HashPassword("correct horse battery")
-	if _, err := st.CreateUser(ctx, "admin@kansas.test", "Admin", hash); err != nil {
+	if _, err := st.CreateUser(ctx, "admin@kansas.test", "Admin", hash, adminRoleID(t, st), false); err != nil {
 		t.Fatal(err)
 	}
 	srv := httptest.NewServer(New(st, Config{}, slog.New(slog.NewTextHandler(io.Discard, nil))).Handler())
@@ -151,14 +152,14 @@ func TestAdminFlow(t *testing.T) {
 	}
 
 	// Users: create, can't delete self, delete other
-	code, created := c.call("POST", "/api/admin/users", `{"email":"staff@kansas.test","name":"Staff","password":"another long password"}`)
+	code, created := c.call("POST", "/api/admin/users", fmt.Sprintf(`{"email":"staff@kansas.test","name":"Staff","password":"another long password","roleId":%d}`, adminRoleID(t, st)))
 	if code != 201 {
 		t.Fatalf("create user: %d %v", code, created)
 	}
 	if _, ok := created["passwordHash"]; ok {
 		t.Fatal("password hash leaked in response")
 	}
-	if code, _ := c.call("POST", "/api/admin/users", `{"email":"staff@kansas.test","name":"Dup","password":"another long password"}`); code != 400 {
+	if code, _ := c.call("POST", "/api/admin/users", fmt.Sprintf(`{"email":"staff@kansas.test","name":"Dup","password":"another long password","roleId":%d}`, adminRoleID(t, st))); code != 400 {
 		t.Fatalf("duplicate user: %d", code)
 	}
 	_, me := c.call("GET", "/api/admin/auth/me", "")
@@ -220,4 +221,14 @@ func TestAdminFlow(t *testing.T) {
 func jsonNum(v any) string {
 	b, _ := json.Marshal(v)
 	return string(b)
+}
+
+// adminRoleID is the built-in full-access role that migration 020 creates.
+func adminRoleID(t testing.TB, st *store.Postgres) int64 {
+	t.Helper()
+	r, err := st.GetRoleByName(context.Background(), "Admin")
+	if err != nil {
+		t.Fatalf("Admin role: %v", err)
+	}
+	return r.ID
 }

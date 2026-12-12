@@ -99,7 +99,7 @@ func ieltsSampleSections() []map[string]any {
 func TestIELTS(t *testing.T) {
 	st := testDB(t)
 	hash, _ := HashPassword("correct horse battery")
-	if _, err := st.CreateUser(t.Context(), "admin@kansas.test", "Admin", hash); err != nil {
+	if _, err := st.CreateUser(t.Context(), "admin@kansas.test", "Admin", hash, adminRoleID(t, st), false); err != nil {
 		t.Fatal(err)
 	}
 	// The seed migrations add the built-in Academic 1 tests; check they are

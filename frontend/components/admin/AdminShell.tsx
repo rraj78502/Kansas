@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import Icon, { type IconName } from "@/components/Icon";
-import { adminApi, type AdminUser, type Stats } from "@/lib/admin";
+import ChangePasswordForm from "@/components/admin/ChangePasswordForm";
+import { adminApi, can, type AdminUser, type Stats } from "@/lib/admin";
 
 type Ctx = { user: AdminUser; newCount: number | null; refreshCounts: () => void };
 const AdminContext = createContext<Ctx | null>(null);
@@ -15,48 +16,60 @@ export function useAdmin() {
   return ctx;
 }
 
-type NavLink = { href: string; label: string; icon: IconName; badge?: boolean };
-const groups: { title?: string; links: NavLink[] }[] = [
+/** perm is the permission a link needs ("" = everyone, "a|b" = either). */
+export type NavLink = { href: string; label: string; icon: IconName; badge?: boolean; perm: string };
+export const groups: { title?: string; links: NavLink[] }[] = [
   {
     links: [
-      { href: "/admin", label: "Dashboard", icon: "dashboard" },
-      { href: "/admin/enquiries", label: "Enquiries", icon: "inbox", badge: true },
-      { href: "/admin/courses", label: "Course finder", icon: "globe" },
-      { href: "/admin/universities", label: "Universities", icon: "building" },
-      { href: "/admin/analytics", label: "Analytics", icon: "trend" },
-      { href: "/admin/subscribers", label: "Subscribers", icon: "mail" },
+      { href: "/admin", label: "Dashboard", icon: "dashboard", perm: "" },
+      { href: "/admin/enquiries", label: "Enquiries", icon: "inbox", badge: true, perm: "enquiries.manage" },
+      { href: "/admin/courses", label: "Course finder", icon: "globe", perm: "courses.manage" },
+      { href: "/admin/universities", label: "Universities", icon: "building", perm: "courses.manage" },
+      { href: "/admin/analytics", label: "Analytics", icon: "trend", perm: "dashboard.view" },
+      { href: "/admin/subscribers", label: "Subscribers", icon: "mail", perm: "subscribers.manage" },
     ],
   },
   {
     title: "Website",
     links: [
-      { href: "/admin/settings", label: "Company settings", icon: "building" },
-      { href: "/admin/students", label: "Success stories", icon: "graduation" },
-      { href: "/admin/pages", label: "Pages", icon: "file" },
-      { href: "/admin/notifications", label: "Notifications", icon: "bell" },
-      { href: "/admin/blog", label: "Blog", icon: "file" },
-      { href: "/admin/guides", label: "Guides", icon: "book" },
+      { href: "/admin/settings", label: "Company settings", icon: "building", perm: "settings.manage" },
+      { href: "/admin/students", label: "Success stories", icon: "graduation", perm: "content.manage" },
+      { href: "/admin/pages", label: "Pages", icon: "file", perm: "content.manage" },
+      { href: "/admin/notifications", label: "Notifications", icon: "bell", perm: "notifications.send" },
+      { href: "/admin/blog", label: "Blog", icon: "file", perm: "content.manage" },
+      { href: "/admin/guides", label: "Guides", icon: "book", perm: "content.manage" },
     ],
   },
   {
     title: "Student portal",
     links: [
-      { href: "/admin/student-accounts", label: "Student accounts", icon: "user" },
-      { href: "/admin/questions", label: "Interview questions", icon: "mic" },
-      { href: "/admin/ielts", label: "IELTS tests", icon: "headphones" },
-      { href: "/admin/chats", label: "AI chats", icon: "chat" },
-      { href: "/admin/ai", label: "AI & tool figures", icon: "sparkle" },
+      { href: "/admin/student-accounts", label: "Student accounts", icon: "user", perm: "students.view" },
+      { href: "/admin/questions", label: "Interview questions", icon: "mic", perm: "questions.manage" },
+      { href: "/admin/ielts", label: "IELTS tests", icon: "headphones", perm: "ielts.manage" },
+      { href: "/admin/chats", label: "AI chats", icon: "chat", perm: "chats.view" },
+      { href: "/admin/ai", label: "AI & tool figures", icon: "sparkle", perm: "settings.manage" },
     ],
   },
   {
     title: "Access",
     links: [
-      { href: "/admin/users", label: "Admin users", icon: "users" },
-      { href: "/admin/files", label: "Files", icon: "download" },
-      { href: "/admin/account", label: "My account", icon: "key" },
+      { href: "/admin/users", label: "Staff", icon: "users", perm: "staff.manage" },
+      { href: "/admin/roles", label: "Roles & permissions", icon: "key", perm: "staff.manage" },
+      { href: "/admin/files", label: "Files", icon: "download", perm: "files.manage" },
+      { href: "/admin/account", label: "My account", icon: "key", perm: "" },
     ],
   },
 ];
+
+/** The permission a page needs: that of the longest nav link its path starts with. */
+function pagePerm(pathname: string): string {
+  let best: NavLink | null = null;
+  for (const g of groups)
+    for (const l of g.links)
+      if ((l.href === "/admin" ? pathname === "/admin" : pathname === l.href || pathname.startsWith(l.href + "/")) && (!best || l.href.length > best.href.length))
+        best = l;
+  return best?.perm ?? "";
+}
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -70,12 +83,15 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
+  const loadMe = useCallback(() => {
     adminApi<{ user: AdminUser }>("/auth/me")
-      .then((r) => setUser(r.user))
+      .then((r) => {
+        setUser(r.user);
+        if (!r.user.mustChangePassword && can(r.user, "enquiries.manage")) refreshCounts();
+      })
       .catch(() => {}); // 401 redirects to the login page
-    refreshCounts();
   }, [refreshCounts]);
+  useEffect(loadMe, [loadMe]);
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
@@ -85,6 +101,29 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   }
 
   if (!user) return <div className="loading">Loading…</div>;
+
+  // Someone else chose this password (a new account or a reset): replace it before anything else.
+  if (user.mustChangePassword)
+    return (
+      <div className="admin-first-login">
+        <ChangePasswordForm
+          title="Choose your own password"
+          intro={
+            <p className="muted">
+              Welcome, {user.name}. You signed in with a temporary password, so please choose a new one before you continue. You&apos;re signed in as{" "}
+              <strong>{user.role}</strong>.
+            </p>
+          }
+          onDone={loadMe}
+        />
+        <button className="btn btn-light btn-sm" onClick={logout}>
+          Log out
+        </button>
+      </div>
+    );
+
+  const allowed = can(user, pagePerm(pathname));
+  const visible = groups.map((g) => ({ ...g, links: g.links.filter((l) => can(user, l.perm)) })).filter((g) => g.links.length);
 
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
 
@@ -103,7 +142,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             </span>
           </Link>
           <nav className="admin-nav" aria-label="Admin">
-            {groups.map((g, i) => (
+            {visible.map((g, i) => (
               <div key={i} className="admin-nav-group">
                 {g.title && <span className="admin-nav-title">{g.title}</span>}
                 {g.links.map((l) => (
@@ -135,7 +174,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             <div className="admin-user">
               <div className="who">
                 <strong>{user.name}</strong>
-                <small>{user.email}</small>
+                <small>
+                  {user.email} · {user.role}
+                </small>
               </div>
               <span className="admin-avatar" aria-hidden="true">
                 {user.name.charAt(0).toUpperCase()}
@@ -145,7 +186,19 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
               </button>
             </div>
           </header>
-          <div className="admin-content">{children}</div>
+          <div className="admin-content">
+            {allowed ? (
+              children
+            ) : (
+              <div className="panel">
+                <h1>No access</h1>
+                <p>Your role ({user.role}) doesn&apos;t include this part of the admin panel. Ask an admin if you need it.</p>
+                <Link className="btn btn-primary" href="/admin">
+                  Go to dashboard
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </AdminContext.Provider>

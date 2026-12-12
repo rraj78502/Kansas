@@ -9,7 +9,31 @@ export type AdminUser = {
   name: string;
   createdAt: string;
   lastLoginAt: string | null;
+  roleId: number;
+  role: string;
+  permissions: string[];
+  mustChangePassword: boolean;
 };
+
+export type Permission = { key: string; label: string; description: string; group: string };
+
+export type Role = {
+  id: number;
+  name: string;
+  description: string;
+  permissions: string[];
+  builtIn: boolean;
+  users: number;
+  updatedAt: string;
+};
+
+/** can reports whether the user's role grants perm; "a|b" means either. */
+export function can(user: Pick<AdminUser, "permissions"> | null | undefined, perm: string): boolean {
+  if (!perm) return true;
+  const have = user?.permissions ?? [];
+  if (have.includes("*")) return true;
+  return perm.split("|").some((p) => have.includes(p));
+}
 
 export type EnquiryStatus = "new" | "contacted" | "in_progress" | "converted" | "closed";
 

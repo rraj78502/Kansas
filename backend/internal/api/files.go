@@ -72,11 +72,11 @@ func lockFile(id string) func() {
 }
 
 func (s *Server) filesRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("GET /api/admin/files", s.requireAdmin(s.listFiles))
-	mux.HandleFunc("POST /api/admin/files/uploads", s.requireAdmin(s.startFileUpload))
-	mux.HandleFunc("PUT /api/admin/files/uploads/{id}", drainBody(s.requireAdmin(s.putFileChunk)))
-	mux.HandleFunc("GET /api/admin/files/{id}", s.requireAdmin(s.downloadFile))
-	mux.HandleFunc("DELETE /api/admin/files/{id}", s.requireAdmin(s.deleteFile))
+	mux.HandleFunc("GET /api/admin/files", s.need("files.manage|ielts.manage|content.manage", s.listFiles))
+	mux.HandleFunc("POST /api/admin/files/uploads", s.need("files.manage", s.startFileUpload))
+	mux.HandleFunc("PUT /api/admin/files/uploads/{id}", drainBody(s.need("files.manage", s.putFileChunk)))
+	mux.HandleFunc("GET /api/admin/files/{id}", s.need("files.manage|ielts.manage|content.manage", s.downloadFile))
+	mux.HandleFunc("DELETE /api/admin/files/{id}", s.need("files.manage", s.deleteFile))
 }
 
 // drainBody reads what's left of a chunk before the response goes out, so
