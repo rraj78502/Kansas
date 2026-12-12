@@ -78,7 +78,7 @@ export default function Testimonials({ students }: { students: Student[] }) {
               <h3>{s.name}</h3>
               <p className="student-country">
                 {/* A flag image rather than an emoji: Windows doesn't draw flag emoji. */}
-                <Image className="flag-icon" src={flagUrl(country.code, 40)} alt="" width={22} height={16} unoptimized />
+                <Image className="flag-icon" src={flagUrl(country.code)} alt="" width={22} height={16} unoptimized />
                 {country.name}
               </p>
               <p className="course">{s.course}</p>

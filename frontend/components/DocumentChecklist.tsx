@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { checklists } from "@/lib/checklists";
 import { studentApi, StudentApiError } from "@/lib/student";
+import { flagUrl } from "@/lib/site";
 
 type Done = Record<string, string[]>;
 const KEY = "kansas-checklist";
@@ -69,7 +70,7 @@ export default function DocumentChecklist({ initial = "uk" }: { initial?: "uk" |
         {checklists.map((c) => (
           <button key={c.key} role="tab" aria-selected={active === c.key} className={active === c.key ? "active" : ""} onClick={() => setActive(c.key)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`https://flagcdn.com/w40/${c.flag}.png`} alt="" width={22} height={16} /> {c.name.split(":")[0]}
+            <img src={flagUrl(c.flag)} alt="" width={22} height={16} /> {c.name.split(":")[0]}
           </button>
         ))}
       </div>

@@ -120,7 +120,8 @@ export const visaHighlights = [
   { title: "Cost-Effective", text: "Transparent fees with no hidden charges, and guidance on scholarships." },
 ];
 
-export const flagUrl = (code: CountryCode, width = 640) => `https://flagcdn.com/w${width}/${code}.png`;
+/** Flags are small SVGs served from /public/flags, so no other site is contacted. */
+export const flagUrl = (code: string) => `/flags/${code}.svg`;
 
 /** Visa page FAQ. The same text is shown on the page and given to search
  *  engines as FAQPage structured data, so keep answers factual. */
