@@ -542,3 +542,30 @@ path[class*="viz-fill"] { stroke: var(--i-surface); stroke-width: 1px; }
 .ielts-embedded { min-height: 0; display: block; padding: 1.2rem; border-radius: 12px; border: 1px solid var(--i-border); max-height: 75vh; overflow: auto; }
 .ielts-embedded .ia-script { max-height: none; }
 .ielts-preview-toggle { display: flex; align-items: center; gap: 0.4rem; font-weight: 600; margin-bottom: 0.8rem; }
+
+/* Built-in diagrams: maps and plans for labelling, process diagrams for Writing Task 1 */
+.id-plan svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
+.id-ground { fill: var(--i-bg); stroke: var(--i-border); stroke-width: 1.5; }
+.id-path polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.id-path.is-road polyline { stroke: var(--viz-grid); stroke-width: 22; }
+.id-path.is-foot polyline { stroke: var(--viz-axis); stroke-width: 2.5; stroke-dasharray: 6 6; }
+.id-path text { font-size: 12px; font-weight: 700; fill: var(--i-muted); }
+.id-place rect { fill: var(--i-surface); stroke: var(--i-head); stroke-width: 1.5; }
+.id-place.is-green rect { fill: color-mix(in srgb, var(--viz-3) 22%, var(--i-surface)); stroke: var(--viz-3); }
+.id-place.is-water rect { fill: color-mix(in srgb, var(--viz-1) 22%, var(--i-surface)); stroke: var(--viz-1); }
+.id-place.is-entrance rect { fill: var(--i-head); stroke: var(--i-head); }
+.id-place.is-entrance .id-label { color: var(--i-surface); }
+.id-place.is-lettered rect { stroke-dasharray: 5 4; }
+.id-label { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.15; color: var(--i-text); overflow: hidden; }
+.id-letter-bg { fill: var(--i-primary); }
+.id-letter { fill: #fff; font-weight: 800; font-size: 15px; }
+.id-north path { fill: var(--i-head); }
+.id-north text { font-size: 12px; font-weight: 800; fill: var(--i-head); }
+.id-process ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.6rem 1.4rem; counter-reset: none; }
+.id-process li { position: relative; border: 1.5px solid var(--i-border); border-radius: 12px; padding: 0.75rem 0.8rem 0.7rem; background: var(--i-surface); display: flex; flex-direction: column; gap: 0.2rem; }
+.id-process li::after { content: "→"; position: absolute; right: -1.15rem; top: 50%; transform: translateY(-50%); color: var(--i-muted); font-weight: 800; }
+.id-process li:last-child::after { content: none; }
+.id-process .id-step { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: inline-grid; place-items: center; background: var(--i-head); color: var(--i-bg); font-size: 0.8rem; font-weight: 800; }
+.id-process strong { color: var(--i-head); font-size: 0.95rem; }
+.id-process small { color: var(--i-muted); font-size: 0.82rem; line-height: 1.35; }
+.id-cycle-note { text-align: center; color: var(--i-muted); font-weight: 700; font-size: 0.88rem; margin: 0.6rem 0 0; }

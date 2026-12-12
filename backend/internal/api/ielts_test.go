@@ -102,11 +102,11 @@ func TestIELTS(t *testing.T) {
 	if _, err := st.CreateUser(t.Context(), "admin@kansas.test", "Admin", hash); err != nil {
 		t.Fatal(err)
 	}
-	// The seed migration adds the built-in Academic 1 test; check it is
+	// The seed migrations add the built-in Academic 1 tests; check they are
 	// complete, then start from an empty library.
 	var seeded int
 	if err := st.Pool().QueryRow(t.Context(), `SELECT count(*) FROM ielts_sections s JOIN ielts_tests t ON t.id = s.test_id
-		JOIN ielts_books b ON b.id = t.book_id WHERE b.kind = 'academic' AND b.number = 1 AND b.published AND s.published`).Scan(&seeded); err != nil || seeded != 12 {
+		JOIN ielts_books b ON b.id = t.book_id WHERE b.kind = 'academic' AND b.number = 1 AND b.published AND s.published`).Scan(&seeded); err != nil || seeded != 24 {
 		t.Fatalf("seeded sections: %d %v", seeded, err)
 	}
 	if _, err := st.Pool().Exec(t.Context(), `DELETE FROM ielts_books`); err != nil {

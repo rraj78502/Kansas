@@ -81,6 +81,7 @@ type Group struct {
 	Title        string   `json:"title,omitempty"`
 	Template     string   `json:"template,omitempty"`  // gap: text with [[n]] blanks
 	ImageFile    string   `json:"imageFile,omitempty"` // a map, plan or diagram to label
+	Plan         *Plan    `json:"plan,omitempty"`      // or a simple map drawn by the site
 	Items        []Item   `json:"items,omitempty"`
 	Options      []Option `json:"options,omitempty"` // match and multi
 	OptionsTitle string   `json:"optionsTitle,omitempty"`
@@ -105,6 +106,7 @@ type WritingTask struct {
 	Minutes      int      `json:"minutes"`
 	ImageFile    string   `json:"imageFile,omitempty"`
 	Chart        *Chart   `json:"chart,omitempty"`
+	Process      *Process `json:"process,omitempty"` // a process diagram drawn by the site
 	SampleTitle  string   `json:"sampleTitle,omitempty"`
 	Sample       []string `json:"sample,omitempty"` // model answer paragraphs
 	SampleBand   float64  `json:"sampleBand,omitempty"`
@@ -118,6 +120,44 @@ type Chart struct {
 	XLabel     string        `json:"xLabel,omitempty"`
 	Categories []string      `json:"categories"`
 	Series     []ChartSeries `json:"series"`
+}
+
+// Plan is a simple map or floor plan drawn on a grid, for labelling tasks.
+// Places with a letter are the ones students match to; the rest are landmarks.
+type Plan struct {
+	Width  int         `json:"width"`  // grid units
+	Height int         `json:"height"` // grid units
+	Places []PlanPlace `json:"places"`
+	Paths  []PlanPath  `json:"paths,omitempty"` // roads and footpaths
+	North  bool        `json:"north,omitempty"` // show a north arrow
+}
+
+type PlanPlace struct {
+	X      float64 `json:"x"`
+	Y      float64 `json:"y"`
+	W      float64 `json:"w"`
+	H      float64 `json:"h"`
+	Label  string  `json:"label,omitempty"`
+	Letter string  `json:"letter,omitempty"`
+	Kind   string  `json:"kind,omitempty"` // building (default) | green | water | entrance
+}
+
+type PlanPath struct {
+	Points [][2]float64 `json:"points"`
+	Label  string       `json:"label,omitempty"`
+	Kind   string       `json:"kind,omitempty"` // road (default) | footpath
+}
+
+// Process is a process or life-cycle diagram: stages joined by arrows.
+type Process struct {
+	Title  string         `json:"title"`
+	Stages []ProcessStage `json:"stages"`
+	Cycle  bool           `json:"cycle,omitempty"` // the last stage leads back to the first
+}
+
+type ProcessStage struct {
+	Label string `json:"label"`
+	Note  string `json:"note,omitempty"`
 }
 
 type ChartSeries struct {
@@ -269,6 +309,9 @@ func (s *Section) validateQuestions(skill string, add func(string, string, ...an
 		long(k("title"), g.Title, 200)
 		if g.ImageFile != "" && !fileIDRe.MatchString(g.ImageFile) {
 			add(k("imageFile"), "Use a file id from Files.")
+		}
+		if g.Plan != nil {
+			validatePlan(g.Plan, g.Options, func(f, msg string, a ...any) { add(k("plan")+f, msg, a...) }, long)
 		}
 		wantItems := func() {
 			got := map[int]bool{}
@@ -429,6 +472,22 @@ func (s *Section) validateWriting(add func(string, string, ...any), long func(st
 	if w.ImageFile != "" && !fileIDRe.MatchString(w.ImageFile) {
 		add("writing.imageFile", "Use a file id from Files.")
 	}
+	if pr := w.Process; pr != nil {
+		if len(pr.Stages) < 3 || len(pr.Stages) > 12 {
+			add("writing.process.stages", "Give 3–12 stages.")
+		}
+		long("writing.process.title", pr.Title, 200)
+		for i, st := range pr.Stages {
+			if strings.TrimSpace(st.Label) == "" {
+				add(fmt.Sprintf("writing.process.stages.%d", i), "Stage %d needs a label.", i+1)
+			}
+			long(fmt.Sprintf("writing.process.stages.%d", i), st.Label, 60)
+			long(fmt.Sprintf("writing.process.stages.%d.note", i), st.Note, 120)
+		}
+		if w.Chart != nil {
+			add("writing.process", "Use a chart or a process diagram, not both.")
+		}
+	}
 	if c := w.Chart; c != nil {
 		switch c.Type {
 		case "line", "bar", "pie", "table":
@@ -507,4 +566,50 @@ func SortedKeys[V any](m map[string]V) []string {
 		return a < b
 	})
 	return keys
+}
+
+var planKinds = map[string]bool{"": true, "building": true, "green": true, "water": true, "entrance": true}
+
+func validatePlan(p *Plan, opts []Option, add func(string, string, ...any), long func(string, string, int)) {
+	if p.Width < 4 || p.Width > 30 || p.Height < 4 || p.Height > 30 {
+		add(".width", "The plan should be 4–30 units wide and high.")
+		return
+	}
+	if len(p.Places) == 0 || len(p.Places) > 40 {
+		add(".places", "Give 1–40 places.")
+	}
+	letters := map[string]bool{}
+	for i, pl := range p.Places {
+		key := fmt.Sprintf(".places.%d", i)
+		if pl.W <= 0 || pl.H <= 0 || pl.X < 0 || pl.Y < 0 || pl.X+pl.W > float64(p.Width) || pl.Y+pl.H > float64(p.Height) {
+			add(key, "Place %d must fit inside the plan.", i+1)
+		}
+		if !planKinds[pl.Kind] {
+			add(key+".kind", "Kind must be building, green, water or entrance.")
+		}
+		if pl.Letter != "" {
+			if !keyRe.MatchString(pl.Letter) || letters[strings.ToUpper(pl.Letter)] {
+				add(key+".letter", "Letters must be unique.")
+			}
+			letters[strings.ToUpper(pl.Letter)] = true
+		}
+		if pl.Letter == "" && strings.TrimSpace(pl.Label) == "" {
+			add(key, "Place %d needs a label or a letter.", i+1)
+		}
+		long(key+".label", pl.Label, 40)
+	}
+	for i, pa := range p.Paths {
+		if len(pa.Points) < 2 {
+			add(fmt.Sprintf(".paths.%d", i), "A path needs at least two points.")
+		}
+		if pa.Kind != "" && pa.Kind != "road" && pa.Kind != "footpath" {
+			add(fmt.Sprintf(".paths.%d.kind", i), "Kind must be road or footpath.")
+		}
+		long(fmt.Sprintf(".paths.%d.label", i), pa.Label, 40)
+	}
+	for _, o := range opts {
+		if !letters[strings.ToUpper(o.Key)] {
+			add(".places", "Option %s isn't marked on the plan.", o.Key)
+		}
+	}
 }

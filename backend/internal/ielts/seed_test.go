@@ -13,16 +13,21 @@ import (
 )
 
 // The built-in practice tests live in seed/*.json and reach the database
-// through a generated migration. After editing a seed file, run
+// through generated migrations, one per seed file (seedMigrations). After
+// adding or editing a seed file, run
 //
 //	go test ./internal/ielts -run TestSeedMigration -update
 //
-// and add the regenerated SQL as a new migration if the old one has already
-// been applied anywhere.
+// A migration that has been applied anywhere is never edited: give a changed
+// test a new migration file instead.
 
 var update = flag.Bool("update", false, "rewrite the generated seed migration")
 
-const seedMigration = "../store/migrations/018_ielts_seed.sql"
+// seedMigrations maps each seed file to the migration that loads it.
+var seedMigrations = map[string]string{
+	"academic-1-test-1.json": "018_ielts_seed.sql",
+	"academic-1-test-2.json": "019_ielts_seed_test2.sql",
+}
 
 type seedFile struct {
 	Book struct {
@@ -96,18 +101,17 @@ func TestSeedContentIsValid(t *testing.T) {
 
 func sqlString(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
 
-func seedSQL(t *testing.T) []byte {
+func seedSQL(t *testing.T, names ...string) []byte {
 	seeds := loadSeeds(t)
-	names := make([]string, 0, len(seeds))
-	for n := range seeds {
-		names = append(names, n)
-	}
 	sort.Strings(names)
 	var b bytes.Buffer
 	b.WriteString("-- Generated from internal/ielts/seed/*.json by TestSeedMigration; do not edit.\n")
 	b.WriteString("-- Original practice tests written for Kansas. Existing rows are left alone.\n")
 	for _, name := range names {
-		f := seeds[name]
+		f, ok := seeds[name]
+		if !ok {
+			t.Fatalf("no seed file %s", name)
+		}
 		bk := fmt.Sprintf("(SELECT id FROM ielts_books WHERE kind = %s AND number = %d)", sqlString(f.Book.Kind), f.Book.Number)
 		fmt.Fprintf(&b, "\n-- %s\n", name)
 		fmt.Fprintf(&b, "INSERT INTO ielts_books (kind, number, title, year, published) VALUES (%s, %d, %s, %d, %t)\n    ON CONFLICT (kind, number) DO NOTHING;\n",
@@ -131,18 +135,26 @@ func seedSQL(t *testing.T) []byte {
 }
 
 func TestSeedMigration(t *testing.T) {
-	want := seedSQL(t)
-	if *update {
-		if err := os.WriteFile(seedMigration, want, 0o644); err != nil {
-			t.Fatal(err)
+	for name := range loadSeeds(t) {
+		if seedMigrations[name] == "" {
+			t.Errorf("seed/%s has no migration: add it to seedMigrations", name)
 		}
-		return
 	}
-	got, err := os.ReadFile(seedMigration)
-	if err != nil {
-		t.Fatalf("%v (run with -update to create it)", err)
-	}
-	if !bytes.Equal(got, want) {
-		t.Fatalf("%s is out of date with seed/*.json: run go test ./internal/ielts -run TestSeedMigration -update", seedMigration)
+	for name, mig := range seedMigrations {
+		path := "../store/migrations/" + mig
+		want := seedSQL(t, name)
+		if *update {
+			if err := os.WriteFile(path, want, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		got, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatalf("%v (run with -update to create it)", err)
+		}
+		if !bytes.Equal(got, want) {
+			t.Fatalf("%s is out of date with seed/%s: run go test ./internal/ielts -run TestSeedMigration -update", path, name)
+		}
 	}
 }

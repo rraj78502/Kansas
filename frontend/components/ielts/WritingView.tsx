@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import { type Feedback, ieltsApi, type Limits, type WritingTask, wordCount } from "@/lib/ielts";
 import Chart from "./Chart";
+import { ProcessView } from "./Diagrams";
 import { FeedbackCard, usePolling } from "./Feedback";
 
 type Props = {
@@ -87,6 +88,7 @@ export default function WritingView({ sectionId, task, writing, imageUrl, draft,
           <p className="iw-meta">Write at least {writing.minWords} words.</p>
         </div>
         {writing.chart && <Chart chart={writing.chart} />}
+        {writing.process && <ProcessView process={writing.process} />}
         {writing.imageFile && imageUrl && (
           // eslint-disable-next-line @next/next/no-img-element
           <img className="iw-image" src={imageUrl} alt={`Picture for Writing Task ${task}`} />

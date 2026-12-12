@@ -2,6 +2,7 @@
 
 import { Fragment } from "react";
 import { type Group, type Inline, type MarkResult, parseTemplate } from "@/lib/ielts";
+import { PlanView } from "./Diagrams";
 
 type Props = {
   groups: Group[];
@@ -28,11 +29,12 @@ export default function Questions({ groups, answers, onAnswer, imageUrl, results
             {g.to > g.from && `–${g.to}`}
           </h3>
           {g.instructions && <p className="iq-instructions">{g.instructions}</p>}
-          {g.title && g.type !== "gap" && <h4 className="iq-title">{g.title}</h4>}
+          {g.title && g.type !== "gap" && !g.plan && <h4 className="iq-title">{g.title}</h4>}
           {g.imageFile && imageUrl && (
             // eslint-disable-next-line @next/next/no-img-element
             <img className="iq-image" src={imageUrl(gi)} alt={g.title || `Picture for questions ${g.from} to ${g.to}`} />
           )}
+          {g.plan && <PlanView plan={g.plan} title={g.title} />}
           {g.type === "gap" && <GapTemplate group={g} answers={answers} onAnswer={onAnswer} status={status} readOnly={readOnly} />}
           {(g.type === "tfng" || g.type === "ynng") && (
             <ol className="iq-items">
@@ -91,6 +93,7 @@ export default function Questions({ groups, answers, onAnswer, imageUrl, results
           {g.type === "multi" && <Multi group={g} answers={answers} onAnswer={onAnswer} status={status} readOnly={readOnly} />}
           {g.type === "match" && (
             <>
+              {(g.options ?? []).some((o) => o.text) && (
               <div className="iq-option-box">
                 {g.optionsTitle && <h4>{g.optionsTitle}</h4>}
                 <dl>
@@ -102,6 +105,7 @@ export default function Questions({ groups, answers, onAnswer, imageUrl, results
                   ))}
                 </dl>
               </div>
+              )}
               <ol className="iq-items">
                 {(g.items ?? []).map((it) => (
                   <li key={it.n} id={`q-${it.n}`} className={`iq-item iq-match ${status(it.n) ?? ""}`}>

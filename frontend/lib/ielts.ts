@@ -37,11 +37,16 @@ export type Group = {
   title?: string;
   template?: string;
   imageFile?: string;
+  plan?: Plan;
   items?: Item[];
   options?: Option[];
   optionsTitle?: string;
   prompt?: string;
 };
+export type PlanPlace = { x: number; y: number; w: number; h: number; label?: string; letter?: string; kind?: "building" | "green" | "water" | "entrance" };
+export type PlanPath = { points: [number, number][]; label?: string; kind?: "road" | "footpath" };
+export type Plan = { width: number; height: number; places: PlanPlace[]; paths?: PlanPath[]; north?: boolean };
+export type Process = { title: string; stages: { label: string; note?: string }[]; cycle?: boolean };
 export type ChartSeries = { name: string; values: number[] };
 export type Chart = { type: "line" | "bar" | "pie" | "table"; title: string; unit?: string; xLabel?: string; categories: string[]; series: ChartSeries[] };
 export type WritingTask = {
@@ -51,6 +56,7 @@ export type WritingTask = {
   minutes: number;
   imageFile?: string;
   chart?: Chart;
+  process?: Process;
   sampleTitle?: string;
   sample?: string[];
   sampleBand?: number;

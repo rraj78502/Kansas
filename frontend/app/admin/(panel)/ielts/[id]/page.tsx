@@ -387,6 +387,16 @@ export default function IeltsTestEditor() {
           <li><code>guide</code>: <code>{`{"7": {"para": 2, "quote": "exact words"}}`}</code>, the paragraph (or script line) index from 0 and words copied exactly.</li>
           <li>Listening <code>script</code>: lines of <code>{`{"speaker": "WOMAN", "text": "…", "start": 12.5}`}</code>; start (seconds) only when there is a recording.</li>
           <li>Writing Task 1 <code>chart</code>: type line, bar, pie or table, with categories and series values.</li>
+          <li>
+            Writing Task 1 <code>process</code> (instead of a chart): a title and 3–12 <code>stages</code>, each with a <code>label</code> and an optional
+            short <code>note</code>; <code>cycle: true</code> for a life cycle.
+          </li>
+          <li>
+            Map or plan labelling without a picture: a <code>match</code> group with a <code>plan</code>: <code>width</code> and <code>height</code> in grid
+            units, <code>places</code> with x, y, w, h and either a <code>label</code> (landmark) or a <code>letter</code> (an answer), optional{" "}
+            <code>kind</code> green, water or entrance; <code>paths</code> as lists of points (road or footpath); <code>north: true</code> for an arrow.
+            Every option letter must be on the plan; give options with empty text.
+          </li>
         </ul>
       </details>
 
