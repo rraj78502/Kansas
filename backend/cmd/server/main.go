@@ -21,6 +21,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/rraj78502/Kansas/backend/internal/ai"
 	"github.com/rraj78502/Kansas/backend/internal/api"
 	"github.com/rraj78502/Kansas/backend/internal/notify"
 	"github.com/rraj78502/Kansas/backend/internal/store"
@@ -67,6 +68,12 @@ func run(log *slog.Logger) error {
 			return fmt.Errorf("UPLOAD_DIR: %w", err)
 		}
 	}
+	filesDir := os.Getenv("FILES_DIR")
+	if filesDir != "" {
+		if err := os.MkdirAll(filesDir, 0o700); err != nil {
+			return fmt.Errorf("FILES_DIR: %w", err)
+		}
+	}
 	mailer := &notify.SMTP{
 		Host:     os.Getenv("SMTP_HOST"),
 		Port:     os.Getenv("SMTP_PORT"),
@@ -88,8 +95,13 @@ func run(log *slog.Logger) error {
 	}
 	log.Info("push notifications", "configured", pusher != nil)
 
+	model := envOr("CLAUDE_MODEL", ai.DefaultModel)
+	aiClient := ai.New(os.Getenv("ANTHROPIC_API_KEY"), model)
+	log.Info("ai features", "configured", aiClient.Configured(), "model", model)
+
 	srv := api.New(store.NewPostgres(pool), api.Config{
 		TrustProxy:       os.Getenv("TRUST_PROXY") == "true",
+		FilesDir:         filesDir,
 		CookieSecure:     os.Getenv("COOKIE_SECURE") != "false",
 		UploadDir:        uploadDir,
 		RevalidateURL:    os.Getenv("REVALIDATE_URL"),
@@ -98,9 +110,14 @@ func run(log *slog.Logger) error {
 		Mailer:           mailer,
 		Pusher:           pusher,
 		InternalSecret:   os.Getenv("INTERNAL_API_SECRET"),
+		AI:               aiClient,
+		AIModel:          model,
+		GeoIPURL:         geoIPURL(),
 	}, log)
 
 	srv.RefreshWebsiteOnStart(ctx)
+	go srv.RunAnalyticsJobs(ctx)
+	go srv.RunFileJobs(ctx)
 
 	addr := envOr("LISTEN_ADDR", ":"+envOr("PORT", "8080"))
 	httpServer := &http.Server{
@@ -255,6 +272,23 @@ func resetPassword(args []string) error {
 	}
 	fmt.Printf("password reset for %s\n", u.Email)
 	return nil
+}
+
+// geoIPURL picks the visitor location service: ip-api.com's paid HTTPS
+// endpoint when IPAPI_KEY is set, its free endpoint otherwise, or none when
+// GEOIP_URL=off.
+func geoIPURL() string {
+	switch v := os.Getenv("GEOIP_URL"); v {
+	case "off":
+		return ""
+	case "":
+	default:
+		return v
+	}
+	if key := os.Getenv("IPAPI_KEY"); key != "" {
+		return "https://pro.ip-api.com/batch?key=" + key
+	}
+	return "http://ip-api.com/batch"
 }
 
 func envOr(key, fallback string) string {

@@ -2,6 +2,7 @@
 package content
 
 import (
+	"fmt"
 	"net/url"
 	"regexp"
 	"strings"
@@ -18,6 +19,22 @@ type Settings struct {
 	Home          Home          `json:"home"`
 	About         About         `json:"about"`
 	Notifications Notifications `json:"notifications"`
+	WhatsApp      WhatsApp      `json:"whatsapp"`
+}
+
+// WhatsApp is the floating chat button.
+type WhatsApp struct {
+	// Number in international form, digits only after normalising, e.g.
+	// 9779812345678. Empty hides the button.
+	Number  string `json:"number"`
+	Message string `json:"message"` // pre-filled chat text
+}
+
+// Stat is one number in the homepage counter row, e.g. 500+ Students Counselled.
+type Stat struct {
+	Value  int    `json:"value"`
+	Suffix string `json:"suffix"`
+	Label  string `json:"label"`
 }
 
 type Company struct {
@@ -31,7 +48,25 @@ type Company struct {
 	MapQuery      string `json:"mapQuery"`
 	OfficeHours   string `json:"officeHours"`
 	CopyrightYear int    `json:"copyrightYear"`
+	// OpeningHours is the machine-readable version of OfficeHours, for search
+	// engines. Empty means not given.
+	OpeningHours []OpeningHours `json:"openingHours"`
 }
+
+// OpeningHours is one set of days with the same hours, e.g. Su–Fr 10:00–17:00.
+type OpeningHours struct {
+	Days   []string `json:"days"`   // two-letter: Mo Tu We Th Fr Sa Su
+	Opens  string   `json:"opens"`  // HH:MM, 24-hour
+	Closes string   `json:"closes"` // HH:MM, 24-hour
+}
+
+var (
+	weekdays  = map[string]bool{"Mo": true, "Tu": true, "We": true, "Th": true, "Fr": true, "Sa": true, "Su": true}
+	waJunkRe  = regexp.MustCompile(`[\s\-+().]`)
+	waNepalRe = regexp.MustCompile(`^977(9[678]\d{8}|1\d{7}|[2-8]\d{7,8})$`)
+	waIntlRe  = regexp.MustCompile(`^[1-9]\d{7,14}$`)
+	clockRe   = regexp.MustCompile(`^([01]\d|2[0-3]):[0-5]\d$`)
+)
 
 type Social struct {
 	Facebook  string `json:"facebook"`
@@ -40,6 +75,8 @@ type Social struct {
 	Viber     string `json:"viber"`
 	LinkedIn  string `json:"linkedin"`
 	Instagram string `json:"instagram"`
+	TikTok    string `json:"tiktok"`
+	YouTube   string `json:"youtube"`
 }
 
 type Home struct {
@@ -49,6 +86,7 @@ type Home struct {
 	HeroLead        string `json:"heroLead"`
 	YearsExperience int    `json:"yearsExperience"`
 	Agents          int    `json:"agents"`
+	Stats           []Stat `json:"stats"`
 }
 
 type About struct {
@@ -78,8 +116,14 @@ func Defaults() Settings {
 			Address:       "Lokanthali, Bhaktapur, Nepal",
 			MapQuery:      "Lokanthali, Bhaktapur, Nepal",
 			CopyrightYear: 2024,
+			OpeningHours:  []OpeningHours{},
 		},
-		Payments: []string{"Fonepay", "eSewa", "Khalti"},
+		Payments:      []string{"Fonepay", "eSewa", "Khalti"},
+		Notifications: Notifications{EnquiryEmails: "info.kansasconsulting@gmail.com"},
+		WhatsApp: WhatsApp{
+			Number:  "9779769327855",
+			Message: "Hi, I'm interested in studying abroad. Can I get free counselling?",
+		},
 		Home: Home{
 			HeroEyebrow:     "Study abroad consultancy · Bhaktapur",
 			HeroTitle:       "Your future,",
@@ -87,11 +131,17 @@ func Defaults() Settings {
 			HeroLead:        "Honest counselling, the right university and complete visa support for students heading to the UK, USA, Australia, Canada and India.",
 			YearsExperience: 25,
 			Agents:          200,
+			Stats: []Stat{
+				{500, "+", "Students Counselled"},
+				{150, "+", "Visas Granted"},
+				{5, "", "Study Destinations"},
+				{25, "+", "Partner Universities"},
+			},
 		},
 		About: About{
 			Headline:    "WE MAKE A DIFFERENCE",
-			Subheading:  "Welcome to immigration Advisory services",
-			Description: "We help investors and entrepreneurs secure citizenship in major nations with our top immigration programs. We have a decade of experience assisting requirements.",
+			Subheading:  "Study abroad counselling in Lokanthali, Bhaktapur",
+			Description: "We help Nepali students choose the right country, course and university, prepare their documents and funds, and get ready for the visa interview, with honest advice at every step.",
 			Highlights: []string{
 				"25+ Years of experience in visa and immigration services",
 				"Free, honest counselling for every student",
@@ -113,13 +163,28 @@ func (s *Settings) Normalise() {
 	for _, f := range []*string{
 		&s.Company.Name, &s.Company.LegalName, &s.Company.ShortName, &s.Company.Tagline, &s.Company.Email,
 		&s.Company.Phone, &s.Company.Address, &s.Company.MapQuery, &s.Company.OfficeHours,
-		&s.Social.Facebook, &s.Social.Messenger, &s.Social.WhatsApp, &s.Social.Viber, &s.Social.LinkedIn, &s.Social.Instagram,
+		&s.Social.Facebook, &s.Social.Messenger, &s.Social.WhatsApp, &s.Social.Viber, &s.Social.LinkedIn, &s.Social.Instagram, &s.Social.TikTok, &s.Social.YouTube, &s.WhatsApp.Message,
 		&s.Home.HeroEyebrow, &s.Home.HeroTitle, &s.Home.HeroHighlight, &s.Home.HeroLead,
 		&s.About.Headline, &s.About.Subheading, &s.About.Description, &s.Notifications.EnquiryEmails,
 	} {
 		*f = strings.TrimSpace(*f)
 	}
 	s.Company.Email = strings.ToLower(s.Company.Email)
+	s.WhatsApp.Number = waJunkRe.ReplaceAllString(s.WhatsApp.Number, "")
+	if s.Home.Stats == nil {
+		s.Home.Stats = []Stat{}
+	}
+	for i := range s.Home.Stats {
+		s.Home.Stats[i].Label = strings.TrimSpace(s.Home.Stats[i].Label)
+		s.Home.Stats[i].Suffix = strings.TrimSpace(s.Home.Stats[i].Suffix)
+	}
+	if s.Company.OpeningHours == nil {
+		s.Company.OpeningHours = []OpeningHours{}
+	}
+	for i := range s.Company.OpeningHours {
+		h := &s.Company.OpeningHours[i]
+		h.Opens, h.Closes = strings.TrimSpace(h.Opens), strings.TrimSpace(h.Closes)
+	}
 	var hl []string
 	for _, h := range s.About.Highlights {
 		if h = strings.TrimSpace(h); h != "" {
@@ -154,6 +219,41 @@ func (s *Settings) Validate() map[string]string {
 	if s.Company.Phone != "" && !phoneRe.MatchString(s.Company.Phone) {
 		errs["company.phone"] = "Enter a phone number using digits, spaces or dashes."
 	}
+	if n := s.WhatsApp.Number; n != "" && !ValidWhatsApp(n) {
+		errs["whatsapp.number"] = "Enter the full number with country code, e.g. 977 98XXXXXXXX."
+	}
+	text("whatsapp.message", s.WhatsApp.Message, 0, 300)
+	if len(s.Home.Stats) > 6 {
+		errs["home.stats"] = "Use at most 6 numbers."
+	}
+	for i, st := range s.Home.Stats {
+		key := fmt.Sprintf("home.stats.%d", i)
+		switch {
+		case st.Label == "" || utf8.RuneCountInString(st.Label) > 40:
+			errs[key] = "Give each number a label of up to 40 characters."
+		case st.Value < 0 || st.Value > 10000000:
+			errs[key] = "Enter a number between 0 and 10,000,000."
+		case utf8.RuneCountInString(st.Suffix) > 3:
+			errs[key] = "Keep the suffix short, e.g. + or %."
+		}
+	}
+	if len(s.Company.OpeningHours) > 7 {
+		errs["company.openingHours"] = "Use at most 7 rows."
+	}
+	for i, h := range s.Company.OpeningHours {
+		key := fmt.Sprintf("company.openingHours.%d", i)
+		seen := map[string]bool{}
+		ok := len(h.Days) > 0
+		for _, d := range h.Days {
+			ok = ok && weekdays[d] && !seen[d]
+			seen[d] = true
+		}
+		if !ok {
+			errs[key] = "Choose at least one day."
+		} else if !clockRe.MatchString(h.Opens) || !clockRe.MatchString(h.Closes) || h.Closes <= h.Opens {
+			errs[key] = "Enter opening and closing times such as 10:00 and 17:00."
+		}
+	}
 	if y := s.Company.CopyrightYear; y < 1990 || y > 2100 {
 		errs["company.copyrightYear"] = "Enter a year such as 2024."
 	}
@@ -161,6 +261,7 @@ func (s *Settings) Validate() map[string]string {
 	for key, v := range map[string]string{
 		"social.facebook": s.Social.Facebook, "social.messenger": s.Social.Messenger, "social.whatsapp": s.Social.WhatsApp,
 		"social.viber": s.Social.Viber, "social.linkedin": s.Social.LinkedIn, "social.instagram": s.Social.Instagram,
+		"social.tiktok": s.Social.TikTok, "social.youtube": s.Social.YouTube,
 	} {
 		if v == "" {
 			continue
@@ -246,5 +347,14 @@ func contains(list []string, v string) bool {
 
 // Countries students can be shown under, keyed by the flag code the site uses.
 var Countries = map[string]string{
-	"gb": "United Kingdom", "us": "USA", "au": "Australia", "gb-eng": "England", "in": "India", "ca": "Canada",
+	"gb": "United Kingdom", "us": "USA", "au": "Australia", "in": "India", "ca": "Canada",
+}
+
+// ValidWhatsApp checks a digits-only international number. Nepali numbers
+// must be complete: 977 + a 10-digit mobile (98/97/96…) or a landline.
+func ValidWhatsApp(n string) bool {
+	if strings.HasPrefix(n, "977") {
+		return waNepalRe.MatchString(n)
+	}
+	return waIntlRe.MatchString(n)
 }

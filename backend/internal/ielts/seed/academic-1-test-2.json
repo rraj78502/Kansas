@@ -1,0 +1,2088 @@
+{
+ "book": {
+  "kind": "academic",
+  "number": 1,
+  "title": "Kansas IELTS Academic 1",
+  "year": 2026,
+  "published": true
+ },
+ "test": {
+  "number": 2,
+  "title": "Test 2"
+ },
+ "sections": [
+  {
+   "skill": "listening",
+   "part": 1,
+   "published": true,
+   "data": {
+    "title": "Volunteering at a food festival",
+    "intro": "You will hear a man phoning the organisers of a food festival about volunteering.",
+    "script": [
+     {
+      "speaker": "COORDINATOR",
+      "text": "Westbrook Food Festival, volunteer office. Priya speaking."
+     },
+     {
+      "speaker": "DANIEL",
+      "text": "Hi. I saw on your website that you're looking for volunteers for the festival next month. I'd like to help out, if there's still space."
+     },
+     {
+      "speaker": "COORDINATOR",
+      "text": "There certainly is. We have two teams that still need people. Shall I tell you about them?"
+     },
+     {
+      "speaker": "DANIEL",
+      "text": "Yes, please."
+     },
+     {
+      "speaker": "COORDINATOR",
+      "text": "The first is the car park team. That's on the Saturday, which is our busiest day. The job is mainly directing drivers to spaces, because the field gets very full by lunchtime."
+     },
+     {
+      "speaker": "DANIEL",
+      "text": "OK. Do I need any experience for that?"
+     },
+     {
+      "speaker": "COORDINATOR",
+      "text": "No, but for safety reasons everyone in that team must wear a high-visibility jacket. We'll lend you one on the day, so you don't need to buy anything."
+     },
+     {
+      "speaker": "DANIEL",
+      "text": "That sounds fine. And the other team?"
+     },
+     {
+      "speaker": "COORDINATOR",
+      "text": "That's the information tent. It's open all weekend, but we're only short of people on the Sunday."
+     },
+     {
+      "speaker": "DANIEL",
+      "text": "What would I be doing there?"
+     },
+     {
+      "speaker": "COORDINATOR",
+      "text": "Mostly giving out maps and leaflets. Sorry, not leaflets any more, we stopped printing those last year. It's maps and wristbands now. Anyone who's booked a cookery class collects a wristband from the tent."
+     },
+     {
+      "speaker": "DANIEL",
+      "text": "Maps and wristbands. Right."
+     },
+     {
+      "speaker": "COORDINATOR",
+      "text": "For that one, the main thing is that you need a good knowledge of the town, because people ask us about buses, cash machines, places to stay, that kind of thing."
+     },
+     {
+      "speaker": "DANIEL",
+      "text": "I've lived here for twenty years, so I should be OK there. Actually, I think the information tent would suit me better than the car park."
+     },
+     {
+      "speaker": "COORDINATOR",
+      "text": "Lovely. I'll put you down for Sunday, then. On your first morning, please come to the meeting point. That's the fountain next to the main stage. You can't miss it."
+     },
+     {
+      "speaker": "DANIEL",
+      "text": "The fountain. And what time should I get there?"
+     },
+     {
+      "speaker": "COORDINATOR",
+      "text": "The gates open to the public at ten, but we need volunteers there by 8.45, so there's time for a short briefing."
+     },
+     {
+      "speaker": "DANIEL",
+      "text": "8.45. Fine."
+     },
+     {
+      "speaker": "COORDINATOR",
+      "text": "As a thank-you, every volunteer gets a festival T-shirt. And this year, instead of a lunch voucher, you'll get a free meal from any of the stalls."
+     },
+     {
+      "speaker": "DANIEL",
+      "text": "Even better."
+     },
+     {
+      "speaker": "COORDINATOR",
+      "text": "There's also a training session on the Thursday before the festival, at seven in the evening. It used to be in the town hall, but this year it's at the library, because the hall is being repaired."
+     },
+     {
+      "speaker": "DANIEL",
+      "text": "The library, Thursday at seven. And if I have any questions before then?"
+     },
+     {
+      "speaker": "COORDINATOR",
+      "text": "Then contact my colleague, Mrs Okafor. She's in charge of all the volunteers. That's O-K-A-F-O-R."
+     },
+     {
+      "speaker": "DANIEL",
+      "text": "Thanks very much. I'm looking forward to it."
+     }
+    ],
+    "groups": [
+     {
+      "type": "gap",
+      "from": 1,
+      "to": 5,
+      "instructions": "Complete the table below.\nWrite ONE WORD AND/OR A NUMBER for each answer.",
+      "title": "Westbrook Food Festival: volunteer teams",
+      "template": "| Team | Day | Main task | Requirement |\n| Car park | Saturday | directing [[1]] to spaces | must wear a high-visibility [[2]] |\n| Information tent | [[3]] | giving out maps and [[4]] | good knowledge of the [[5]] |"
+     },
+     {
+      "type": "gap",
+      "from": 6,
+      "to": 10,
+      "instructions": "Complete the notes below.\nWrite ONE WORD AND/OR A NUMBER for each answer.",
+      "title": "Other details",
+      "template": "- Meeting point: the [[6]] next to the main stage\n- Volunteers should arrive by [[7]] a.m.\n- Volunteers receive a T-shirt and a free [[8]] from any stall\n- Training: Thursday, 7 p.m., at the [[9]]\n- Contact before the festival: Mrs [[10]]"
+     }
+    ],
+    "answers": {
+     "1": [
+      "drivers"
+     ],
+     "2": [
+      "jacket"
+     ],
+     "3": [
+      "Sunday"
+     ],
+     "4": [
+      "wristbands"
+     ],
+     "5": [
+      "town"
+     ],
+     "6": [
+      "fountain"
+     ],
+     "7": [
+      "8.45",
+      "8:45",
+      "quarter to nine"
+     ],
+     "8": [
+      "meal"
+     ],
+     "9": [
+      "library"
+     ],
+     "10": [
+      "Okafor"
+     ]
+    },
+    "guide": {
+     "1": {
+      "para": 4,
+      "quote": "directing drivers to spaces"
+     },
+     "2": {
+      "para": 6,
+      "quote": "must wear a high-visibility jacket"
+     },
+     "3": {
+      "para": 8,
+      "quote": "we're only short of people on the Sunday"
+     },
+     "4": {
+      "para": 10,
+      "quote": "It's maps and wristbands now"
+     },
+     "5": {
+      "para": 12,
+      "quote": "you need a good knowledge of the town"
+     },
+     "6": {
+      "para": 14,
+      "quote": "That's the fountain next to the main stage"
+     },
+     "7": {
+      "para": 16,
+      "quote": "we need volunteers there by 8.45"
+     },
+     "8": {
+      "para": 18,
+      "quote": "you'll get a free meal from any of the stalls"
+     },
+     "9": {
+      "para": 20,
+      "quote": "this year it's at the library"
+     },
+     "10": {
+      "para": 22,
+      "quote": "That's O-K-A-F-O-R."
+     }
+    }
+   }
+  },
+  {
+   "skill": "listening",
+   "part": 2,
+   "published": true,
+   "data": {
+    "title": "Harbourside Park",
+    "intro": "You will hear a park ranger welcoming visitors to a new park.",
+    "script": [
+     {
+      "speaker": "GUIDE",
+      "text": "Good morning, everyone, and welcome to Harbourside Park. I'm Rosa, one of the rangers here. Before you go off and explore, I'd like to tell you a little about the park and how to find your way around."
+     },
+     {
+      "speaker": "GUIDE",
+      "text": "Many people assume the park was built on the old railway yard, because the station is so close. In fact, the railway yard was on the other side of Quay Street. This land was a shipyard for more than a century, and you can still see the foundations of some of the old cranes near the water."
+     },
+     {
+      "speaker": "GUIDE",
+      "text": "Choosing the trees took a lot of thought. Children from three local schools helped us to plant thousands of spring bulbs, but the trees themselves were selected by specialists because they can survive the salty winds that blow in from the sea. Ordinary city trees simply wouldn't last here."
+     },
+     {
+      "speaker": "GUIDE",
+      "text": "We also wanted the park to produce as little carbon as possible. There was a plan for a small wind turbine, but residents were worried about the noise, so in the end all the lighting runs on solar panels on the roof of the visitor centre."
+     },
+     {
+      "speaker": "GUIDE",
+      "text": "I do have one request. You'll see a lot of birds here, especially gulls. Please don't feed them, however hungry they look. Bread is bad for them, and it encourages them to take food from people's hands. Cycling is fine on the main path, and the barbecue area is open until nine in the evening."
+     },
+     {
+      "speaker": "GUIDE",
+      "text": "Now, if you look at your maps, you'll see that we're standing at the visitor centre, in the middle of the park, with the main entrance behind us and the harbour in front of us."
+     },
+     {
+      "speaker": "GUIDE",
+      "text": "Let's start with the café. Follow the main path straight towards the water, and the café is on your right, just where the path meets the harbour. It has a lovely terrace looking out over the boats."
+     },
+     {
+      "speaker": "GUIDE",
+      "text": "Families with young children usually head for the playground. That's immediately on your left as you come in through the main entrance, so some of you will have walked past it already."
+     },
+     {
+      "speaker": "GUIDE",
+      "text": "If you'd like to get out on the water, boat hire is in the far right-hand corner of the park, right on the harbour. Boats are available from April to October."
+     },
+     {
+      "speaker": "GUIDE",
+      "text": "The toilets are just to the right of the visitor centre, below the pond. There are baby-changing facilities there too."
+     },
+     {
+      "speaker": "GUIDE",
+      "text": "Our sculpture garden is in the opposite corner from the boat hire, so that's the far left, by the harbour. It shows work by local artists and changes every year."
+     },
+     {
+      "speaker": "GUIDE",
+      "text": "And finally, if you came by bike, the bike racks are on the right-hand side of the park, about halfway between the entrance and the pond, next to the fence."
+     }
+    ],
+    "groups": [
+     {
+      "type": "mcq",
+      "from": 11,
+      "to": 14,
+      "instructions": "Choose the correct letter, A, B or C.",
+      "items": [
+       {
+        "n": 11,
+        "text": "Before the park was built, the land was used as",
+        "options": [
+         {
+          "key": "A",
+          "text": "a railway yard."
+         },
+         {
+          "key": "B",
+          "text": "a fish market."
+         },
+         {
+          "key": "C",
+          "text": "a shipyard."
+         }
+        ]
+       },
+       {
+        "n": 12,
+        "text": "What does the ranger say about the trees in the park?",
+        "options": [
+         {
+          "key": "A",
+          "text": "They were moved from another park."
+         },
+         {
+          "key": "B",
+          "text": "They were chosen because they can survive strong, salty winds."
+         },
+         {
+          "key": "C",
+          "text": "They were planted by local schoolchildren."
+         }
+        ]
+       },
+       {
+        "n": 13,
+        "text": "The park's lighting is powered by",
+        "options": [
+         {
+          "key": "A",
+          "text": "solar panels."
+         },
+         {
+          "key": "B",
+          "text": "a wind turbine."
+         },
+         {
+          "key": "C",
+          "text": "electricity from the national grid."
+         }
+        ]
+       },
+       {
+        "n": 14,
+        "text": "Visitors are asked not to",
+        "options": [
+         {
+          "key": "A",
+          "text": "feed the birds."
+         },
+         {
+          "key": "B",
+          "text": "cycle on the main path."
+         },
+         {
+          "key": "C",
+          "text": "use the barbecue area in the evening."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "match",
+      "from": 15,
+      "to": 20,
+      "instructions": "Label the map below.\nWrite the correct letter, A–H, next to Questions 15–20.",
+      "title": "Harbourside Park",
+      "plan": {
+       "width": 14,
+       "height": 11,
+       "north": true,
+       "paths": [
+        {
+         "points": [
+          [
+           0,
+           10.5
+          ],
+          [
+           14,
+           10.5
+          ]
+         ],
+         "label": "Quay Street",
+         "kind": "road"
+        },
+        {
+         "points": [
+          [
+           7,
+           9
+          ],
+          [
+           7,
+           2
+          ]
+         ],
+         "kind": "footpath"
+        }
+       ],
+       "places": [
+        {
+         "x": 0,
+         "y": 0,
+         "w": 14,
+         "h": 2,
+         "label": "Harbour",
+         "kind": "water"
+        },
+        {
+         "x": 6,
+         "y": 9,
+         "w": 2,
+         "h": 1,
+         "label": "Main entrance",
+         "kind": "entrance"
+        },
+        {
+         "x": 6,
+         "y": 6,
+         "w": 2,
+         "h": 2,
+         "label": "Visitor centre"
+        },
+        {
+         "x": 1,
+         "y": 4.3,
+         "w": 5,
+         "h": 1.4,
+         "label": "Great Lawn",
+         "kind": "green"
+        },
+        {
+         "x": 9,
+         "y": 4.3,
+         "w": 3,
+         "h": 1.4,
+         "label": "Pond",
+         "kind": "water"
+        },
+        {
+         "x": 1,
+         "y": 2.4,
+         "w": 2,
+         "h": 1.6,
+         "letter": "A"
+        },
+        {
+         "x": 4,
+         "y": 2.4,
+         "w": 2,
+         "h": 1.6,
+         "letter": "B"
+        },
+        {
+         "x": 8.5,
+         "y": 2.4,
+         "w": 2,
+         "h": 1.6,
+         "letter": "C"
+        },
+        {
+         "x": 11.8,
+         "y": 2.4,
+         "w": 2,
+         "h": 1.6,
+         "letter": "D"
+        },
+        {
+         "x": 0.8,
+         "y": 6.2,
+         "w": 2,
+         "h": 2,
+         "letter": "E"
+        },
+        {
+         "x": 3.6,
+         "y": 7.6,
+         "w": 2,
+         "h": 1.4,
+         "letter": "F"
+        },
+        {
+         "x": 8.6,
+         "y": 6.2,
+         "w": 2,
+         "h": 1.6,
+         "letter": "G"
+        },
+        {
+         "x": 11.8,
+         "y": 6.5,
+         "w": 2,
+         "h": 2,
+         "letter": "H"
+        }
+       ]
+      },
+      "options": [
+       {
+        "key": "A",
+        "text": ""
+       },
+       {
+        "key": "B",
+        "text": ""
+       },
+       {
+        "key": "C",
+        "text": ""
+       },
+       {
+        "key": "D",
+        "text": ""
+       },
+       {
+        "key": "E",
+        "text": ""
+       },
+       {
+        "key": "F",
+        "text": ""
+       },
+       {
+        "key": "G",
+        "text": ""
+       },
+       {
+        "key": "H",
+        "text": ""
+       }
+      ],
+      "items": [
+       {
+        "n": 15,
+        "text": "Café"
+       },
+       {
+        "n": 16,
+        "text": "Children's playground"
+       },
+       {
+        "n": 17,
+        "text": "Boat hire"
+       },
+       {
+        "n": 18,
+        "text": "Toilets"
+       },
+       {
+        "n": 19,
+        "text": "Sculpture garden"
+       },
+       {
+        "n": 20,
+        "text": "Bike racks"
+       }
+      ]
+     }
+    ],
+    "answers": {
+     "11": [
+      "C"
+     ],
+     "12": [
+      "B"
+     ],
+     "13": [
+      "A"
+     ],
+     "14": [
+      "A"
+     ],
+     "15": [
+      "C"
+     ],
+     "16": [
+      "F"
+     ],
+     "17": [
+      "D"
+     ],
+     "18": [
+      "G"
+     ],
+     "19": [
+      "A"
+     ],
+     "20": [
+      "H"
+     ]
+    },
+    "guide": {
+     "11": {
+      "para": 1,
+      "quote": "This land was a shipyard for more than a century"
+     },
+     "12": {
+      "para": 2,
+      "quote": "they can survive the salty winds that blow in from the sea"
+     },
+     "13": {
+      "para": 3,
+      "quote": "all the lighting runs on solar panels"
+     },
+     "14": {
+      "para": 4,
+      "quote": "Please don't feed them, however hungry they look"
+     },
+     "15": {
+      "para": 6,
+      "quote": "the café is on your right, just where the path meets the harbour"
+     },
+     "16": {
+      "para": 7,
+      "quote": "immediately on your left as you come in through the main entrance"
+     },
+     "17": {
+      "para": 8,
+      "quote": "boat hire is in the far right-hand corner of the park, right on the harbour"
+     },
+     "18": {
+      "para": 9,
+      "quote": "The toilets are just to the right of the visitor centre, below the pond"
+     },
+     "19": {
+      "para": 10,
+      "quote": "so that's the far left, by the harbour"
+     },
+     "20": {
+      "para": 11,
+      "quote": "the bike racks are on the right-hand side of the park, about halfway between the entrance and the pond"
+     }
+    }
+   }
+  },
+  {
+   "skill": "listening",
+   "part": 3,
+   "published": true,
+   "data": {
+    "title": "A survey of student travel",
+    "intro": "You will hear two students, Leo and Mina, discussing their presentation with their tutor.",
+    "script": [
+     {
+      "speaker": "TUTOR",
+      "text": "Come in, both of you. So, you wanted to talk about your presentation on how students travel to the campus."
+     },
+     {
+      "speaker": "MINA",
+      "text": "Yes. We've finished the survey, but it didn't go quite as smoothly as we'd hoped."
+     },
+     {
+      "speaker": "TUTOR",
+      "text": "That's quite normal. What went wrong?"
+     },
+     {
+      "speaker": "LEO",
+      "text": "Well, we had plenty of replies, over three hundred, so numbers weren't a problem. But people obviously understood some of the questions in different ways. When we asked how far they travelled, some gave the distance in kilometres and others gave the time it took."
+     },
+     {
+      "speaker": "MINA",
+      "text": "So a couple of the questions were unclear, and we had to throw out quite a lot of answers."
+     },
+     {
+      "speaker": "TUTOR",
+      "text": "That happens to everyone the first time. Anything else?"
+     },
+     {
+      "speaker": "MINA",
+      "text": "The timing wasn't ideal either. We ran it in the second week of December, when lots of students had already gone home, and the weather was terrible, so far fewer people were cycling than usual."
+     },
+     {
+      "speaker": "LEO",
+      "text": "The online form worked perfectly, at least. And it only took about four minutes to complete, so the length wasn't an issue."
+     },
+     {
+      "speaker": "TUTOR",
+      "text": "Right. Let's look at your draft slides. You've spent six slides on the introduction. It's interesting, but it's about twice as long as it needs to be. Two slides would be plenty."
+     },
+     {
+      "speaker": "MINA",
+      "text": "OK. We weren't sure how much background to give."
+     },
+     {
+      "speaker": "LEO",
+      "text": "We wondered about moving the method section to the very start."
+     },
+     {
+      "speaker": "TUTOR",
+      "text": "I wouldn't. Actually, the method section is the strongest part. You explain who you asked, what you asked and how you analysed the answers, all in a logical order. I wouldn't change anything there."
+     },
+     {
+      "speaker": "TUTOR",
+      "text": "Now, your results on walking. All the figures are in one long paragraph, and the audience won't be able to follow them. This really needs a chart."
+     },
+     {
+      "speaker": "MINA",
+      "text": "We did think about that. We'll make a bar chart."
+     },
+     {
+      "speaker": "TUTOR",
+      "text": "Then cycling. You say the numbers fell because of the bad weather, but at the moment that's only your impression. You'll need to back that up, for example with weather records for the week of the survey."
+     },
+     {
+      "speaker": "LEO",
+      "text": "The university has a weather station. We could ask for their data."
+     },
+     {
+      "speaker": "TUTOR",
+      "text": "Good idea. And this section comparing us with other universities is interesting, but it isn't really what your research question is about. I'd leave it out altogether; it'll also save you time."
+     },
+     {
+      "speaker": "MINA",
+      "text": "What should we do about the answers we couldn't use? We thought about running a short second survey."
+     },
+     {
+      "speaker": "LEO",
+      "text": "But the presentation is in two weeks, and term will have finished."
+     },
+     {
+      "speaker": "TUTOR",
+      "text": "Exactly. I'd simply mention them as a limitation of the study. Examiners like to see that you're aware of the weaknesses in your own research."
+     },
+     {
+      "speaker": "MINA",
+      "text": "OK. And for me, the most surprising result was that so many students who live within a kilometre of the campus still drive. I'd assumed they'd all walk."
+     },
+     {
+      "speaker": "LEO",
+      "text": "I was more surprised by how few people use the bus, but I suppose it's very expensive."
+     },
+     {
+      "speaker": "TUTOR",
+      "text": "One last thing. You could practise in front of your classmates or record yourselves, but the most useful thing is to book the lecture room and practise there, so that you can check the projector and get used to the space."
+     },
+     {
+      "speaker": "MINA",
+      "text": "We'll do that. Thanks very much."
+     }
+    ],
+    "groups": [
+     {
+      "type": "multi",
+      "from": 21,
+      "to": 22,
+      "instructions": "Choose TWO letters, A–E.",
+      "prompt": "Which TWO problems did the students have with their survey?",
+      "options": [
+       {
+        "key": "A",
+        "text": "They received too few responses."
+       },
+       {
+        "key": "B",
+        "text": "Some questions were unclear."
+       },
+       {
+        "key": "C",
+        "text": "The survey took too long to complete."
+       },
+       {
+        "key": "D",
+        "text": "It was carried out at an unsuitable time."
+       },
+       {
+        "key": "E",
+        "text": "The online form stopped working."
+       }
+      ]
+     },
+     {
+      "type": "match",
+      "from": 23,
+      "to": 27,
+      "instructions": "What does the tutor say about each section of the presentation?\nChoose FIVE answers from the box and write the correct letter, A–F, next to Questions 23–27.",
+      "optionsTitle": "Comments",
+      "options": [
+       {
+        "key": "A",
+        "text": "needs more evidence"
+       },
+       {
+        "key": "B",
+        "text": "is too long"
+       },
+       {
+        "key": "C",
+        "text": "should come earlier"
+       },
+       {
+        "key": "D",
+        "text": "is well organised"
+       },
+       {
+        "key": "E",
+        "text": "should be left out"
+       },
+       {
+        "key": "F",
+        "text": "needs a visual"
+       }
+      ],
+      "items": [
+       {
+        "n": 23,
+        "text": "Introduction"
+       },
+       {
+        "n": 24,
+        "text": "Method"
+       },
+       {
+        "n": 25,
+        "text": "Results on walking"
+       },
+       {
+        "n": 26,
+        "text": "Results on cycling"
+       },
+       {
+        "n": 27,
+        "text": "Comparison with other universities"
+       }
+      ]
+     },
+     {
+      "type": "mcq",
+      "from": 28,
+      "to": 30,
+      "instructions": "Choose the correct letter, A, B or C.",
+      "items": [
+       {
+        "n": 28,
+        "text": "What will the students do about the answers they could not use?",
+        "options": [
+         {
+          "key": "A",
+          "text": "run a second survey"
+         },
+         {
+          "key": "B",
+          "text": "mention them as a limitation"
+         },
+         {
+          "key": "C",
+          "text": "replace them with estimates"
+         }
+        ]
+       },
+       {
+        "n": 29,
+        "text": "Mina was most surprised that",
+        "options": [
+         {
+          "key": "A",
+          "text": "very few students travel by bus."
+         },
+         {
+          "key": "B",
+          "text": "many students who live close to the campus drive."
+         },
+         {
+          "key": "C",
+          "text": "bus travel is so expensive."
+         }
+        ]
+       },
+       {
+        "n": 30,
+        "text": "The tutor recommends that the students practise",
+        "options": [
+         {
+          "key": "A",
+          "text": "in front of their classmates."
+         },
+         {
+          "key": "B",
+          "text": "by recording themselves."
+         },
+         {
+          "key": "C",
+          "text": "in the room where they will present."
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "answers": {
+     "21": [
+      "B"
+     ],
+     "22": [
+      "D"
+     ],
+     "23": [
+      "B"
+     ],
+     "24": [
+      "D"
+     ],
+     "25": [
+      "F"
+     ],
+     "26": [
+      "A"
+     ],
+     "27": [
+      "E"
+     ],
+     "28": [
+      "B"
+     ],
+     "29": [
+      "B"
+     ],
+     "30": [
+      "C"
+     ]
+    },
+    "guide": {
+     "21": {
+      "para": 4,
+      "quote": "So a couple of the questions were unclear"
+     },
+     "22": {
+      "para": 6,
+      "quote": "The timing wasn't ideal either"
+     },
+     "23": {
+      "para": 8,
+      "quote": "it's about twice as long as it needs to be"
+     },
+     "24": {
+      "para": 11,
+      "quote": "the method section is the strongest part"
+     },
+     "25": {
+      "para": 12,
+      "quote": "This really needs a chart"
+     },
+     "26": {
+      "para": 14,
+      "quote": "You'll need to back that up"
+     },
+     "27": {
+      "para": 16,
+      "quote": "I'd leave it out altogether"
+     },
+     "28": {
+      "para": 19,
+      "quote": "I'd simply mention them as a limitation of the study"
+     },
+     "29": {
+      "para": 20,
+      "quote": "so many students who live within a kilometre of the campus still drive"
+     },
+     "30": {
+      "para": 22,
+      "quote": "book the lecture room and practise there"
+     }
+    }
+   }
+  },
+  {
+   "skill": "listening",
+   "part": 4,
+   "published": true,
+   "data": {
+    "title": "Kelp forests",
+    "intro": "You will hear part of a lecture about kelp forests.",
+    "script": [
+     {
+      "speaker": "LECTURER",
+      "text": "Today I'd like to talk about one of the most productive habitats on the planet, and one that most people have never seen: the kelp forest."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "Kelp is a large brown seaweed. Although it looks like a plant, it isn't one in the strict sense, because it has no roots. Instead, it attaches itself to rocks on the sea bed with a structure called a holdfast, which grips the surface rather than absorbing anything from it."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "What makes kelp remarkable is its speed of growth. In good conditions, with cold water and plenty of light, some species can grow by half a metre a day, which makes them among the fastest-growing organisms on Earth."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "Why do kelp forests matter? First, they support an enormous range of wildlife. Fish, crabs, seals and many other animals depend on them for food and shelter, and young fish in particular use the forests to hide from larger predators."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "Second, they protect the coast. A dense kelp forest reduces the force of waves before they reach the shore, which helps to limit erosion during storms. And like other plants and algae, kelp absorbs carbon dioxide as it grows."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "Unfortunately, kelp forests are declining in many parts of the world. One reason is rising sea temperatures. Kelp needs cold water, which is usually rich in nutrients, and when the water warms, the nutrients become scarcer and the kelp struggles to grow."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "The other main threat is the sea urchin. Urchins feed on kelp, and in a healthy system their numbers are kept down by predators. Along parts of the Pacific coast, for example, sea otters eat large numbers of urchins. Where otters were hunted almost to extinction, urchin populations exploded and turned whole forests into bare rock."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "So what can be done? In several countries, divers now remove urchins by hand. Interestingly, these urchins don't go to waste: some are sold to restaurants, where they're considered a delicacy, which helps to pay for the work."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "Scientists are also growing young kelp in tanks. The young plants are attached to ropes, which are then placed in the sea in areas where the forest has disappeared, giving it a chance to re-establish itself."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "Local communities play an important part too. In some areas, fishermen, who know the coast better than anyone, help scientists to monitor the kelp and report any changes."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "Finally, satellite images are proving very useful. They allow researchers to measure the area covered by kelp forests every year, so we can see where they're recovering and where they're still in decline."
+     }
+    ],
+    "groups": [
+     {
+      "type": "gap",
+      "from": 31,
+      "to": 40,
+      "instructions": "Complete the notes below.\nWrite ONE WORD ONLY for each answer.",
+      "title": "Kelp forests",
+      "template": "# What kelp is\n- A large brown seaweed with no roots; attached to rocks by a [[31]]\n- Some species can grow by half a [[32]] a day\n# Why kelp forests matter\n- Animals depend on them for food and [[33]]\n- They reduce the force of [[34]] before they reach the shore\n# Threats\n- Warmer water contains fewer [[35]]\n- Sea urchins increase where predators such as [[36]] have been hunted\n# Solutions\n- Divers remove urchins, which are sold to [[37]]\n- Young kelp is attached to [[38]] and placed in the sea\n- [[39]] help scientists to monitor the kelp\n- Satellite images show the [[40]] covered by kelp each year"
+     }
+    ],
+    "answers": {
+     "31": [
+      "holdfast"
+     ],
+     "32": [
+      "metre",
+      "meter"
+     ],
+     "33": [
+      "shelter"
+     ],
+     "34": [
+      "waves"
+     ],
+     "35": [
+      "nutrients"
+     ],
+     "36": [
+      "otters"
+     ],
+     "37": [
+      "restaurants"
+     ],
+     "38": [
+      "ropes"
+     ],
+     "39": [
+      "fishermen"
+     ],
+     "40": [
+      "area"
+     ]
+    },
+    "guide": {
+     "31": {
+      "para": 1,
+      "quote": "with a structure called a holdfast"
+     },
+     "32": {
+      "para": 2,
+      "quote": "some species can grow by half a metre a day"
+     },
+     "33": {
+      "para": 3,
+      "quote": "depend on them for food and shelter"
+     },
+     "34": {
+      "para": 4,
+      "quote": "reduces the force of waves before they reach the shore"
+     },
+     "35": {
+      "para": 5,
+      "quote": "the nutrients become scarcer"
+     },
+     "36": {
+      "para": 6,
+      "quote": "sea otters eat large numbers of urchins"
+     },
+     "37": {
+      "para": 7,
+      "quote": "some are sold to restaurants"
+     },
+     "38": {
+      "para": 8,
+      "quote": "The young plants are attached to ropes"
+     },
+     "39": {
+      "para": 9,
+      "quote": "fishermen, who know the coast better than anyone, help scientists to monitor the kelp"
+     },
+     "40": {
+      "para": 10,
+      "quote": "measure the area covered by kelp forests every year"
+     }
+    }
+   }
+  },
+  {
+   "skill": "reading",
+   "part": 1,
+   "published": true,
+   "data": {
+    "title": "Back on track: the return of the tram",
+    "intro": "You should spend about 20 minutes on Questions 1–13, which are based on Reading Passage 1 below.",
+    "paragraphs": [
+     {
+      "label": "A",
+      "text": "At the beginning of the twentieth century, trams were the main form of public transport in hundreds of European and North American cities. Pulled at first by horses and later powered by overhead electric cables, they carried workers from new suburbs into city centres and helped cities to spread outwards. By the 1960s, however, most of these networks had disappeared. Buses were cheaper to buy and could change their routes whenever new housing was built, while the growing number of private cars made rails in the middle of the road seem like an obstacle rather than an asset."
+     },
+     {
+      "label": "B",
+      "text": "Few people at the time expected trams to return. Yet since the 1980s, dozens of cities have built new tram lines, and many more are planning them. In France alone, more than twenty cities have opened modern systems, often as part of a wider plan to reduce traffic in historic centres. The new vehicles have little in common with their noisy predecessors. They are quiet, they have low floors that allow wheelchair users and parents with pushchairs to board easily, and in some cities they run without overhead wires for part of their route, drawing power from a strip in the track that is switched on only when a tram passes over it."
+     },
+     {
+      "label": "C",
+      "text": "Building a tram line is expensive. Laying the track itself is relatively straightforward, but before work can begin, pipes and cables beneath the street often have to be moved, a process that can take longer than the construction of the line itself. A kilometre of tramway typically costs several times as much as a kilometre of bus lane. Supporters of trams argue that this comparison is misleading, because rails and vehicles last far longer than roads and buses: a tram may remain in service for thirty or forty years, whereas a bus is usually replaced after twelve to fifteen."
+     },
+     {
+      "label": "D",
+      "text": "The strongest argument for trams, however, concerns passengers rather than costs. Transport planners have long observed what is sometimes called the 'rail factor': people who would never consider taking a bus are often willing to use a tram, even when the two offer similar journey times. Part of the explanation is comfort, since trams accelerate and brake more smoothly than buses and do not lurch around corners. Another part is certainty. A tram line is a permanent feature of the street, so visitors and occasional travellers can see exactly where it goes, while bus routes can be confusing to anyone who does not use them every day."
+     },
+     {
+      "label": "E",
+      "text": "Trams also influence the way cities develop. Because the track is fixed, businesses and property developers can be confident that a tram stop will still be there in twenty years, and new shops, offices and flats are frequently built along new lines. Several studies have found that property values rise near tram stops, although it is difficult to separate the effect of the tram from other investment taking place at the same time. Critics point out that rising prices can push out the low-income residents whom the new line was meant to serve."
+     },
+     {
+      "label": "F",
+      "text": "Not every scheme has been a success. Some lines have attracted fewer passengers than predicted, especially where they do not reach major employers or hospitals, and a few cities have abandoned their plans after costs rose during construction. Disruption during building work can also be severe. Shops along the route may lose customers for months while the street is closed, and some small businesses have not survived. For this reason, many cities now offer compensation to traders affected by construction."
+     },
+     {
+      "label": "G",
+      "text": "Newer alternatives are also being tested. Some cities have introduced so-called 'trackless trams': long electric vehicles that run on rubber tyres and follow painted lines on the road using sensors. They cost far less to introduce because no rails are needed, and early trials suggest that passengers find them almost as comfortable as conventional trams. Whether they will produce the same 'rail factor' remains to be seen, since without visible tracks they may simply be regarded as large buses."
+     }
+    ],
+    "groups": [
+     {
+      "type": "tfng",
+      "from": 1,
+      "to": 6,
+      "instructions": "Do the following statements agree with the information given in Reading Passage 1?\nChoose TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.",
+      "items": [
+       {
+        "n": 1,
+        "text": "The earliest trams were all powered by electricity."
+       },
+       {
+        "n": 2,
+        "text": "One advantage of buses was that their routes could be changed easily."
+       },
+       {
+        "n": 3,
+        "text": "Most of the new tram systems built since the 1980s are in France."
+       },
+       {
+        "n": 4,
+        "text": "Some modern trams can travel without overhead wires for part of their route."
+       },
+       {
+        "n": 5,
+        "text": "Moving pipes and cables can take more time than building the tram line."
+       },
+       {
+        "n": 6,
+        "text": "People will only choose a tram if it is faster than the bus."
+       }
+      ]
+     },
+     {
+      "type": "gap",
+      "from": 7,
+      "to": 13,
+      "instructions": "Complete the table below.\nChoose ONE WORD ONLY from the passage for each answer.",
+      "title": "Trams: points for and against",
+      "template": "| Topic | In favour | Against |\n| Cost | trams may stay in service for thirty or forty [[7]] | a line costs several times as much as a bus [[8]] |\n| Passengers | smooth ride; visitors and [[9]] travellers can see where the line goes | – |\n| City development | new shops, offices and [[10]] are built along the line | low-income [[11]] may be pushed out by rising prices |\n| Construction | – | shops along the route may lose [[12]] for months |\n| Trackless trams | cheaper, because no [[13]] are needed | may be seen as large buses |"
+     }
+    ],
+    "answers": {
+     "1": [
+      "FALSE"
+     ],
+     "2": [
+      "TRUE"
+     ],
+     "3": [
+      "NOT GIVEN"
+     ],
+     "4": [
+      "TRUE"
+     ],
+     "5": [
+      "TRUE"
+     ],
+     "6": [
+      "FALSE"
+     ],
+     "7": [
+      "years"
+     ],
+     "8": [
+      "lane"
+     ],
+     "9": [
+      "occasional"
+     ],
+     "10": [
+      "flats"
+     ],
+     "11": [
+      "residents"
+     ],
+     "12": [
+      "customers"
+     ],
+     "13": [
+      "rails"
+     ]
+    },
+    "guide": {
+     "1": {
+      "para": 0,
+      "quote": "Pulled at first by horses"
+     },
+     "2": {
+      "para": 0,
+      "quote": "could change their routes whenever new housing was built"
+     },
+     "3": {
+      "para": 1,
+      "quote": "In France alone, more than twenty cities have opened modern systems"
+     },
+     "4": {
+      "para": 1,
+      "quote": "in some cities they run without overhead wires for part of their route"
+     },
+     "5": {
+      "para": 2,
+      "quote": "a process that can take longer than the construction of the line itself"
+     },
+     "6": {
+      "para": 3,
+      "quote": "even when the two offer similar journey times"
+     },
+     "7": {
+      "para": 2,
+      "quote": "a tram may remain in service for thirty or forty years"
+     },
+     "8": {
+      "para": 2,
+      "quote": "costs several times as much as a kilometre of bus lane"
+     },
+     "9": {
+      "para": 3,
+      "quote": "visitors and occasional travellers can see exactly where it goes"
+     },
+     "10": {
+      "para": 4,
+      "quote": "new shops, offices and flats are frequently built along new lines"
+     },
+     "11": {
+      "para": 4,
+      "quote": "push out the low-income residents"
+     },
+     "12": {
+      "para": 5,
+      "quote": "Shops along the route may lose customers for months"
+     },
+     "13": {
+      "para": 6,
+      "quote": "because no rails are needed"
+     }
+    },
+    "vocab": [
+     {
+      "word": "asset",
+      "definition": "something useful or valuable"
+     },
+     {
+      "word": "predecessors",
+      "definition": "things that came before and were replaced by something newer"
+     },
+     {
+      "word": "misleading",
+      "definition": "giving the wrong idea or impression"
+     },
+     {
+      "word": "accelerate",
+      "definition": "to go faster"
+     },
+     {
+      "word": "compensation",
+      "definition": "money paid to someone because they have suffered a loss"
+     },
+     {
+      "word": "sensors",
+      "definition": "devices that detect light, heat, movement and so on"
+     }
+    ]
+   }
+  },
+  {
+   "skill": "reading",
+   "part": 2,
+   "published": true,
+   "data": {
+    "title": "Saving seeds for the future",
+    "intro": "You should spend about 20 minutes on Questions 14–26, which are based on Reading Passage 2 below.",
+    "paragraphs": [
+     {
+      "label": "A",
+      "text": "Every major food crop exists in thousands of different varieties. Over centuries, farmers in different regions selected plants that suited their soils, climate and tastes, producing rice that tolerates flooding, wheat that ripens before the dry season and beans that resist local diseases. Much of this diversity has already been lost. As farming became more industrial during the twentieth century, growers in many countries replaced their traditional varieties with a small number of high-yielding ones, and the old seeds were no longer planted. Once a variety is no longer grown, it can disappear within a few years."
+     },
+     {
+      "label": "B",
+      "text": "Seed banks were created to prevent such losses. There are now more than a thousand of them worldwide, ranging from large national collections to small community stores in villages. Their basic method is simple. Seeds are cleaned, dried until they contain only a small amount of water, sealed in packets and stored at around minus 18°C. Under these conditions, the seeds of many crops remain alive for decades, and some for more than a century."
+     },
+     {
+      "label": "C",
+      "text": "Storage, however, is only part of the work. Even frozen seeds slowly lose their ability to germinate, so each sample must be tested every few years by planting a small number of seeds and counting how many sprout. When the proportion falls too low, the sample has to be 'regenerated': grown in a field until the plants produce fresh seed. This is the most expensive and difficult stage, because the plants must be kept apart from other varieties to prevent them from cross-pollinating, and some species, especially wild relatives of crops, are hard to grow outside their natural habitat."
+     },
+     {
+      "label": "D",
+      "text": "Not all seeds can be stored in this way. Those of many tropical trees, including cocoa, mango and avocado, die if they are dried, and they cannot survive freezing. For these species, seed banks rely on other methods. Some keep living plants in collections known as field gene banks, which are vulnerable to pests, storms and disease. Others store tiny pieces of plant tissue in liquid nitrogen at minus 196°C, a technique called cryopreservation, which is reliable but requires specialist equipment and skilled staff."
+     },
+     {
+      "label": "E",
+      "text": "The value of seed banks became clear in the early years of this century, when fighting damaged a major agricultural research centre in the Middle East. Its scientists had sent duplicate samples of most of their collection to a back-up facility abroad. Several years later, they were able to withdraw these seeds and restart their work in a new location, and varieties of wheat, barley and lentils that might otherwise have been lost were returned to farmers in the region."
+     },
+     {
+      "label": "F",
+      "text": "Critics argue that seed banks can create a false sense of security. A variety stored in a freezer, they point out, is no longer evolving. In the fields, crops continually adapt to changes in climate and to new pests and diseases, and farmers keep selecting the plants that perform best. Seeds collected fifty years ago may lack the characteristics needed to cope with conditions today. For this reason, many researchers now support 'on-farm conservation', in which farmers are paid or otherwise supported to continue growing traditional varieties."
+     },
+     {
+      "label": "G",
+      "text": "The two approaches are increasingly seen as partners rather than rivals. Community seed banks, run by farmers themselves, keep local varieties in use while sharing samples with national collections. Plant breeders, meanwhile, are searching seed bank collections for genes that could help crops cope with heat and drought, and some of the most promising material has come from varieties that had been almost forgotten. As one breeder put it, a seed bank is less like a museum than a library: its value lies in what people take out of it."
+     }
+    ],
+    "groups": [
+     {
+      "type": "match",
+      "from": 14,
+      "to": 18,
+      "instructions": "Reading Passage 2 has seven paragraphs, A–G.\nWhich paragraph contains the following information?\nWrite the correct letter, A–G.\nNB You may use any letter more than once.",
+      "options": [
+       {
+        "key": "A",
+        "text": ""
+       },
+       {
+        "key": "B",
+        "text": ""
+       },
+       {
+        "key": "C",
+        "text": ""
+       },
+       {
+        "key": "D",
+        "text": ""
+       },
+       {
+        "key": "E",
+        "text": ""
+       },
+       {
+        "key": "F",
+        "text": ""
+       },
+       {
+        "key": "G",
+        "text": ""
+       }
+      ],
+      "items": [
+       {
+        "n": 14,
+        "text": "an explanation of why some seeds cannot be frozen"
+       },
+       {
+        "n": 15,
+        "text": "an example of stored seeds being used after a disaster"
+       },
+       {
+        "n": 16,
+        "text": "a comparison between a seed bank and another kind of institution"
+       },
+       {
+        "n": 17,
+        "text": "a reason why traditional varieties stopped being grown"
+       },
+       {
+        "n": 18,
+        "text": "a description of how seeds are checked to see whether they are still alive"
+       }
+      ]
+     },
+     {
+      "type": "multi",
+      "from": 19,
+      "to": 20,
+      "instructions": "Choose TWO letters, A–E.",
+      "prompt": "Which TWO difficulties of regenerating seeds does the writer mention?",
+      "options": [
+       {
+        "key": "A",
+        "text": "It requires a large team of scientists."
+       },
+       {
+        "key": "B",
+        "text": "The plants have to be kept away from other varieties."
+       },
+       {
+        "key": "C",
+        "text": "The new seeds are often of poor quality."
+       },
+       {
+        "key": "D",
+        "text": "Some wild plants do not grow well away from their usual environment."
+       },
+       {
+        "key": "E",
+        "text": "It can only be done once every few decades."
+       }
+      ]
+     },
+     {
+      "type": "gap",
+      "from": 21,
+      "to": 26,
+      "instructions": "Complete the summary below.\nChoose ONE WORD ONLY from the passage for each answer.",
+      "title": "Seeds that need other methods",
+      "template": "The seeds of some tropical trees, such as cocoa and mango, die if they are [[21]] or frozen. These species may be kept as living plants in field gene banks, although these can be damaged by [[22]], storms and disease. Another option is cryopreservation, in which small pieces of plant [[23]] are stored in liquid nitrogen. Critics of seed banks note that stored varieties are no longer [[24]], and they support on-farm conservation, in which [[25]] are helped to keep growing traditional varieties. Breeders now search collections for genes that help crops to cope with heat and [[26]]."
+     }
+    ],
+    "answers": {
+     "14": [
+      "D"
+     ],
+     "15": [
+      "E"
+     ],
+     "16": [
+      "G"
+     ],
+     "17": [
+      "A"
+     ],
+     "18": [
+      "C"
+     ],
+     "19": [
+      "B"
+     ],
+     "20": [
+      "D"
+     ],
+     "21": [
+      "dried"
+     ],
+     "22": [
+      "pests"
+     ],
+     "23": [
+      "tissue"
+     ],
+     "24": [
+      "evolving"
+     ],
+     "25": [
+      "farmers"
+     ],
+     "26": [
+      "drought"
+     ]
+    },
+    "guide": {
+     "14": {
+      "para": 3,
+      "quote": "die if they are dried, and they cannot survive freezing"
+     },
+     "15": {
+      "para": 4,
+      "quote": "they were able to withdraw these seeds and restart their work in a new location"
+     },
+     "16": {
+      "para": 6,
+      "quote": "a seed bank is less like a museum than a library"
+     },
+     "17": {
+      "para": 0,
+      "quote": "replaced their traditional varieties with a small number of high-yielding ones"
+     },
+     "18": {
+      "para": 2,
+      "quote": "each sample must be tested every few years by planting a small number of seeds and counting how many sprout"
+     },
+     "19": {
+      "para": 2,
+      "quote": "the plants must be kept apart from other varieties to prevent them from cross-pollinating"
+     },
+     "20": {
+      "para": 2,
+      "quote": "are hard to grow outside their natural habitat"
+     },
+     "21": {
+      "para": 3,
+      "quote": "die if they are dried"
+     },
+     "22": {
+      "para": 3,
+      "quote": "which are vulnerable to pests, storms and disease"
+     },
+     "23": {
+      "para": 3,
+      "quote": "store tiny pieces of plant tissue in liquid nitrogen"
+     },
+     "24": {
+      "para": 5,
+      "quote": "is no longer evolving"
+     },
+     "25": {
+      "para": 5,
+      "quote": "farmers are paid or otherwise supported to continue growing traditional varieties"
+     },
+     "26": {
+      "para": 6,
+      "quote": "help crops cope with heat and drought"
+     }
+    },
+    "vocab": [
+     {
+      "word": "tolerates",
+      "definition": "is able to accept or survive difficult conditions"
+     },
+     {
+      "word": "germinate",
+      "definition": "(of a seed) to start growing"
+     },
+     {
+      "word": "regenerated",
+      "definition": "renewed or grown again"
+     },
+     {
+      "word": "vulnerable",
+      "definition": "easily harmed or damaged"
+     },
+     {
+      "word": "duplicate",
+      "definition": "an exact copy of something"
+     },
+     {
+      "word": "rivals",
+      "definition": "people or things that compete with each other"
+     }
+    ]
+   }
+  },
+  {
+   "skill": "reading",
+   "part": 3,
+   "published": true,
+   "data": {
+    "title": "In praise of boredom",
+    "intro": "You should spend about 20 minutes on Questions 27–40, which are based on Reading Passage 3 below.",
+    "paragraphs": [
+     {
+      "label": "A",
+      "text": "Boredom has a bad reputation. We describe dull meetings, long journeys and rainy afternoons as things to be endured, and an entire industry of phones, streaming services and games now exists to make sure we never have to experience them. Parents worry when their children complain that there is nothing to do, and employers worry when staff seem unengaged. Yet a growing body of research suggests that boredom may be not only harmless but useful, and that in our eagerness to eliminate it we may be losing something of value."
+     },
+     {
+      "label": "B",
+      "text": "Psychologists define boredom as the uncomfortable feeling of wanting to be engaged in a satisfying activity but being unable to find one. It is not the same as relaxation, which is pleasant, or apathy, in which people do not care whether they are doing anything at all. This distinction matters, because it suggests that boredom works as a signal. Like hunger or pain, it is unpleasant precisely so that we will do something about it: it tells us that our current situation is not meeting our needs and pushes us to look for something better."
+     },
+     {
+      "label": "C",
+      "text": "The most widely discussed claim is that boredom encourages creativity. In one frequently cited experiment, participants were first asked to complete a deliberately dull task, copying numbers from a list for fifteen minutes. They were then asked to think of as many uses as possible for a pair of plastic cups. Compared with a group who had not done the boring task, they came up with more ideas, and their ideas were judged to be more original. The researchers suggested that boredom had caused participants' minds to wander, and that daydreaming had allowed them to make unusual connections."
+     },
+     {
+      "label": "D",
+      "text": "I find this argument appealing, but I am not convinced that it is as strong as it is often presented. The studies involved are small, and later attempts to repeat them have produced mixed results. More importantly, the creative tasks used in such experiments are very different from real creative work, which usually requires long periods of concentrated effort as well as moments of inspiration. It is one thing to list unusual uses for a cup; it is quite another to write a novel or design a bridge."
+     },
+     {
+      "label": "E",
+      "text": "A more convincing case, in my view, rests on what boredom tells us about meaning. Several researchers have found that people who are bored are more likely to look for activities they regard as worthwhile, such as volunteering or learning a skill, rather than ones that are simply pleasant. Boredom, on this account, is less a source of creativity than a prompt to ask what we actually want from our time. If that is right, the constant availability of distraction may be the real problem. When every spare moment can be filled with something mildly entertaining, the signal never becomes strong enough to make us change anything."
+     },
+     {
+      "label": "F",
+      "text": "There is some evidence for this. In surveys, people who check their phones most often report being bored more frequently, not less, which suggests that endless distraction does not cure boredom but merely postpones it. Teachers I have spoken to describe pupils who find it increasingly difficult to tolerate even short periods without stimulation, although I would be cautious about drawing firm conclusions from such impressions, since adults have complained about the restlessness of the young for centuries."
+     },
+     {
+      "label": "G",
+      "text": "None of this means that all boredom is good. Chronic boredom, the kind experienced by people in repetitive jobs with no prospect of change, or by those who are isolated, is associated with poor mental health, overeating and risk-taking. In these situations the signal is working perfectly well; the problem is that people have no power to respond to it. To tell someone in that position that boredom is good for them would be both inaccurate and unkind."
+     },
+     {
+      "label": "H",
+      "text": "What, then, should we do? I would not suggest that we deliberately seek out dullness, still less that schools should make lessons tedious for their pupils' benefit. But we might allow ourselves, and our children, occasional periods without entertainment, and treat the restlessness that follows not as a problem to be solved immediately but as information. Boredom asks a simple question: is this how I want to spend my time? It is a question worth hearing."
+     }
+    ],
+    "groups": [
+     {
+      "type": "mcq",
+      "from": 27,
+      "to": 30,
+      "instructions": "Choose the correct letter, A, B, C or D.",
+      "items": [
+       {
+        "n": 27,
+        "text": "In the first paragraph, the writer suggests that",
+        "options": [
+         {
+          "key": "A",
+          "text": "boredom is mainly a problem for children."
+         },
+         {
+          "key": "B",
+          "text": "people make great efforts to avoid feeling bored."
+         },
+         {
+          "key": "C",
+          "text": "employers are right to worry about bored staff."
+         },
+         {
+          "key": "D",
+          "text": "technology has made people more creative."
+         }
+        ]
+       },
+       {
+        "n": 28,
+        "text": "According to the second paragraph, boredom is different from apathy because bored people",
+        "options": [
+         {
+          "key": "A",
+          "text": "want to be doing something satisfying."
+         },
+         {
+          "key": "B",
+          "text": "are feeling relaxed."
+         },
+         {
+          "key": "C",
+          "text": "care less about their situation."
+         },
+         {
+          "key": "D",
+          "text": "are usually tired."
+         }
+        ]
+       },
+       {
+        "n": 29,
+        "text": "In the experiment described in the third paragraph, the people who had done the boring task",
+        "options": [
+         {
+          "key": "A",
+          "text": "finished the second task more quickly."
+         },
+         {
+          "key": "B",
+          "text": "produced more original ideas."
+         },
+         {
+          "key": "C",
+          "text": "preferred to work alone."
+         },
+         {
+          "key": "D",
+          "text": "found the second task boring as well."
+         }
+        ]
+       },
+       {
+        "n": 30,
+        "text": "What is the writer's view of the research into boredom and creativity?",
+        "options": [
+         {
+          "key": "A",
+          "text": "It has been completely disproved."
+         },
+         {
+          "key": "B",
+          "text": "It is more reliable than other research on boredom."
+         },
+         {
+          "key": "C",
+          "text": "Its importance may have been exaggerated."
+         },
+         {
+          "key": "D",
+          "text": "It applies only to professional artists."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "ynng",
+      "from": 31,
+      "to": 35,
+      "instructions": "Do the following statements agree with the claims of the writer in Reading Passage 3?\nChoose YES if the statement agrees with the claims of the writer, NO if the statement contradicts the claims of the writer, or NOT GIVEN if it is impossible to say what the writer thinks about this.",
+      "items": [
+       {
+        "n": 31,
+        "text": "Attempts to repeat the creativity experiments have not always produced the same results."
+       },
+       {
+        "n": 32,
+        "text": "Real creative work depends mainly on sudden moments of inspiration."
+       },
+       {
+        "n": 33,
+        "text": "Volunteering is the most effective way of reducing boredom."
+       },
+       {
+        "n": 34,
+        "text": "Young people today are clearly less able to cope with boredom than earlier generations."
+       },
+       {
+        "n": 35,
+        "text": "People in repetitive jobs often have no way of changing their situation."
+       }
+      ]
+     },
+     {
+      "type": "match",
+      "from": 36,
+      "to": 40,
+      "instructions": "Complete each sentence with the correct ending, A–H, below.",
+      "optionsTitle": "Endings",
+      "options": [
+       {
+        "key": "A",
+        "text": "delays boredom rather than removing it."
+       },
+       {
+        "key": "B",
+        "text": "makes people more creative in every situation."
+       },
+       {
+        "key": "C",
+        "text": "encourages people to change their situation."
+       },
+       {
+        "key": "D",
+        "text": "should be treated as useful information."
+       },
+       {
+        "key": "E",
+        "text": "stops a useful signal from becoming strong enough."
+       },
+       {
+        "key": "F",
+        "text": "is mainly experienced by young people."
+       },
+       {
+        "key": "G",
+        "text": "is linked to poor mental health and risky behaviour."
+       },
+       {
+        "key": "H",
+        "text": "can be cured by learning a new skill."
+       }
+      ],
+      "items": [
+       {
+        "n": 36,
+        "text": "Like hunger and pain, boredom"
+       },
+       {
+        "n": 37,
+        "text": "The constant availability of entertainment may be harmful because it"
+       },
+       {
+        "n": 38,
+        "text": "Surveys of people who check their phones often suggest that distraction"
+       },
+       {
+        "n": 39,
+        "text": "Chronic boredom"
+       },
+       {
+        "n": 40,
+        "text": "The writer believes that the restlessness felt without entertainment"
+       }
+      ]
+     }
+    ],
+    "answers": {
+     "27": [
+      "B"
+     ],
+     "28": [
+      "A"
+     ],
+     "29": [
+      "B"
+     ],
+     "30": [
+      "C"
+     ],
+     "31": [
+      "YES"
+     ],
+     "32": [
+      "NO"
+     ],
+     "33": [
+      "NOT GIVEN"
+     ],
+     "34": [
+      "NO"
+     ],
+     "35": [
+      "YES"
+     ],
+     "36": [
+      "C"
+     ],
+     "37": [
+      "E"
+     ],
+     "38": [
+      "A"
+     ],
+     "39": [
+      "G"
+     ],
+     "40": [
+      "D"
+     ]
+    },
+    "guide": {
+     "27": {
+      "para": 0,
+      "quote": "an entire industry of phones, streaming services and games now exists to make sure we never have to experience them"
+     },
+     "28": {
+      "para": 1,
+      "quote": "wanting to be engaged in a satisfying activity but being unable to find one"
+     },
+     "29": {
+      "para": 2,
+      "quote": "their ideas were judged to be more original"
+     },
+     "30": {
+      "para": 3,
+      "quote": "I am not convinced that it is as strong as it is often presented"
+     },
+     "31": {
+      "para": 3,
+      "quote": "later attempts to repeat them have produced mixed results"
+     },
+     "32": {
+      "para": 3,
+      "quote": "requires long periods of concentrated effort as well as moments of inspiration"
+     },
+     "33": {
+      "para": 4,
+      "quote": "such as volunteering or learning a skill"
+     },
+     "34": {
+      "para": 5,
+      "quote": "I would be cautious about drawing firm conclusions from such impressions"
+     },
+     "35": {
+      "para": 6,
+      "quote": "the problem is that people have no power to respond to it"
+     },
+     "36": {
+      "para": 1,
+      "quote": "it tells us that our current situation is not meeting our needs and pushes us to look for something better"
+     },
+     "37": {
+      "para": 4,
+      "quote": "the signal never becomes strong enough to make us change anything"
+     },
+     "38": {
+      "para": 5,
+      "quote": "endless distraction does not cure boredom but merely postpones it"
+     },
+     "39": {
+      "para": 6,
+      "quote": "is associated with poor mental health, overeating and risk-taking"
+     },
+     "40": {
+      "para": 7,
+      "quote": "treat the restlessness that follows not as a problem to be solved immediately but as information"
+     }
+    },
+    "vocab": [
+     {
+      "word": "endured",
+      "definition": "put up with something unpleasant"
+     },
+     {
+      "word": "apathy",
+      "definition": "a lack of interest or concern"
+     },
+     {
+      "word": "appealing",
+      "definition": "attractive or interesting"
+     },
+     {
+      "word": "postpones",
+      "definition": "delays something until a later time"
+     },
+     {
+      "word": "chronic",
+      "definition": "lasting a long time or keeping on coming back"
+     },
+     {
+      "word": "tedious",
+      "definition": "long and boring"
+     }
+    ]
+   }
+  },
+  {
+   "skill": "writing",
+   "part": 1,
+   "published": true,
+   "data": {
+    "title": "Collecting rainwater",
+    "intro": "",
+    "writing": {
+     "prompt": "The diagram below shows how rainwater is collected and used in a school building.",
+     "instructions": "Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+     "minWords": 150,
+     "minutes": 20,
+     "process": {
+      "title": "How a school collects and uses rainwater",
+      "stages": [
+       {
+        "label": "Rain falls on the roof"
+       },
+       {
+        "label": "Gutters and pipes",
+        "note": "a mesh filter catches leaves"
+       },
+       {
+        "label": "First-flush diverter",
+        "note": "the first, dirtiest water goes to the drain"
+       },
+       {
+        "label": "Underground tank",
+        "note": "holds 10,000 litres; extra water overflows to a soakaway"
+       },
+       {
+        "label": "Pump",
+        "note": "lifts water to a small tank in the roof space"
+       },
+       {
+        "label": "Filter and UV lamp",
+        "note": "removes particles and kills bacteria"
+       },
+       {
+        "label": "Toilets and garden taps",
+        "note": "not used for drinking"
+       }
+      ]
+     },
+     "sampleTitle": "Model answer",
+     "sampleBand": 8,
+     "sample": [
+      "The diagram illustrates the system a school uses to collect rainwater and treat it so that it can be used in the building.",
+      "Overall, the process has seven stages, beginning with rain falling on the roof and ending with the treated water being supplied to the toilets and garden taps. The water passes through several filters along the way, but it is not used for drinking.",
+      "First, rain lands on the roof of the school and runs into gutters and down pipes, where a mesh filter stops leaves from entering the system. The water then reaches a first-flush diverter, which sends the first and dirtiest water from each shower to the drain. The cleaner water that follows is stored in an underground tank with a capacity of 10,000 litres, and any surplus overflows into a soakaway.",
+      "When the water is needed, a pump lifts it from the tank to a small tank in the roof space. Before it is used, it passes through a filter, which removes particles, and an ultraviolet lamp, which kills bacteria. Finally, the treated water is supplied to the toilets and the garden taps."
+     ]
+    }
+   }
+  },
+  {
+   "skill": "writing",
+   "part": 2,
+   "published": true,
+   "data": {
+    "title": "Free public transport",
+    "intro": "",
+    "writing": {
+     "prompt": "Write about the following topic:\nIn some cities, public transport is now free for everyone.\nDo the advantages of this policy outweigh the disadvantages?",
+     "instructions": "Give reasons for your answer and include any relevant examples from your own knowledge or experience.",
+     "minWords": 250,
+     "minutes": 40,
+     "sampleTitle": "Model answer",
+     "sampleBand": 8,
+     "sample": [
+      "A number of cities have recently stopped charging passengers to use their buses, trams and trains. While this policy has some drawbacks, particularly its cost, I believe that its benefits are greater, especially for poorer residents and for the environment.",
+      "The most obvious disadvantage is financial. Fares pay for a large part of the cost of running public transport, so when they are removed, the money must come from taxes instead. This means that people who never use buses or trains help to pay for those who do. There is also a risk that, without the income from fares, authorities will struggle to invest in new vehicles and routes, so that services become overcrowded and less reliable.",
+      "However, the advantages are considerable. Free transport makes a real difference to people on low incomes, for whom the cost of travelling to work, school or a hospital can be a heavy burden. It can also persuade drivers to leave their cars at home, which reduces traffic congestion and air pollution in city centres. In addition, collecting fares is itself expensive: ticket machines, inspectors and payment systems all cost money, and removing them can make journeys quicker because passengers board more easily.",
+      "In my opinion, the benefits of free public transport outweigh the costs, provided that it is properly funded. A city that wants cleaner air and fairer access to jobs and services should treat buses and trains in the same way as roads and street lighting: as a public service that everyone pays for and everyone can use.",
+      "In conclusion, although free public transport places an extra burden on taxpayers, its social and environmental advantages make it a worthwhile policy."
+     ]
+    }
+   }
+  },
+  {
+   "skill": "speaking",
+   "part": 1,
+   "published": true,
+   "data": {
+    "title": "Familiar topics",
+    "intro": "",
+    "speaking": {
+     "instructions": "The examiner asks you about yourself, your home, work or studies and other familiar topics.",
+     "topics": [
+      {
+       "title": "Home",
+       "example": true,
+       "questions": [
+        "Do you live in a house or an apartment?",
+        "What do you like most about the place where you live?",
+        "Would you like to move somewhere else in the future?"
+       ]
+      },
+      {
+       "title": "Weather",
+       "questions": [
+        "What kind of weather do you like most?",
+        "Does the weather ever affect your mood?",
+        "What do you usually do on rainy days?",
+        "Has the weather in your country changed since you were a child?"
+       ]
+      },
+      {
+       "title": "Cooking",
+       "questions": [
+        "How often do you cook?",
+        "Who taught you to cook?",
+        "What is a dish you would like to learn how to make?",
+        "Do you think children should learn to cook at school? Why?"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "skill": "speaking",
+   "part": 2,
+   "published": true,
+   "data": {
+    "title": "Helping someone",
+    "intro": "",
+    "speaking": {
+     "instructions": "You will have to talk about the topic for one to two minutes. You have one minute to think about what you are going to say. You can make some notes to help you if you wish.",
+     "cue": {
+      "topic": "Describe a time when you helped someone.",
+      "points": [
+       "who you helped",
+       "what the situation was",
+       "how you helped this person"
+      ],
+      "followUp": "and explain how you felt about helping this person."
+     }
+    }
+   }
+  },
+  {
+   "skill": "speaking",
+   "part": 3,
+   "published": true,
+   "data": {
+    "title": "Helping others",
+    "intro": "",
+    "speaking": {
+     "instructions": "The examiner asks you some more general questions linked to the topic in Part 2.",
+     "topics": [
+      {
+       "title": "Helping in the community",
+       "questions": [
+        "In what ways do people in your country help their neighbours?",
+        "Do you think people are less willing to help strangers than they were in the past?",
+        "Should schools encourage children to help others? How could they do this?"
+       ]
+      },
+      {
+       "title": "Volunteering",
+       "questions": [
+        "Why do some people choose to work as volunteers?",
+        "Should companies give their employees time off to do voluntary work?",
+        "Can volunteers ever replace paid workers? Why or why not?"
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -101,7 +101,7 @@ export default function DashboardPage() {
                     <tr key={e.id} className="clickable" onClick={() => (window.location.href = `/admin/enquiries/${e.id}`)}>
                       <td>
                         <Link href={`/admin/enquiries/${e.id}`}>
-                          <strong>{e.name}</strong>
+                          <strong>{e.name || e.email}</strong>
                         </Link>
                         <span className="sub">{[e.country, e.course || e.visaType].filter(Boolean).join(" · ") || sourceLabel(e.source)}</span>
                       </td>

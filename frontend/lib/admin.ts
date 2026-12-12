@@ -22,9 +22,10 @@ export type Enquiry = {
   course: string;
   country: string;
   visaType: string;
-  source: "contact" | "visa";
+  source: "contact" | "visa" | "visa-check" | "popup";
   status: EnquiryStatus;
   notes: string;
+  details: { label: string; value: string }[];
   createdAt: string;
   updatedAt: string;
 };
@@ -56,7 +57,14 @@ export const statuses: { value: EnquiryStatus; label: string }[] = [
 ];
 
 export const statusLabel = (s: string) => statuses.find((x) => x.value === s)?.label ?? s;
-export const sourceLabel = (s: string) => (s === "visa" ? "Visa enquiry" : "Contact form");
+export const sourceLabel = (s: string) =>
+  ({ visa: "Visa enquiry", "visa-check": "Free visa check", popup: "Popup (email + phone)" })[s] ?? "Contact form";
+export const sources = [
+  { value: "contact", label: "Contact form" },
+  { value: "visa", label: "Visa enquiry" },
+  { value: "visa-check", label: "Free visa check" },
+  { value: "popup", label: "Popup (email + phone)" },
+];
 
 export class AdminApiError extends Error {
   constructor(
@@ -127,6 +135,7 @@ export type AdminStudent = {
   id: number;
   name: string;
   country: string;
+  quote: string;
   course: string;
   photo: string;
   position: number;
@@ -179,3 +188,398 @@ export type PushNotification = {
 };
 
 export type PushOverview = { configured: boolean; subscribers: number; items: PushNotification[] };
+
+// ---------- Student portal, AI and tools ----------
+
+export type ToolsFigures = import("./content").Tools;
+export type AISettings = {
+  chatEnabled: boolean;
+  chatMaxMessages: number;
+  chatDailyPerVisitor: number;
+  practiceEnabled: boolean;
+  ieltsEnabled: boolean;
+  practiceDailyPerStudent: number;
+  dailyCallLimit: number;
+};
+export type AIUsage = { feature: string; calls: number; inputTokens: number; outputTokens: number };
+export type AIOverview = { settings: AISettings; configured: boolean; model: string; today: AIUsage[]; last30Days: AIUsage[] };
+export type InterviewKindInfo = { key: string; name: string; country: string; about: string; categories: { key: string; label: string }[] };
+export type Question = { id: number; kind: string; category: string; question: string; guidance: string; active: boolean; updatedAt: string };
+export type StudentAccountRow = {
+  id: number;
+  email: string;
+  name: string;
+  picture: string;
+  phone: string;
+  destination: string;
+  studyLevel: string;
+  course: string;
+  university: string;
+  intake: string;
+  createdAt: string;
+  lastLoginAt: string | null;
+  hasGoogle: boolean;
+  hasPassword: boolean;
+  emailVerified: boolean;
+  sessions: number;
+  averageScore: number | null;
+  lastPractice: string | null;
+};
+export type ChatSummary = {
+  id: string;
+  studentName: string;
+  studentEmail: string;
+  messageCount: number;
+  preview: string;
+  createdAt: string;
+  updatedAt: string;
+  messages?: { role: "user" | "assistant"; content: string; createdAt: string }[];
+};
+export type AdminGuide = {
+  slug: string;
+  title: string;
+  summary: string;
+  topic: string;
+  body: string;
+  sources: string;
+  verifiedOn: string | null;
+  changeNote: string;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+// ---------- Blog ----------
+
+export type AdminBlogPost = {
+  id: number;
+  slug: string;
+  title: string;
+  summary: string;
+  metaDescription: string;
+  body: string;
+  image: string;
+  imageAlt: string;
+  tags: string[];
+  published: boolean;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Shrinks a photo to at most `max` px wide and re-encodes it as JPEG before upload. */
+export async function shrinkImage(file: File, max = 1600): Promise<Blob> {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, max / bmp.width);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bmp.width * scale);
+  canvas.height = Math.round(bmp.height * scale);
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Couldn't read the image."))), "image/jpeg", 0.85));
+}
+
+// ---------- Visitor analytics ----------
+
+export type Period = "today" | "week" | "month" | "all";
+export const periods: { value: Period; label: string }[] = [
+  { value: "today", label: "Today" },
+  { value: "week", label: "7 days" },
+  { value: "month", label: "30 days" },
+  { value: "all", label: "All time" },
+];
+export type VisitCounts = { visits: number; visitors: number };
+export type CountRow = { label: string; visits: number; visitors: number };
+export type AnalyticsOverview = {
+  overview: { today: VisitCounts; week: VisitCounts; month: VisitCounts; all: VisitCounts; topPage: CountRow; topReferrer: CountRow };
+  online: number;
+};
+export type LocationRow = { country: string; city: string; visitors: number; visits: number; lastVisit: string };
+export type MapPoint = LocationRow & { lat: number; lng: number; pages: string[] };
+export type Realtime = { online: number; pages: CountRow[]; windowMinutes: number };
+
+const regionNames = typeof Intl !== "undefined" && "DisplayNames" in Intl ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
+/** "NP" → "Nepal"; empty for unknown. */
+export function countryName(code: string) {
+  if (!code) return "";
+  if (code === "T1") return "Tor network";
+  try {
+    return regionNames?.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** Map colours: the four main markets get their own hue, everywhere else is neutral grey. */
+export const countryColors: { code: string; label: string; color: string }[] = [
+  { code: "NP", label: "Nepal", color: "#008a17" },
+  { code: "GB", label: "United Kingdom", color: "#257de0" },
+  { code: "AU", label: "Australia", color: "#f2a600" },
+  { code: "US", label: "United States", color: "#ec4647" },
+];
+export const otherCountryColor = "#8c8c8c";
+export const countryColor = (code: string) => countryColors.find((c) => c.code === code)?.color ?? otherCountryColor;
+
+// ---------- Course finder (UK courses from UCAS data) ----------
+
+export type Course = {
+  id: string;
+  courseId: string;
+  title: string;
+  code: string;
+  level: string;
+  year: number;
+  providerId: string;
+  provider: string;
+  town: string;
+  campus: string;
+  region: string;
+  country: string;
+  qualification: string;
+  mode: string;
+  startMonth: string;
+  startYear: number | null;
+  duration: string;
+  tariffMin: number | null;
+  tariffMax: number | null;
+  international: boolean;
+  subjects: string[];
+};
+
+export type CourseDetail = Course & {
+  qualificationFull: string;
+  entry: { name: string; grades: string; requirements: string }[];
+  notAccepted: string[];
+  vacancies: string[];
+  importedAt: string;
+  scholarships: Scholarship[];
+};
+
+/** A scholarship from the UCAS scholarship data. */
+export type Scholarship = {
+  id: string;
+  name: string;
+  nationalities: string[];
+  levels: string[];
+  value: string;
+  amountMin: number | null;
+  amountMax: number | null;
+  deadline: string | null;
+  places: string;
+};
+
+/** "£3,000" rather than UCAS's "£3,000.00". */
+export const scholarshipValue = (s: Scholarship) => s.value.replace(/\.00\b/g, "") || "Amount not listed";
+
+export type CourseFacet = { value: string; count: number };
+export type CourseFilters = {
+  providers: CourseFacet[];
+  countries: CourseFacet[];
+  modes: CourseFacet[];
+  years: CourseFacet[];
+  levels: CourseFacet[];
+  total: number;
+  imported: string | null;
+};
+
+export function coursePoints(c: Pick<Course, "tariffMin" | "tariffMax">): string {
+  if (c.tariffMin == null) return "Not listed";
+  return c.tariffMin === c.tariffMax ? String(c.tariffMin) : `${c.tariffMin}–${c.tariffMax}`;
+}
+
+export function courseStart(c: Pick<Course, "startMonth" | "startYear">): string {
+  return [c.startMonth, c.startYear].filter(Boolean).join(" ") || "Not listed";
+}
+
+/** The course's page on the UCAS website. */
+export function ucasCourseUrl(c: Pick<Course, "courseId" | "year">): string {
+  return `https://digital.ucas.com/coursedisplay/courses/${encodeURIComponent(c.courseId)}?academicYearId=${c.year}`;
+}
+
+// ---------- University requirements for Nepali applicants ----------
+
+export type Foundation = "" | "direct" | "below_min" | "always";
+
+export type UniversityRequirement = {
+  providerId: string;
+  providerName: string;
+  partner: boolean;
+  ugMinPercent: number | null;
+  ugMinGpa: number | null;
+  ugFoundation: Foundation;
+  pgMinPercent: number | null;
+  pgMinGpa: number | null;
+  pgThreeYearOk: boolean | null;
+  ieltsUgOverall: number | null;
+  ieltsUgMin: number | null;
+  ieltsPgOverall: number | null;
+  ieltsPgMin: number | null;
+  englishWaiver: string;
+  otherTests: string;
+  feeUgMin: number | null;
+  feeUgMax: number | null;
+  feePgMin: number | null;
+  feePgMax: number | null;
+  deposit: number | null;
+  scholarships: string;
+  intakes: string;
+  deadlines: string;
+  nepalUrl: string;
+  notes: string;
+  verifiedOn: string | null;
+  updatedBy: string;
+  updatedAt: string | null;
+};
+
+export type University = {
+  id: string;
+  name: string;
+  town: string;
+  courses: number;
+  ugCourses: number;
+  pgCourses: number;
+  website: string;
+  ucasCode: string;
+  ukprn: string;
+  region: string;
+  alias: string;
+  intlScholarships: number;
+  scholarships?: Scholarship[];
+  requirement: UniversityRequirement | null;
+};
+
+export const foundationLabels: Record<Foundation, string> = {
+  "": "Not known",
+  direct: "Direct entry only, no foundation route",
+  below_min: "Foundation year if below the minimum",
+  always: "Foundation year needed for all +2 students",
+};
+
+const gbp = (n: number) => `£${n.toLocaleString("en-GB")}`;
+
+export function feeRange(min: number | null, max: number | null): string {
+  if (min == null && max == null) return "";
+  if (min == null || max == null || min === max) return gbp((min ?? max)!);
+  return `${gbp(min)}–${gbp(max)}`;
+}
+
+export function ieltsText(overall: number | null, min: number | null): string {
+  if (overall == null) return "";
+  return min == null ? `${overall.toFixed(1)} overall` : `${overall.toFixed(1)} overall, no band below ${min.toFixed(1)}`;
+}
+
+export function academicText(percent: number | null, gpa: number | null): string {
+  return [percent != null && `${percent}%`, gpa != null && `GPA ${gpa.toFixed(2)}`].filter(Boolean).join(" or ");
+}
+
+/** A student's results, as a counsellor enters them in the course finder. */
+export type StudentProfile = {
+  plus2Percent: string;
+  plus2Gpa: string;
+  bachelorPercent: string;
+  bachelorGpa: string;
+  bachelorYears: "" | "3" | "4";
+  ieltsOverall: string;
+  ieltsMin: string;
+};
+
+export const emptyProfile: StudentProfile = {
+  plus2Percent: "",
+  plus2Gpa: "",
+  bachelorPercent: "",
+  bachelorGpa: "",
+  bachelorYears: "",
+  ieltsOverall: "",
+  ieltsMin: "",
+};
+
+export const profileIsEmpty = (p: StudentProfile) => Object.values(p).every((v) => v === "");
+
+export type FitStatus = "meets" | "foundation" | "below" | "check";
+export type Fit = { status: FitStatus; points: { ok: boolean | null; text: string }[] };
+
+export const fitLabels: Record<FitStatus, string> = {
+  meets: "Meets",
+  foundation: "Foundation route",
+  below: "Below",
+  check: "Check",
+};
+
+const num = (v: string) => {
+  const n = Number(v);
+  return v.trim() === "" || !Number.isFinite(n) ? null : n;
+};
+
+/**
+ * Compares a student with what a university asks of Nepali applicants for
+ * one level of study. Only like is compared with like (percent with
+ * percent, GPA with GPA); anything missing on either side becomes "check".
+ */
+export function assessFit(req: UniversityRequirement | null | undefined, level: string, p: StudentProfile): Fit {
+  const points: Fit["points"] = [];
+  if (!req) return { status: "check", points: [{ ok: null, text: "No requirements saved for this university yet." }] };
+  const pg = level === "Postgraduate";
+  const [stuPct, stuGpa] = pg ? [num(p.bachelorPercent), num(p.bachelorGpa)] : [num(p.plus2Percent), num(p.plus2Gpa)];
+  const [minPct, minGpa] = pg ? [req.pgMinPercent, req.pgMinGpa] : [req.ugMinPercent, req.ugMinGpa];
+  const what = pg ? "Bachelor's" : "+2";
+
+  let academic: boolean | null = null;
+  if (stuPct != null && minPct != null) {
+    academic = stuPct >= minPct;
+    points.push({ ok: academic, text: `${what} ${stuPct}% against a minimum of ${minPct}%` });
+  } else if (stuGpa != null && minGpa != null) {
+    academic = stuGpa >= minGpa;
+    points.push({ ok: academic, text: `${what} GPA ${stuGpa.toFixed(2)} against a minimum of ${minGpa.toFixed(2)}` });
+  } else if (minPct == null && minGpa == null) {
+    points.push({ ok: null, text: `No ${what} minimum saved for this university.` });
+  } else {
+    points.push({ ok: null, text: `Enter the student's ${what} ${minPct != null ? "percentage" : "GPA"} to compare (minimum ${academicText(minPct, minGpa)}).` });
+  }
+
+  let foundation = false;
+  if (!pg && req.ugFoundation === "always") {
+    foundation = true;
+    points.push({ ok: null, text: "This university asks +2 students to take a foundation year first." });
+  } else if (!pg && academic === false && req.ugFoundation === "below_min") {
+    foundation = true;
+    points.push({ ok: null, text: "A foundation year is offered to students below the minimum." });
+  }
+
+  if (pg && p.bachelorYears === "3" && req.pgThreeYearOk === false) {
+    academic = false;
+    points.push({ ok: false, text: "This university doesn't accept a 3-year bachelor's degree." });
+  } else if (pg && p.bachelorYears === "3" && req.pgThreeYearOk == null) {
+    points.push({ ok: null, text: "Not known whether a 3-year bachelor's is accepted." });
+  }
+
+  const [needO, needMin] = pg ? [req.ieltsPgOverall, req.ieltsPgMin] : [req.ieltsUgOverall, req.ieltsUgMin];
+  const [hasO, hasMin] = [num(p.ieltsOverall), num(p.ieltsMin)];
+  let english: boolean | null = null;
+  if (needO == null) {
+    points.push({ ok: null, text: "No IELTS score saved for this university." });
+  } else if (hasO == null) {
+    points.push({ ok: null, text: `IELTS needed: ${ieltsText(needO, needMin)}.${req.englishWaiver ? ` Waiver: ${req.englishWaiver}` : ""}` });
+  } else {
+    english = hasO >= needO && (needMin == null || hasMin == null || hasMin >= needMin);
+    const parts = [`IELTS ${hasO.toFixed(1)}${hasMin != null ? ` (lowest band ${hasMin.toFixed(1)})` : ""} against ${ieltsText(needO, needMin)}`];
+    if (needMin != null && hasMin == null) {
+      parts.push("enter the lowest band to check it");
+      if (english) english = null;
+    }
+    points.push({ ok: english, text: parts.join("; ") });
+  }
+
+  const status: FitStatus =
+    academic === false && !foundation
+      ? "below"
+      : english === false
+        ? "below"
+        : foundation
+          ? "foundation"
+          : academic === true && english === true
+            ? "meets"
+            : "check";
+  return { status, points };
+}

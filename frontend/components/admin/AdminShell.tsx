@@ -21,6 +21,9 @@ const groups: { title?: string; links: NavLink[] }[] = [
     links: [
       { href: "/admin", label: "Dashboard", icon: "dashboard" },
       { href: "/admin/enquiries", label: "Enquiries", icon: "inbox", badge: true },
+      { href: "/admin/courses", label: "Course finder", icon: "globe" },
+      { href: "/admin/universities", label: "Universities", icon: "building" },
+      { href: "/admin/analytics", label: "Analytics", icon: "trend" },
       { href: "/admin/subscribers", label: "Subscribers", icon: "mail" },
     ],
   },
@@ -28,15 +31,28 @@ const groups: { title?: string; links: NavLink[] }[] = [
     title: "Website",
     links: [
       { href: "/admin/settings", label: "Company settings", icon: "building" },
-      { href: "/admin/students", label: "Students", icon: "graduation" },
+      { href: "/admin/students", label: "Success stories", icon: "graduation" },
       { href: "/admin/pages", label: "Pages", icon: "file" },
       { href: "/admin/notifications", label: "Notifications", icon: "bell" },
+      { href: "/admin/blog", label: "Blog", icon: "file" },
+      { href: "/admin/guides", label: "Guides", icon: "book" },
+    ],
+  },
+  {
+    title: "Student portal",
+    links: [
+      { href: "/admin/student-accounts", label: "Student accounts", icon: "user" },
+      { href: "/admin/questions", label: "Interview questions", icon: "mic" },
+      { href: "/admin/ielts", label: "IELTS tests", icon: "headphones" },
+      { href: "/admin/chats", label: "AI chats", icon: "chat" },
+      { href: "/admin/ai", label: "AI & tool figures", icon: "sparkle" },
     ],
   },
   {
     title: "Access",
     links: [
       { href: "/admin/users", label: "Admin users", icon: "users" },
+      { href: "/admin/files", label: "Files", icon: "download" },
       { href: "/admin/account", label: "My account", icon: "key" },
     ],
   },
@@ -78,7 +94,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         <aside className={`admin-side${menuOpen ? " open" : ""}`}>
           <Link href="/admin" className="brand">
             <span className="brand-mark" aria-hidden="true">
-              K
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-mark.png" alt="" width={64} height={44} />
             </span>
             <span className="brand-text">
               <strong>KANSAS</strong>

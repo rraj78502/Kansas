@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { getContent } from "@/lib/content";
+import { ogImage } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
+import "./portal.css";
 
 const font = Plus_Jakarta_Sans({ subsets: ["latin"], display: "swap" });
 
@@ -26,10 +28,12 @@ export async function generateMetadata(): Promise<Metadata> {
       "Lokanthali consultancy",
     ],
     applicationName: company.shortName,
-    alternates: { canonical: "/" },
-    openGraph: { type: "website", siteName: company.name, locale: "en_NP", url: siteUrl },
-    twitter: { card: "summary_large_image" },
-    robots: { index: true, follow: true },
+    // Each page sets its own canonical URL (see lib/seo.ts); a canonical here
+    // would make every page that forgot one point at the home page.
+    openGraph: { type: "website", siteName: company.shortName, locale: "en_NP", url: siteUrl, images: [ogImage] },
+    twitter: { card: "summary_large_image", images: [ogImage.url] },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+    formatDetection: { telephone: false },
   };
 }
 

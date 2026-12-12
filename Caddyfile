@@ -6,5 +6,8 @@
 	request_body /api/admin/uploads {
 		max_size 6MB
 	}
-	reverse_proxy web:3000
+	reverse_proxy web:3000 {
+		# Stream AI assistant replies straight away
+		flush_interval -1
+	}
 }

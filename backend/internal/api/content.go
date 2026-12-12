@@ -2,6 +2,7 @@ package api
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -34,14 +35,15 @@ const uploadPrefix = "/api/uploads/"
 // ---------- Public content ----------
 
 type publicPage struct {
-	Slug    string `json:"slug"`
-	Title   string `json:"title"`
-	Section string `json:"section"`
+	Slug      string    `json:"slug"`
+	Title     string    `json:"title"`
+	Section   string    `json:"section"`
+	UpdatedAt time.Time `json:"updatedAt"`
 }
 
 // publicContent is everything the website needs to render its pages.
 func (s *Server) publicContent(w http.ResponseWriter, r *http.Request) {
-	settings, _, err := s.store.GetSettings(r.Context())
+	settings, settingsUpdated, err := s.store.GetSettings(r.Context())
 	if err != nil {
 		s.serverError(w, "get settings", err)
 		return
@@ -59,9 +61,47 @@ func (s *Server) publicContent(w http.ResponseWriter, r *http.Request) {
 	}
 	links := make([]publicPage, 0, len(pages))
 	for _, p := range pages {
-		links = append(links, publicPage{Slug: p.Slug, Title: p.Title, Section: p.Section})
+		links = append(links, publicPage{Slug: p.Slug, Title: p.Title, Section: p.Section, UpdatedAt: p.UpdatedAt})
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"settings": settings, "students": students, "pages": links})
+	guides, err := s.store.ListGuides(r.Context(), true)
+	if err != nil {
+		s.serverError(w, "list guides", err)
+		return
+	}
+	type guideLink struct {
+		Slug       string    `json:"slug"`
+		Title      string    `json:"title"`
+		Summary    string    `json:"summary"`
+		Topic      string    `json:"topic"`
+		VerifiedOn *string   `json:"verifiedOn"`
+		UpdatedAt  time.Time `json:"updatedAt"`
+		Minutes    int       `json:"minutes"`
+	}
+	gl := make([]guideLink, 0, len(guides))
+	for _, g := range guides {
+		gl = append(gl, guideLink{g.Slug, g.Title, g.Summary, g.Topic, g.VerifiedOn, g.UpdatedAt, readingMinutes(g.Body)})
+	}
+	posts, err := s.store.ListBlogPosts(r.Context(), true, "", 3)
+	if err != nil {
+		s.serverError(w, "list posts", err)
+		return
+	}
+	for i := range posts {
+		posts[i].Body = ""
+	}
+	ai := s.aiSettings(r.Context())
+	writeJSON(w, http.StatusOK, map[string]any{
+		"recentPosts": posts,
+		"settings":    settings, "settingsUpdatedAt": settingsUpdated, "students": students, "pages": links,
+		"tools": s.toolsSettings(r.Context()), "guides": gl, "guideTopics": guideTopics,
+		"features": map[string]bool{
+			"chat":     ai.ChatEnabled && s.cfg.AI.Configured(),
+			"practice": ai.PracticeEnabled && s.cfg.AI.Configured(),
+			// Email-and-password accounts need confirmation emails.
+			"emailSignup": s.emailSignupEnabled(),
+			"push":        s.pushConfigured(),
+		},
+	})
 }
 
 func (s *Server) publicPage(w http.ResponseWriter, r *http.Request) {
@@ -159,7 +199,7 @@ func (s *Server) listStudents(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	countries := make([]map[string]string, 0, len(content.Countries))
-	for _, code := range []string{"au", "gb", "ca", "us", "gb-eng", "in"} {
+	for _, code := range []string{"au", "gb", "ca", "us", "in"} {
 		countries = append(countries, map[string]string{"code": code, "name": content.Countries[code]})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": list, "countries": countries})
@@ -170,11 +210,12 @@ type studentRequest struct {
 	Country   string `json:"country"`
 	Course    string `json:"course"`
 	Photo     string `json:"photo"`
+	Quote     string `json:"quote"`
 	Published bool   `json:"published"`
 }
 
 func (req *studentRequest) validate() map[string]string {
-	req.Name, req.Course, req.Photo = strings.TrimSpace(req.Name), strings.TrimSpace(req.Course), strings.TrimSpace(req.Photo)
+	req.Name, req.Course, req.Photo, req.Quote = strings.TrimSpace(req.Name), strings.TrimSpace(req.Course), strings.TrimSpace(req.Photo), strings.TrimSpace(req.Quote)
 	errs := map[string]string{}
 	if n := utf8.RuneCountInString(req.Name); n < 2 || n > 120 {
 		errs["name"] = "Enter the student's name."
@@ -184,6 +225,9 @@ func (req *studentRequest) validate() map[string]string {
 	}
 	if utf8.RuneCountInString(req.Course) > 200 {
 		errs["course"] = "Course name is too long."
+	}
+	if utf8.RuneCountInString(req.Quote) > 600 {
+		errs["quote"] = "Keep the quote under 600 characters."
 	}
 	if req.Photo != "" && !staticPhotoRe.MatchString(req.Photo) &&
 		!(strings.HasPrefix(req.Photo, uploadPrefix) && uploadNameRe.MatchString(strings.TrimPrefix(req.Photo, uploadPrefix))) {
@@ -201,7 +245,7 @@ func (s *Server) createStudent(w http.ResponseWriter, r *http.Request) {
 		fieldErrors(w, errs)
 		return
 	}
-	st, err := s.store.CreateStudent(r.Context(), store.Student{Name: req.Name, Country: req.Country, Course: req.Course, Photo: req.Photo, Published: req.Published})
+	st, err := s.store.CreateStudent(r.Context(), store.Student{Name: req.Name, Country: req.Country, Course: req.Course, Photo: req.Photo, Quote: req.Quote, Published: req.Published})
 	if err != nil {
 		s.serverError(w, "create student", err)
 		return
@@ -227,7 +271,7 @@ func (s *Server) updateStudent(w http.ResponseWriter, r *http.Request) {
 	if s.notFoundOr(w, err, "get student") {
 		return
 	}
-	st, err := s.store.UpdateStudent(r.Context(), store.Student{ID: id, Name: req.Name, Country: req.Country, Course: req.Course, Photo: req.Photo, Published: req.Published})
+	st, err := s.store.UpdateStudent(r.Context(), store.Student{ID: id, Name: req.Name, Country: req.Country, Course: req.Course, Photo: req.Photo, Quote: req.Quote, Published: req.Published})
 	if s.notFoundOr(w, err, "update student") {
 		return
 	}
@@ -453,9 +497,9 @@ func (s *Server) notifyEnquiry(e store.Enquiry) {
 		if len(to) == 0 {
 			return
 		}
-		form := "Contact form"
-		if e.Source == "visa" {
-			form = "Free visa enquiry"
+		form := map[string]string{"visa": "Free visa enquiry", "visa-check": "Free visa eligibility check", "popup": "Free assessment popup"}[e.Source]
+		if form == "" {
+			form = "Contact form"
 		}
 		var b strings.Builder
 		fmt.Fprintf(&b, "New %s from the website.\n\n", strings.ToLower(form))
@@ -467,6 +511,12 @@ func (s *Server) notifyEnquiry(e store.Enquiry) {
 				fmt.Fprintf(&b, "%-10s %s\n", row[0]+":", row[1])
 			}
 		}
+		if len(e.Details) > 0 {
+			b.WriteString("\n")
+			for _, d := range e.Details {
+				fmt.Fprintf(&b, "%s: %s\n", d.Label, d.Value)
+			}
+		}
 		if e.Message != "" {
 			fmt.Fprintf(&b, "\nMessage:\n%s\n", e.Message)
 		}
@@ -476,7 +526,7 @@ func (s *Server) notifyEnquiry(e store.Enquiry) {
 		b.WriteString("\nReply to this email to answer the student directly.\n")
 		err = s.mailer.Send(ctx, notify.Message{
 			To: to, ReplyTo: e.Email,
-			Subject: fmt.Sprintf("New enquiry: %s (%s)", e.Name, form),
+			Subject: fmt.Sprintf("New enquiry: %s (%s)", cmp.Or(e.Name, e.Email), form),
 			Body:    b.String(),
 		})
 		if err != nil {
@@ -485,4 +535,9 @@ func (s *Server) notifyEnquiry(e store.Enquiry) {
 		}
 		s.log.Info("enquiry emailed", "enquiry", e.ID, "recipients", len(to))
 	}()
+}
+
+// readingMinutes estimates reading time at about 200 words a minute.
+func readingMinutes(body string) int {
+	return max(1, (len(strings.Fields(body))+199)/200)
 }

@@ -8,6 +8,12 @@ import Social from "./Social";
 import { telHref } from "@/lib/format";
 import type { SiteContent } from "@/lib/content";
 
+// "2024–2026": the year set in admin settings up to the current year.
+function copyrightYears(first: number): string {
+  const now = new Date().getFullYear();
+  return first && first < now ? `${first}–${now}` : String(now);
+}
+
 export default function Footer({ content }: { content: SiteContent }) {
   const { company, social, payments } = content.settings;
   const push = getPushConfig();
@@ -17,11 +23,16 @@ export default function Footer({ content }: { content: SiteContent }) {
   const companyLinks = [
     { href: "/about", label: "About Us" },
     { href: "/contact", label: "Contact Us" },
-    { href: "/#testimonials", label: "Success Gallery" },
+    { href: "/success-stories", label: "Success Stories" },
     { href: "/visa", label: "Our Services" },
+    { href: "/visa-check", label: "Free Visa Check" },
+    { href: "/blog", label: "Blog" },
+    { href: "/guides", label: "Guides" },
+    { href: "/tools", label: "Free Tools" },
+    ...(content.features.chat ? [{ href: "/counsellor", label: "Ask our AI assistant" }] : []),
     ...pages("company"),
   ];
-  const related = [...(payments.length ? [{ href: "#payments", label: "Payment Option" }] : []), ...pages("related")];
+  const related = pages("related");
 
   return (
     <>
@@ -46,10 +57,15 @@ export default function Footer({ content }: { content: SiteContent }) {
                 <Icon name="mail" size={16} /> {company.email}
               </a>
             </p>
+            {social.facebook && (
+              <a className="fb-page-link" href={social.facebook} target="_blank" rel="noopener noreferrer">
+                <Icon name="facebook" size={18} /> Follow us on Facebook
+              </a>
+            )}
             <Social links={social} />
           </div>
           <div>
-            <h4>Company</h4>
+            <h2>Company</h2>
             <ul>
               {companyLinks.map((l) => (
                 <li key={l.href}>
@@ -60,7 +76,7 @@ export default function Footer({ content }: { content: SiteContent }) {
           </div>
           {related.length > 0 && (
             <div>
-              <h4>Related Links</h4>
+              <h2>Related Links</h2>
               <ul>
                 {related.map((l) => (
                   <li key={l.href}>
@@ -71,15 +87,15 @@ export default function Footer({ content }: { content: SiteContent }) {
             </div>
           )}
           <div>
-            <h4>Newsletter</h4>
+            <h2>Newsletter</h2>
             <p>Get scholarship alerts, intake dates and visa updates in your inbox.</p>
             <NewsletterForm />
-            {push && <PushToggle config={push} />}
+            {push && content.features.push && <PushToggle config={push} />}
             {payments.length > 0 && (
               <>
-                <h4 id="payments" className="payments-title">
+                <h3 id="payments" className="payments-title">
                   We Accept
-                </h4>
+                </h3>
                 <div className="payments">
                   {payments.map((p) => (
                     <span key={p} className={`pay-badge ${p.toLowerCase()}`}>
@@ -90,21 +106,16 @@ export default function Footer({ content }: { content: SiteContent }) {
               </>
             )}
             <Link className="instructor-link" href="/contact?subject=Becoming%20an%20instructor#enquiry">
-              Become an Instructor &rarr;
+              Become an Instructor <Icon name="arrow" size={14} />
             </Link>
           </div>
         </div>
         <div className="container footer-bottom">
           <span>
-            &copy; {company.copyrightYear} {company.legalName}. All rights reserved.
+            &copy; {copyrightYears(company.copyrightYear)} {company.legalName.replace(/\.$/, "")}. All rights reserved.
           </span>
         </div>
       </footer>
-      {social.whatsapp && (
-        <a className="chat-fab" href={social.whatsapp} aria-label="Chat with us on WhatsApp" target="_blank" rel="noopener noreferrer">
-          <Icon name="whatsapp" />
-        </a>
-      )}
     </>
   );
 }

@@ -52,7 +52,7 @@ func (req *enquiryRequest) normalise() {
 
 func (req *enquiryRequest) validate() map[string]string {
 	errs := map[string]string{}
-	if n := utf8.RuneCountInString(req.Name); n < 2 || n > 120 {
+	if n := utf8.RuneCountInString(req.Name); (n < 2 && req.Source != "popup") || n > 120 {
 		errs["name"] = "Please enter your full name."
 	}
 	if !validEmail(req.Email) {
@@ -69,7 +69,7 @@ func (req *enquiryRequest) validate() map[string]string {
 			errs[field] = "This value is too long."
 		}
 	}
-	if req.Source != "contact" && req.Source != "visa" {
+	if req.Source != "contact" && req.Source != "visa" && req.Source != "popup" {
 		errs["source"] = "Unknown form."
 	}
 	return errs

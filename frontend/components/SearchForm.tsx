@@ -20,7 +20,7 @@ export default function SearchForm() {
 
   return (
     <form className="search-card" onSubmit={onSubmit} aria-labelledby="search-title">
-      <h2 id="search-title">Which country do you like to study?</h2>
+      <h2 id="search-title">Which country would you like to study in?</h2>
       <div className="search-row">
         <div className="select-wrap">
           <label htmlFor="course">Choose Course</label>

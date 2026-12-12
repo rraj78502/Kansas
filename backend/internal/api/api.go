@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/rraj78502/Kansas/backend/internal/ai"
 	"github.com/rraj78502/Kansas/backend/internal/notify"
 	"github.com/rraj78502/Kansas/backend/internal/store"
 )
@@ -32,6 +33,9 @@ type Config struct {
 
 	// UploadDir is where uploaded images are stored. Empty disables uploads.
 	UploadDir string
+	// FilesDir holds the admin file store (any file, private to admins).
+	// Empty disables it.
+	FilesDir string
 	// RevalidateURL is called (with RevalidateSecret) after website content
 	// changes, so the Next.js site re-renders. Empty disables it.
 	RevalidateURL    string
@@ -45,6 +49,13 @@ type Config struct {
 	// InternalSecret authenticates the website's server-to-server calls
 	// (Google sign-in). Empty disables those routes.
 	InternalSecret string
+	// AI answers the counsellor chat and scores interview practice. Nil disables both.
+	AI *ai.Client
+	// AIModel is shown in the admin panel.
+	AIModel string
+	// GeoIPURL is the ip-api.com style batch endpoint used to look up visitor
+	// locations. Empty disables lookups.
+	GeoIPURL string
 }
 
 type Server struct {
@@ -54,7 +65,12 @@ type Server struct {
 	formLimiter  *limiter
 	loginLimiter *limiter
 	pushLimiter  *limiter
+	chatLimiter  *limiter
+	trackLimiter *limiter
+	ieltsLimiter *limiter
+	ieltsDrafts  sync.Map // admin AI draft jobs, by id
 	mailer       notify.Mailer
+	analytics    *analytics
 }
 
 func New(s store.Store, cfg Config, log *slog.Logger) *Server {
@@ -74,6 +90,10 @@ func New(s store.Store, cfg Config, log *slog.Logger) *Server {
 		formLimiter:  newLimiter(cfg.RateLimit, cfg.RateWindow),
 		loginLimiter: newLimiter(10, 15*time.Minute),
 		pushLimiter:  newLimiter(20, 10*time.Minute),
+		chatLimiter:  newLimiter(20, 5*time.Minute),
+		trackLimiter: newLimiter(60, time.Minute),
+		ieltsLimiter: newLimiter(60, time.Minute),
+		analytics:    &analytics{online: map[string]onlineVisitor{}},
 		mailer:       cfg.Mailer,
 	}
 }
@@ -85,15 +105,47 @@ func (s *Server) Handler() http.Handler {
 	// Public
 	mux.HandleFunc("GET /healthz", s.health)
 	mux.HandleFunc("POST /api/enquiries", s.rateLimited(s.formLimiter, s.createEnquiry))
+	mux.HandleFunc("POST /api/visa-check", s.rateLimited(s.formLimiter, s.visaCheck))
 	mux.HandleFunc("POST /api/newsletter", s.rateLimited(s.formLimiter, s.subscribe))
 	mux.HandleFunc("GET /api/content", s.publicContent)
 	mux.HandleFunc("GET /api/pages/{slug}", s.publicPage)
 	mux.HandleFunc("GET /api/uploads/{name}", s.serveUpload)
+	mux.HandleFunc("POST /api/track", s.sameOrigin(s.rateLimited(s.trackLimiter, s.track)))
 	mux.HandleFunc("POST /api/push/subscribe", s.rateLimited(s.pushLimiter, s.pushSubscribe))
 	mux.HandleFunc("POST /api/push/unsubscribe", s.rateLimited(s.pushLimiter, s.pushUnsubscribe))
 
 	// Server-to-server, from the website only
 	mux.HandleFunc("POST /api/internal/google-session", s.internalOnly(s.googleSession))
+	mux.HandleFunc("POST /api/internal/student-session", s.internalOnly(s.studentSession))
+
+	// Guides and the AI counsellor
+	mux.HandleFunc("GET /api/guides/{slug}", s.publicGuide)
+	mux.HandleFunc("GET /api/blog", s.publicBlogPosts)
+	mux.HandleFunc("GET /api/blog/{slug}", s.publicBlogPost)
+	mux.HandleFunc("POST /api/chat", s.sameOrigin(s.rateLimited(s.chatLimiter, s.chat)))
+	mux.HandleFunc("GET /api/chat/{id}", s.chatHistoryHandler)
+
+	// Student portal
+	mux.HandleFunc("POST /api/student/signup", s.sameOrigin(s.rateLimited(s.formLimiter, s.studentSignup)))
+	mux.HandleFunc("POST /api/student/verify", s.sameOrigin(s.rateLimited(s.loginLimiter, s.studentVerify)))
+	mux.HandleFunc("POST /api/student/login", s.sameOrigin(s.rateLimited(s.loginLimiter, s.studentPasswordLogin)))
+	mux.HandleFunc("POST /api/student/forgot", s.sameOrigin(s.rateLimited(s.formLimiter, s.studentForgot)))
+	mux.HandleFunc("POST /api/student/reset", s.sameOrigin(s.rateLimited(s.loginLimiter, s.studentReset)))
+	mux.HandleFunc("GET /api/student/me", s.requireStudentAny(s.studentMe))
+	mux.HandleFunc("PUT /api/student/me", s.requireStudentAny(s.updateStudentProfile))
+	mux.HandleFunc("DELETE /api/student/me", s.requireStudentAny(s.deleteStudentSelf))
+	mux.HandleFunc("PUT /api/student/phone", s.requireStudentAny(s.setStudentPhone))
+	mux.HandleFunc("POST /api/student/logout", s.sameOrigin(s.studentLogout))
+	mux.HandleFunc("GET /api/student/enquiries", s.requireStudent(s.studentEnquiries))
+	mux.HandleFunc("GET /api/student/checklist", s.requireStudent(s.studentChecklist))
+	mux.HandleFunc("PUT /api/student/checklist", s.requireStudent(s.setStudentChecklist))
+	mux.HandleFunc("GET /api/student/practice/options", s.requireStudent(s.practiceOptions))
+	mux.HandleFunc("GET /api/student/practice", s.requireStudent(s.listPractice))
+	mux.HandleFunc("POST /api/student/practice", s.requireStudent(s.startPractice))
+	mux.HandleFunc("GET /api/student/practice/{id}", s.requireStudent(s.getPractice))
+	mux.HandleFunc("PUT /api/student/practice/{id}/answers", s.requireStudent(s.savePracticeAnswers))
+	mux.HandleFunc("POST /api/student/practice/{id}/finish", s.requireStudent(s.finishPractice))
+	mux.HandleFunc("GET /api/student/progress", s.requireStudent(s.studentProgress))
 
 	// Admin: authentication
 	mux.HandleFunc("POST /api/admin/auth/login", s.sameOrigin(s.rateLimited(s.loginLimiter, s.login)))
@@ -103,6 +155,12 @@ func (s *Server) Handler() http.Handler {
 
 	// Admin: data
 	mux.HandleFunc("GET /api/admin/stats", s.requireAdmin(s.stats))
+	s.analyticsRoutes(mux)
+	s.courseRoutes(mux)
+	s.universityRoutes(mux)
+	s.academicRoutes(mux)
+	s.ieltsRoutes(mux)
+	s.filesRoutes(mux)
 	mux.HandleFunc("GET /api/admin/enquiries", s.requireAdmin(s.listEnquiries))
 	mux.HandleFunc("GET /api/admin/enquiries/export", s.requireAdmin(s.exportEnquiries))
 	mux.HandleFunc("GET /api/admin/enquiries/{id}", s.requireAdmin(s.getEnquiry))
@@ -114,6 +172,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/users", s.requireAdmin(s.listUsers))
 	mux.HandleFunc("POST /api/admin/users", s.requireAdmin(s.createUser))
 	mux.HandleFunc("DELETE /api/admin/users/{id}", s.requireAdmin(s.deleteUser))
+	mux.HandleFunc("POST /api/admin/users/{id}/password", s.requireAdmin(s.setUserPassword))
 
 	// Admin: website content
 	mux.HandleFunc("GET /api/admin/settings", s.requireAdmin(s.getSettings))
@@ -128,6 +187,31 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/pages", s.requireAdmin(s.listPages))
 	mux.HandleFunc("GET /api/admin/pages/{slug}", s.requireAdmin(s.getPage))
 	mux.HandleFunc("PUT /api/admin/pages/{slug}", s.requireAdmin(s.updatePage))
+	mux.HandleFunc("GET /api/admin/tools", s.requireAdmin(s.getTools))
+	mux.HandleFunc("PUT /api/admin/tools", s.requireAdmin(s.saveTools))
+	mux.HandleFunc("GET /api/admin/ai", s.requireAdmin(s.getAI))
+	mux.HandleFunc("PUT /api/admin/ai", s.requireAdmin(s.saveAI))
+	mux.HandleFunc("GET /api/admin/questions", s.requireAdmin(s.adminQuestions))
+	mux.HandleFunc("POST /api/admin/questions", s.requireAdmin(s.createQuestion))
+	mux.HandleFunc("PUT /api/admin/questions/{id}", s.requireAdmin(s.updateQuestion))
+	mux.HandleFunc("DELETE /api/admin/questions/{id}", s.requireAdmin(s.deleteQuestion))
+	mux.HandleFunc("GET /api/admin/student-accounts", s.requireAdmin(s.adminStudentAccounts))
+	mux.HandleFunc("GET /api/admin/student-accounts/{id}", s.requireAdmin(s.adminStudentAccount))
+	mux.HandleFunc("DELETE /api/admin/student-accounts/{id}", s.requireAdmin(s.adminDeleteStudentAccount))
+	mux.HandleFunc("POST /api/admin/student-accounts/{id}/password", s.requireAdmin(s.adminSetStudentPassword))
+	mux.HandleFunc("POST /api/admin/student-accounts/{id}/impersonate", s.requireAdmin(s.adminImpersonateStudent))
+	mux.HandleFunc("GET /api/admin/chats", s.requireAdmin(s.adminChats))
+	mux.HandleFunc("GET /api/admin/chats/{id}", s.requireAdmin(s.adminChat))
+	mux.HandleFunc("GET /api/admin/guides", s.requireAdmin(s.adminGuides))
+	mux.HandleFunc("POST /api/admin/guides", s.requireAdmin(s.createGuide))
+	mux.HandleFunc("GET /api/admin/guides/{slug}", s.requireAdmin(s.adminGuide))
+	mux.HandleFunc("PUT /api/admin/guides/{slug}", s.requireAdmin(s.updateGuide))
+	mux.HandleFunc("DELETE /api/admin/guides/{slug}", s.requireAdmin(s.deleteGuide))
+	mux.HandleFunc("GET /api/admin/blog", s.requireAdmin(s.adminBlogPosts))
+	mux.HandleFunc("POST /api/admin/blog", s.requireAdmin(s.saveBlogPost))
+	mux.HandleFunc("GET /api/admin/blog/{id}", s.requireAdmin(s.adminBlogPost))
+	mux.HandleFunc("PUT /api/admin/blog/{id}", s.requireAdmin(s.saveBlogPost))
+	mux.HandleFunc("DELETE /api/admin/blog/{id}", s.requireAdmin(s.deleteBlogPost))
 	mux.HandleFunc("GET /api/admin/push", s.requireAdmin(s.adminPush))
 	mux.HandleFunc("POST /api/admin/push/send", s.requireAdmin(s.sendPush))
 
@@ -159,7 +243,19 @@ func (s *Server) recoverer(next http.Handler) http.Handler {
 	})
 }
 
+// clientIP is the visitor's address: Cloudflare's CF-Connecting-IP when the
+// request came through Cloudflare, otherwise the proxy's or TCP peer.
 func (s *Server) clientIP(r *http.Request) string {
+	if s.fromCloudflare(r) {
+		if ip := net.ParseIP(strings.TrimSpace(r.Header.Get("CF-Connecting-IP"))); ip != nil {
+			return ip.String()
+		}
+	}
+	return s.peerIP(r)
+}
+
+// peerIP is the address that connected to us (through Nginx when TrustProxy).
+func (s *Server) peerIP(r *http.Request) string {
 	if s.cfg.TrustProxy {
 		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
 			parts := strings.Split(xff, ",")

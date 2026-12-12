@@ -6,7 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import Pager from "@/components/admin/Pager";
 import StatusBadge from "@/components/admin/StatusBadge";
 import Icon from "@/components/Icon";
-import { adminApi, formatDateTime, sourceLabel, statuses, type Enquiry, type Paged } from "@/lib/admin";
+import { adminApi, formatDateTime, sourceLabel, sources, statuses, type Enquiry, type Paged } from "@/lib/admin";
 
 export default function EnquiriesPage() {
   return (
@@ -91,8 +91,11 @@ function Enquiries() {
         </select>
         <select aria-label="Filter by form" value={source} onChange={(e) => update({ source: e.target.value })}>
           <option value="">All forms</option>
-          <option value="contact">Contact form</option>
-          <option value="visa">Visa enquiry</option>
+          {sources.map((s) => (
+            <option key={s.value} value={s.value}>
+              {s.label}
+            </option>
+          ))}
         </select>
         {(q || status || source) && (
           <button className="link-btn" onClick={() => router.replace(pathname)}>
@@ -133,7 +136,7 @@ function Enquiries() {
                 <tr key={e.id} className="clickable" onClick={() => router.push(`/admin/enquiries/${e.id}`)}>
                   <td>
                     <Link href={`/admin/enquiries/${e.id}`} onClick={(ev) => ev.stopPropagation()}>
-                      <strong>{e.name}</strong>
+                      <strong>{e.name || "Name not given"}</strong>
                     </Link>
                   </td>
                   <td>

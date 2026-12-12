@@ -18,6 +18,7 @@ type Student struct {
 	Country   string    `json:"country"`
 	Course    string    `json:"course"`
 	Photo     string    `json:"photo"`
+	Quote     string    `json:"quote"`
 	Position  int       `json:"position"`
 	Published bool      `json:"published"`
 	CreatedAt time.Time `json:"createdAt"`
@@ -83,11 +84,11 @@ func (p *Postgres) SaveSettings(ctx context.Context, s content.Settings, userID 
 	return err
 }
 
-const studentCols = `id, name, country, course, photo, position, published, created_at, updated_at`
+const studentCols = `id, name, country, course, photo, quote, position, published, created_at, updated_at`
 
 func scanStudent(row pgx.Row) (Student, error) {
 	var s Student
-	err := row.Scan(&s.ID, &s.Name, &s.Country, &s.Course, &s.Photo, &s.Position, &s.Published, &s.CreatedAt, &s.UpdatedAt)
+	err := row.Scan(&s.ID, &s.Name, &s.Country, &s.Course, &s.Photo, &s.Quote, &s.Position, &s.Published, &s.CreatedAt, &s.UpdatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return s, ErrNotFound
 	}
@@ -117,15 +118,15 @@ func (p *Postgres) GetStudent(ctx context.Context, id int64) (Student, error) {
 
 func (p *Postgres) CreateStudent(ctx context.Context, s Student) (Student, error) {
 	return scanStudent(p.pool.QueryRow(ctx, `
-		INSERT INTO students (name, country, course, photo, published, position)
-		VALUES ($1, $2, $3, $4, $5, COALESCE((SELECT max(position) FROM students), 0) + 1)
-		RETURNING `+studentCols, s.Name, s.Country, s.Course, s.Photo, s.Published))
+		INSERT INTO students (name, country, course, photo, published, quote, position)
+		VALUES ($1, $2, $3, $4, $5, $6, COALESCE((SELECT max(position) FROM students), 0) + 1)
+		RETURNING `+studentCols, s.Name, s.Country, s.Course, s.Photo, s.Published, s.Quote))
 }
 
 func (p *Postgres) UpdateStudent(ctx context.Context, s Student) (Student, error) {
 	return scanStudent(p.pool.QueryRow(ctx, `
-		UPDATE students SET name = $2, country = $3, course = $4, photo = $5, published = $6, updated_at = now()
-		WHERE id = $1 RETURNING `+studentCols, s.ID, s.Name, s.Country, s.Course, s.Photo, s.Published))
+		UPDATE students SET name = $2, country = $3, course = $4, photo = $5, published = $6, quote = $7, updated_at = now()
+		WHERE id = $1 RETURNING `+studentCols, s.ID, s.Name, s.Country, s.Course, s.Photo, s.Published, s.Quote))
 }
 
 func (p *Postgres) DeleteStudent(ctx context.Context, id int64) error {
@@ -157,7 +158,7 @@ func (p *Postgres) ReorderStudents(ctx context.Context, ids []int64) error {
 
 func (p *Postgres) PhotoInUse(ctx context.Context, photo string) (bool, error) {
 	var used bool
-	err := p.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM students WHERE photo = $1)`, photo).Scan(&used)
+	err := p.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM students WHERE photo = $1) OR EXISTS (SELECT 1 FROM blog_posts WHERE image = $1)`, photo).Scan(&used)
 	return used, err
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import OpeningHoursEditor from "@/components/admin/OpeningHoursEditor";
 import { AdminApiError, adminApi, formatDateTime, type AdminSettings, type SettingsResponse } from "@/lib/admin";
 
 type Errors = Record<string, string>;
@@ -8,6 +9,7 @@ type Errors = Record<string, string>;
 const sections = [
   { id: "company", label: "Company details" },
   { id: "social", label: "Social & chat links" },
+  { id: "whatsapp", label: "WhatsApp button" },
   { id: "payments", label: "Payment methods" },
   { id: "home", label: "Homepage" },
   { id: "about", label: "About page" },
@@ -146,7 +148,7 @@ export default function SettingsPage() {
             {field("company.legalName", "Registered name", { required: true, hint: "Used in the footer and copyright line." })}
             <div className="form-row">
               {field("company.shortName", "Short name", { required: true, hint: "Used in browser tabs and emails." })}
-              {field("company.copyrightYear", "Copyright year", { type: "number", required: true })}
+              {field("company.copyrightYear", "Copyright year (first year)", { type: "number", required: true })}
             </div>
             {field("company.tagline", "Tagline", { textarea: true, hint: "One sentence shown in the footer." })}
             <div className="form-row">
@@ -156,8 +158,9 @@ export default function SettingsPage() {
             {field("company.address", "Office address", { required: true })}
             <div className="form-row">
               {field("company.mapQuery", "Map location", { hint: "What to search on Google Maps for the Contact page map, e.g. the address or business name." })}
-              {field("company.officeHours", "Office hours", { placeholder: "Sun–Fri, 10am–5pm", hint: "Leave empty to hide." })}
+              {field("company.officeHours", "Office hours", { placeholder: "Sun–Fri, 10am–5pm", hint: "Shown on the Contact page. Leave empty to hide." })}
             </div>
+            <OpeningHoursEditor value={form.company.openingHours ?? []} onChange={(v) => set("company.openingHours", v)} errors={errors} />
           </section>
 
           <section className="panel" id="social">
@@ -166,11 +169,26 @@ export default function SettingsPage() {
             <div className="form-row">
               {field("social.facebook", "Facebook", { type: "url", placeholder: "https://facebook.com/yourpage" })}
               {field("social.messenger", "Facebook Messenger", { type: "url", placeholder: "https://m.me/yourpage" })}
-              {field("social.whatsapp", "WhatsApp", { type: "url", placeholder: "https://wa.me/97798XXXXXXXX", hint: "Also used for the green chat button." })}
+              {field("social.whatsapp", "WhatsApp", { type: "url", placeholder: "https://wa.me/97798XXXXXXXX", hint: "Footer icon. The chat button uses the number in “WhatsApp button” below." })}
               {field("social.viber", "Viber", { placeholder: "viber://chat?number=%2B97798XXXXXXXX" })}
               {field("social.linkedin", "LinkedIn", { type: "url", placeholder: "https://linkedin.com/company/…" })}
               {field("social.instagram", "Instagram", { type: "url", placeholder: "https://instagram.com/…" })}
+              {field("social.tiktok", "TikTok", { type: "url", placeholder: "https://www.tiktok.com/@…" })}
+              {field("social.youtube", "YouTube", { type: "url", placeholder: "https://www.youtube.com/@…" })}
             </div>
+          </section>
+
+          <section className="panel" id="whatsapp">
+            <h2>WhatsApp chat button</h2>
+            <p className="panel-desc">The green button in the bottom-right corner of every page. It opens the WhatsApp app on phones and WhatsApp Web on computers.</p>
+            <div className="form-row">
+              {field("whatsapp.number", "WhatsApp number", {
+                type: "tel",
+                placeholder: "977 98XXXXXXXX",
+                hint: "Full number with country code: 977 and the 10-digit mobile. Leave empty to hide the button.",
+              })}
+            </div>
+            {field("whatsapp.message", "Pre-filled message", { textarea: true, hint: "Already typed for the student when the chat opens; they can change it before sending." })}
           </section>
 
           <section className="panel" id="payments">
@@ -203,8 +221,51 @@ export default function SettingsPage() {
             </div>
             {field("home.heroLead", "Introduction", { textarea: true })}
             <div className="form-row">
-              {field("home.yearsExperience", "Years of experience", { type: "number", hint: "Shown as “25+”. Also used on the About page." })}
-              {field("home.agents", "Real agents", { type: "number" })}
+              {field("home.yearsExperience", "Years of experience", { type: "number", hint: "Shown as “25+” in the banner and on the About page." })}
+              
+            </div>
+            <div className="field" id="f-home.stats">
+              <label>Numbers below the banner</label>
+              <p className="hint" style={{ marginTop: 0 }}>They count up when visitors scroll to them. Only show numbers you can stand behind.</p>
+              <div className="list-editor">
+                {form.home.stats.map((st, i) => (
+                  <div key={i}>
+                    <div className="list-editor-row stat-row">
+                      <input
+                        type="number"
+                        min={0}
+                        aria-label={`Number ${i + 1}`}
+                        value={st.value}
+                        onChange={(e) => set("home.stats", form.home.stats.map((x, j) => (j === i ? { ...x, value: Number(e.target.value) || 0 } : x)))}
+                      />
+                      <input
+                        aria-label={`Suffix ${i + 1}`}
+                        placeholder="+"
+                        maxLength={3}
+                        value={st.suffix}
+                        onChange={(e) => set("home.stats", form.home.stats.map((x, j) => (j === i ? { ...x, suffix: e.target.value } : x)))}
+                      />
+                      <input
+                        aria-label={`Label ${i + 1}`}
+                        placeholder="e.g. Visas Granted"
+                        maxLength={40}
+                        value={st.label}
+                        onChange={(e) => set("home.stats", form.home.stats.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
+                      />
+                      <button type="button" className="btn btn-light btn-sm" onClick={() => set("home.stats", form.home.stats.filter((_, j) => j !== i))}>
+                        Remove
+                      </button>
+                    </div>
+                    {errors[`home.stats.${i}`] && <p className="field-error">{errors[`home.stats.${i}`]}</p>}
+                  </div>
+                ))}
+              </div>
+              {form.home.stats.length < 6 && (
+                <button type="button" className="btn btn-light btn-sm" onClick={() => set("home.stats", [...form.home.stats, { value: 0, suffix: "+", label: "" }])}>
+                  + Add a number
+                </button>
+              )}
+              {errors["home.stats"] && <p className="field-error">{errors["home.stats"]}</p>}
             </div>
           </section>
 

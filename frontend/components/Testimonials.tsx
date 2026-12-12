@@ -27,7 +27,7 @@ function Avatar({ student }: { student: Student }) {
       <div className="avatar avatar-photo">
         <Image
           src={student.photo}
-          alt={`Photo of ${student.name}`}
+          alt={`${student.name}, Kansas Study Consulting student`}
           fill
           sizes="120px"
           unoptimized={student.photo.startsWith("/api/")}
@@ -82,6 +82,11 @@ export default function Testimonials({ students }: { students: Student[] }) {
                 {country.name}
               </p>
               <p className="course">{s.course}</p>
+              {s.quote && (
+                <blockquote className="student-quote">
+                  <p>“{s.quote}”</p>
+                </blockquote>
+              )}
               <span className="visa-badge">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
                   <path d="M20 6 9 17l-5-5" />
