@@ -109,6 +109,13 @@ p { margin: 0 0 1em; }
 .nav-links a:hover { background: var(--primary-50); color: var(--primary); }
 .nav-links a[aria-current="page"] { color: var(--primary); background: var(--primary-50); }
 .nav-cta { margin-left: 0.6rem; }
+.nav-links a { white-space: nowrap; }
+@media (min-width: 921px) and (max-width: 1180px) {
+  .nav-links { gap: 0.1rem; }
+  .nav-links a { padding: 0.5rem 0.6rem; font-size: 0.9rem; }
+  .nav-cta { margin-left: 0.3rem; }
+  .nav-cta .btn { padding-inline: 1rem; }
+}
 
 .nav-toggle {
   display: none; width: 44px; height: 44px; border: 0; background: var(--primary-50); border-radius: 12px; cursor: pointer;
