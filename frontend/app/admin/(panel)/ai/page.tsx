@@ -128,6 +128,7 @@ export default function AIPage() {
         <div className="form-grid">
           <label className="toggle"><input type="checkbox" checked={settings.chatEnabled} onChange={(e) => set("chatEnabled")(e.target.checked)} /> AI assistant on the website</label>
           <label className="toggle"><input type="checkbox" checked={settings.practiceEnabled} onChange={(e) => set("practiceEnabled")(e.target.checked)} /> AI scoring for interview practice</label>
+          <label className="toggle"><input type="checkbox" checked={settings.ieltsEnabled} onChange={(e) => set("ieltsEnabled")(e.target.checked)} /> AI feedback on IELTS writing and speaking</label>
           <Num id="chatMax" label="Questions per chat" value={settings.chatMaxMessages} onChange={set("chatMaxMessages")} error={errors.chatMaxMessages} hint="After this, the visitor is asked to start a new chat or talk to a counsellor." />
           <Num id="chatDaily" label="Chat questions per visitor per day" value={settings.chatDailyPerVisitor} onChange={set("chatDailyPerVisitor")} error={errors.chatDailyPerVisitor} />
           <Num id="practiceDaily" label="Scored practice sessions per student per day" value={settings.practiceDailyPerStudent} onChange={set("practiceDailyPerStudent")} error={errors.practiceDailyPerStudent} />

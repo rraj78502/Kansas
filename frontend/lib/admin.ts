@@ -197,6 +197,7 @@ export type AISettings = {
   chatMaxMessages: number;
   chatDailyPerVisitor: number;
   practiceEnabled: boolean;
+  ieltsEnabled: boolean;
   practiceDailyPerStudent: number;
   dailyCallLimit: number;
 };

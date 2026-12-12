@@ -108,11 +108,12 @@ type AISettings struct {
 	PracticeEnabled         bool `json:"practiceEnabled"`
 	PracticeDailyPerStudent int  `json:"practiceDailyPerStudent"` // scored sessions per day
 	DailyCallLimit          int  `json:"dailyCallLimit"`          // all AI calls per day, site-wide
+	IELTSEnabled            bool `json:"ieltsEnabled"`            // AI feedback on IELTS writing and speaking
 }
 
 func DefaultAISettings() AISettings {
 	return AISettings{ChatEnabled: true, ChatMaxMessages: 12, ChatDailyPerVisitor: 30,
-		PracticeEnabled: true, PracticeDailyPerStudent: 3, DailyCallLimit: 500}
+		PracticeEnabled: true, PracticeDailyPerStudent: 3, DailyCallLimit: 500, IELTSEnabled: true}
 }
 
 func (a AISettings) Validate() map[string]string {

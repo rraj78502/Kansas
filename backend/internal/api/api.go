@@ -67,6 +67,8 @@ type Server struct {
 	pushLimiter  *limiter
 	chatLimiter  *limiter
 	trackLimiter *limiter
+	ieltsLimiter *limiter
+	ieltsDrafts  sync.Map // admin AI draft jobs, by id
 	mailer       notify.Mailer
 	analytics    *analytics
 }
@@ -90,6 +92,7 @@ func New(s store.Store, cfg Config, log *slog.Logger) *Server {
 		pushLimiter:  newLimiter(20, 10*time.Minute),
 		chatLimiter:  newLimiter(20, 5*time.Minute),
 		trackLimiter: newLimiter(60, time.Minute),
+		ieltsLimiter: newLimiter(60, time.Minute),
 		analytics:    &analytics{online: map[string]onlineVisitor{}},
 		mailer:       cfg.Mailer,
 	}
@@ -156,6 +159,7 @@ func (s *Server) Handler() http.Handler {
 	s.courseRoutes(mux)
 	s.universityRoutes(mux)
 	s.academicRoutes(mux)
+	s.ieltsRoutes(mux)
 	s.filesRoutes(mux)
 	mux.HandleFunc("GET /api/admin/enquiries", s.requireAdmin(s.listEnquiries))
 	mux.HandleFunc("GET /api/admin/enquiries/export", s.requireAdmin(s.exportEnquiries))
