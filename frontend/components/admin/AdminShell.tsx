@@ -43,6 +43,7 @@ const groups: { title?: string; links: NavLink[] }[] = [
     links: [
       { href: "/admin/student-accounts", label: "Student accounts", icon: "user" },
       { href: "/admin/questions", label: "Interview questions", icon: "mic" },
+      { href: "/admin/ielts", label: "IELTS tests", icon: "headphones" },
       { href: "/admin/chats", label: "AI chats", icon: "chat" },
       { href: "/admin/ai", label: "AI & tool figures", icon: "sparkle" },
     ],

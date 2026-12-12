@@ -102,6 +102,16 @@ func TestIELTS(t *testing.T) {
 	if _, err := st.CreateUser(t.Context(), "admin@kansas.test", "Admin", hash); err != nil {
 		t.Fatal(err)
 	}
+	// The seed migration adds the built-in Academic 1 test; check it is
+	// complete, then start from an empty library.
+	var seeded int
+	if err := st.Pool().QueryRow(t.Context(), `SELECT count(*) FROM ielts_sections s JOIN ielts_tests t ON t.id = s.test_id
+		JOIN ielts_books b ON b.id = t.book_id WHERE b.kind = 'academic' AND b.number = 1 AND b.published AND s.published`).Scan(&seeded); err != nil || seeded != 12 {
+		t.Fatalf("seeded sections: %d %v", seeded, err)
+	}
+	if _, err := st.Pool().Exec(t.Context(), `DELETE FROM ielts_books`); err != nil {
+		t.Fatal(err)
+	}
 	claude := &fakeIELTSClaude{}
 	fake := httptest.NewServer(claude)
 	defer fake.Close()
@@ -307,6 +317,12 @@ func TestIELTS(t *testing.T) {
 	}
 
 	// --- Scores ---
+	if code, byNum := stu.call("GET", "/api/ielts/score/academic/1/1", ""); code != 200 || jsonNum(byNum["test"].(map[string]any)["testId"]) != tid {
+		t.Fatalf("score by number: %d %v", code, byNum)
+	}
+	if code, _ := stu.call("GET", "/api/ielts/score/general-training/1/1", ""); code != 404 {
+		t.Fatalf("score for a missing test: %d", code)
+	}
 	code, score := stu.call("GET", "/api/ielts/tests/"+tid+"/score", "")
 	if code != 200 {
 		t.Fatalf("score: %d %v", code, score)

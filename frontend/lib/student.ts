@@ -72,10 +72,10 @@ export type InterviewKind = {
 };
 
 /** Fetch from /api/student. Sends people to the login page when signed out (unless quiet). */
-export async function studentApi<T>(path: string, init: { method?: string; body?: unknown; quiet?: boolean } = {}): Promise<T> {
+export async function studentApi<T>(path: string, init: { method?: string; body?: unknown; quiet?: boolean; base?: string } = {}): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`/api/student${path}`, {
+    res = await fetch(`${init.base ?? "/api/student"}${path}`, {
       method: init.method ?? "GET",
       credentials: "same-origin",
       headers: init.body !== undefined ? { "Content-Type": "application/json" } : undefined,
@@ -112,7 +112,7 @@ export const phoneError = "Enter a valid mobile number, e.g. 98XXXXXXXX, or star
 
 /** Only our own pages, for ?next= after signing in. */
 export function safeNextPath(next: string | null | undefined, fallback = "/account") {
-  return next && /^\/(account|tools|counsellor|guides)(\/|$|\?)/.test(next) && !next.startsWith("//") ? next : fallback;
+  return next && /^\/(account|tools|counsellor|guides|ielts)(\/|$|\?)/.test(next) && !next.startsWith("//") ? next : fallback;
 }
 
 export const destinations: { code: string; name: string }[] = [

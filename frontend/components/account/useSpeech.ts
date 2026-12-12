@@ -107,7 +107,19 @@ export function speak(text: string, onEnd?: () => void) {
   const voices = window.speechSynthesis.getVoices();
   u.voice = voices.find((v) => v.lang === "en-GB") ?? voices.find((v) => v.lang.startsWith("en")) ?? null;
   u.rate = 0.95;
-  if (onEnd) u.onend = onEnd;
+  if (onEnd) {
+    // Without voices (or if speech fails) there is no "end": report it anyway,
+    // so callers waiting for the question to finish don't get stuck.
+    let done = false;
+    const finish = () => {
+      if (!done) {
+        done = true;
+        onEnd();
+      }
+    };
+    u.onend = finish;
+    u.onerror = finish;
+  }
   window.speechSynthesis.speak(u);
   return true;
 }

@@ -1,0 +1,2069 @@
+{
+ "book": {
+  "kind": "academic",
+  "number": 1,
+  "title": "Kansas IELTS Academic 1",
+  "year": 2026,
+  "published": true
+ },
+ "test": {
+  "number": 1,
+  "title": "Test 1"
+ },
+ "sections": [
+  {
+   "skill": "listening",
+   "part": 1,
+   "published": true,
+   "data": {
+    "title": "Booking a junior course",
+    "intro": "You will hear a woman phoning a leisure centre to book a course for her son.",
+    "script": [
+     {
+      "speaker": "RECEPTIONIST",
+      "text": "Good morning, Riverside Leisure Centre, Tom speaking. How can I help?"
+     },
+     {
+      "speaker": "WOMAN",
+      "text": "Oh, hello. I'm calling about the junior courses on Saturday mornings. I'd like to book a place for my son."
+     },
+     {
+      "speaker": "RECEPTIONIST",
+      "text": "Of course. Let me just open the booking form. Can I take your name first?"
+     },
+     {
+      "speaker": "WOMAN",
+      "text": "Yes, it's Sarah Hadley."
+     },
+     {
+      "speaker": "RECEPTIONIST",
+      "text": "Is that H-E-D…?"
+     },
+     {
+      "speaker": "WOMAN",
+      "text": "No, it's H-A-D-L-E-Y."
+     },
+     {
+      "speaker": "RECEPTIONIST",
+      "text": "Thank you. And how old is your son?"
+     },
+     {
+      "speaker": "WOMAN",
+      "text": "He's nine, but he'll be ten in June, if that makes a difference."
+     },
+     {
+      "speaker": "RECEPTIONIST",
+      "text": "No, that's fine. He's in our seven-to-eleven group either way. Which course were you interested in? On Saturdays we run junior tennis, gymnastics and climbing."
+     },
+     {
+      "speaker": "WOMAN",
+      "text": "He did gymnastics last year and didn't really enjoy it. A friend of his goes climbing here, so he'd like to try that."
+     },
+     {
+      "speaker": "RECEPTIONIST",
+      "text": "Climbing it is. Now, the current course has already started, so the next one begins on the seventh of March… sorry, no, I'm looking at last year's dates. It's the fourteenth of March this time."
+     },
+     {
+      "speaker": "WOMAN",
+      "text": "The fourteenth. Great. And what time does it run?"
+     },
+     {
+      "speaker": "RECEPTIONIST",
+      "text": "Sessions start at ten o'clock and finish at half past eleven."
+     },
+     {
+      "speaker": "WOMAN",
+      "text": "Oh, I thought it finished at eleven."
+     },
+     {
+      "speaker": "RECEPTIONIST",
+      "text": "It used to, but we made it longer this year so the children get more time on the wall."
+     },
+     {
+      "speaker": "WOMAN",
+      "text": "Good. And how much does it cost?"
+     },
+     {
+      "speaker": "RECEPTIONIST",
+      "text": "For non-members it's ninety-six pounds for the term, but if you're members of the centre it comes down to eighty-four."
+     },
+     {
+      "speaker": "WOMAN",
+      "text": "We're already members, actually. We use the pool most weeks."
+     },
+     {
+      "speaker": "RECEPTIONIST",
+      "text": "Then it's eighty-four pounds."
+     },
+     {
+      "speaker": "WOMAN",
+      "text": "Does he need any special equipment? I don't want to buy climbing shoes if he's only trying it out."
+     },
+     {
+      "speaker": "RECEPTIONIST",
+      "text": "No, we provide the shoes and the harness. Just make sure he brings a water bottle and a pair of trainers, because the warm-up is outside on the running track."
+     },
+     {
+      "speaker": "WOMAN",
+      "text": "OK. And what about parking? The car park at the front is always full on Saturdays."
+     },
+     {
+      "speaker": "RECEPTIONIST",
+      "text": "Yes, it's busy because of the swimming lessons. I'd suggest the overflow car park on Mill Road. It's just behind the tennis courts, and it's free."
+     },
+     {
+      "speaker": "WOMAN",
+      "text": "Mill Road. Lovely."
+     },
+     {
+      "speaker": "RECEPTIONIST",
+      "text": "Is there any medical information we should know about?"
+     },
+     {
+      "speaker": "WOMAN",
+      "text": "He has mild asthma, but it's well controlled. He carries an inhaler with him."
+     },
+     {
+      "speaker": "RECEPTIONIST",
+      "text": "I'll make a note of the asthma, and the instructor will keep the inhaler by the wall during the session."
+     },
+     {
+      "speaker": "RECEPTIONIST",
+      "text": "And just for our records, how did you hear about the course? Was it our website?"
+     },
+     {
+      "speaker": "WOMAN",
+      "text": "No, actually. I saw an advert in the local newspaper."
+     },
+     {
+      "speaker": "RECEPTIONIST",
+      "text": "That's useful to know, thank you. That's everything. I'll email you a confirmation this afternoon."
+     }
+    ],
+    "groups": [
+     {
+      "type": "gap",
+      "from": 1,
+      "to": 10,
+      "instructions": "Complete the form below.\nWrite ONE WORD AND/OR A NUMBER for each answer.",
+      "title": "Riverside Leisure Centre: junior course booking",
+      "template": "- Parent's name: Sarah [[1]]\n- Child's age: [[2]]\n- Course: Junior [[3]]\n- Start date: [[4]] March\n- Time: 10.00 to [[5]]\n- Cost for the term: £[[6]]\n- Child should bring: a water bottle and [[7]]\n- Parking: overflow car park on [[8]] Road\n- Medical information: mild [[9]]\n- Heard about the course from: the local [[10]]"
+     }
+    ],
+    "answers": {
+     "1": [
+      "Hadley"
+     ],
+     "2": [
+      "9",
+      "nine"
+     ],
+     "3": [
+      "climbing"
+     ],
+     "4": [
+      "14",
+      "14th",
+      "fourteenth"
+     ],
+     "5": [
+      "11.30",
+      "11:30",
+      "half past eleven",
+      "11.30 am",
+      "11:30 am"
+     ],
+     "6": [
+      "84",
+      "eighty-four",
+      "eighty four"
+     ],
+     "7": [
+      "trainers",
+      "a pair of trainers"
+     ],
+     "8": [
+      "Mill"
+     ],
+     "9": [
+      "asthma"
+     ],
+     "10": [
+      "newspaper"
+     ]
+    },
+    "guide": {
+     "1": {
+      "para": 5,
+      "quote": "it's H-A-D-L-E-Y"
+     },
+     "2": {
+      "para": 7,
+      "quote": "He's nine"
+     },
+     "3": {
+      "para": 10,
+      "quote": "Climbing it is."
+     },
+     "4": {
+      "para": 10,
+      "quote": "It's the fourteenth of March this time."
+     },
+     "5": {
+      "para": 12,
+      "quote": "finish at half past eleven"
+     },
+     "6": {
+      "para": 18,
+      "quote": "Then it's eighty-four pounds."
+     },
+     "7": {
+      "para": 20,
+      "quote": "a pair of trainers"
+     },
+     "8": {
+      "para": 22,
+      "quote": "the overflow car park on Mill Road"
+     },
+     "9": {
+      "para": 25,
+      "quote": "He has mild asthma"
+     },
+     "10": {
+      "para": 28,
+      "quote": "an advert in the local newspaper"
+     }
+    }
+   }
+  },
+  {
+   "skill": "listening",
+   "part": 2,
+   "published": true,
+   "data": {
+    "title": "Community garden open day",
+    "intro": "You will hear the volunteer coordinator of a community garden talking to volunteers before an open day.",
+    "script": [
+     {
+      "speaker": "ORGANISER",
+      "text": "Good morning, everyone, and thank you all for coming in so early. I'm Jo Fraser, and I coordinate the volunteers here at Hartwell Community Garden. Before the gates open at ten, I'd like to explain how the day will work and where each of you will be."
+     },
+     {
+      "speaker": "ORGANISER",
+      "text": "First, a little background for those of you who are new. The garden was started twelve years ago on land that used to be a car park for the old railway station. When the station closed, the council planned to sell the land for housing, but local residents campaigned to use it for growing food instead, and the council eventually agreed to lease it to us for a very small rent."
+     },
+     {
+      "speaker": "ORGANISER",
+      "text": "Today is our biggest event of the year. Last year we had around eight hundred visitors, and this year we're expecting more. That's partly because the weather forecast is good, but mainly because we've been featured on a local radio programme this week. So be prepared for it to get busy after lunch."
+     },
+     {
+      "speaker": "ORGANISER",
+      "text": "The main aim of the open day isn't to raise money, although of course we welcome donations, and we won't be selling our vegetables today either. What we really want is to recruit new members, especially people who can come in on weekday mornings, which is when we're shortest of help. So if visitors seem interested, please send them to the main gate."
+     },
+     {
+      "speaker": "ORGANISER",
+      "text": "A couple of safety points. We've had problems in the past with children climbing on the compost bins, so please keep an eye on those. And if anyone is injured, however minor, the person to contact is Dev, who's wearing a yellow jacket today. Please don't try to deal with it yourselves, even though there's a first aid box in the café."
+     },
+     {
+      "speaker": "ORGANISER",
+      "text": "Right, let me go through the locations on the plan you've been given. Starting at the main gate, Helen will be handing out maps and information leaflets, and she'll also look after the donations box."
+     },
+     {
+      "speaker": "ORGANISER",
+      "text": "Next to the gate is the greenhouse. Normally we'd have the plant sale there, but this year the plant sale has moved to the car park, because we need the greenhouse for the seed swap. People bring seeds they've saved from their own gardens and exchange them for others. It's become very popular."
+     },
+     {
+      "speaker": "ORGANISER",
+      "text": "Down past the vegetable beds is the pond. The children's craft activities were there last year, but it was too difficult to supervise them so close to the water. So instead we'll have the bee-keeping display by the pond. Our beekeeper, Ray, will bring an observation hive with glass sides, so people can watch the bees safely."
+     },
+     {
+      "speaker": "ORGANISER",
+      "text": "The old barn is our biggest indoor space, so that's where the cookery demonstration was going to be. Actually, I've just had a message to say the cook has had to cancel, so in the barn we'll be running the children's craft activities instead: making bird feeders and painting plant pots."
+     },
+     {
+      "speaker": "ORGANISER",
+      "text": "The orchard will have the tool demonstrations. Pete will be showing people how to sharpen and look after garden tools, and how to prune fruit trees properly."
+     },
+     {
+      "speaker": "ORGANISER",
+      "text": "And finally, the herb beds, which are right next to the café. The café will be open as usual, and at the herb beds we'll have the cake stall, run by the parents' association from the local primary school, with all the money going to the school."
+     },
+     {
+      "speaker": "ORGANISER",
+      "text": "OK, are there any questions before we start?"
+     }
+    ],
+    "groups": [
+     {
+      "type": "mcq",
+      "from": 11,
+      "to": 14,
+      "instructions": "Choose the correct letter, A, B or C.",
+      "items": [
+       {
+        "n": 11,
+        "text": "Before the garden was created, the land was used as",
+        "options": [
+         {
+          "key": "A",
+          "text": "a railway station."
+         },
+         {
+          "key": "B",
+          "text": "a car park."
+         },
+         {
+          "key": "C",
+          "text": "housing."
+         }
+        ]
+       },
+       {
+        "n": 12,
+        "text": "More visitors are expected this year mainly because of",
+        "options": [
+         {
+          "key": "A",
+          "text": "the good weather forecast."
+         },
+         {
+          "key": "B",
+          "text": "a radio programme."
+         },
+         {
+          "key": "C",
+          "text": "the success of last year's event."
+         }
+        ]
+       },
+       {
+        "n": 13,
+        "text": "What is the main aim of the open day?",
+        "options": [
+         {
+          "key": "A",
+          "text": "to raise money for the garden"
+         },
+         {
+          "key": "B",
+          "text": "to sell vegetables grown in the garden"
+         },
+         {
+          "key": "C",
+          "text": "to find new volunteers"
+         }
+        ]
+       },
+       {
+        "n": 14,
+        "text": "If someone is injured, volunteers should",
+        "options": [
+         {
+          "key": "A",
+          "text": "contact a particular person."
+         },
+         {
+          "key": "B",
+          "text": "use the first aid box in the café."
+         },
+         {
+          "key": "C",
+          "text": "take the person to the main gate."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "match",
+      "from": 15,
+      "to": 20,
+      "instructions": "What will visitors find at each of the following places in the garden?\nChoose SIX answers from the box and write the correct letter, A–H, next to Questions 15–20.",
+      "optionsTitle": "Activities",
+      "options": [
+       {
+        "key": "A",
+        "text": "seed swap"
+       },
+       {
+        "key": "B",
+        "text": "children's craft activities"
+       },
+       {
+        "key": "C",
+        "text": "cake stall"
+       },
+       {
+        "key": "D",
+        "text": "tool demonstrations"
+       },
+       {
+        "key": "E",
+        "text": "information leaflets"
+       },
+       {
+        "key": "F",
+        "text": "bee-keeping display"
+       },
+       {
+        "key": "G",
+        "text": "plant sale"
+       },
+       {
+        "key": "H",
+        "text": "cookery demonstration"
+       }
+      ],
+      "items": [
+       {
+        "n": 15,
+        "text": "main gate"
+       },
+       {
+        "n": 16,
+        "text": "greenhouse"
+       },
+       {
+        "n": 17,
+        "text": "pond"
+       },
+       {
+        "n": 18,
+        "text": "old barn"
+       },
+       {
+        "n": 19,
+        "text": "orchard"
+       },
+       {
+        "n": 20,
+        "text": "herb beds"
+       }
+      ]
+     }
+    ],
+    "answers": {
+     "11": [
+      "B"
+     ],
+     "12": [
+      "B"
+     ],
+     "13": [
+      "C"
+     ],
+     "14": [
+      "A"
+     ],
+     "15": [
+      "E"
+     ],
+     "16": [
+      "A"
+     ],
+     "17": [
+      "F"
+     ],
+     "18": [
+      "B"
+     ],
+     "19": [
+      "D"
+     ],
+     "20": [
+      "C"
+     ]
+    },
+    "guide": {
+     "11": {
+      "para": 1,
+      "quote": "land that used to be a car park"
+     },
+     "12": {
+      "para": 2,
+      "quote": "mainly because we've been featured on a local radio programme this week"
+     },
+     "13": {
+      "para": 3,
+      "quote": "What we really want is to recruit new members"
+     },
+     "14": {
+      "para": 4,
+      "quote": "the person to contact is Dev"
+     },
+     "15": {
+      "para": 5,
+      "quote": "handing out maps and information leaflets"
+     },
+     "16": {
+      "para": 6,
+      "quote": "we need the greenhouse for the seed swap"
+     },
+     "17": {
+      "para": 7,
+      "quote": "we'll have the bee-keeping display by the pond"
+     },
+     "18": {
+      "para": 8,
+      "quote": "in the barn we'll be running the children's craft activities instead"
+     },
+     "19": {
+      "para": 9,
+      "quote": "The orchard will have the tool demonstrations."
+     },
+     "20": {
+      "para": 10,
+      "quote": "at the herb beds we'll have the cake stall"
+     }
+    }
+   }
+  },
+  {
+   "skill": "listening",
+   "part": 3,
+   "published": true,
+   "data": {
+    "title": "A project on food waste",
+    "intro": "You will hear two students, James and Anna, discussing their project on food waste in the university canteen.",
+    "script": [
+     {
+      "speaker": "JAMES",
+      "text": "Hi Anna. Have you got a few minutes to go over the food waste project before we see Dr Lewis on Thursday?"
+     },
+     {
+      "speaker": "ANNA",
+      "text": "Sure. I've been looking at the results from our first survey, and honestly, I don't think we can use much of it."
+     },
+     {
+      "speaker": "JAMES",
+      "text": "Really? I thought the response was quite good."
+     },
+     {
+      "speaker": "ANNA",
+      "text": "Well, we sent it to two thousand students and only ninety-three replied, so that's less than five per cent. That's not enough to say anything about the university as a whole."
+     },
+     {
+      "speaker": "JAMES",
+      "text": "True. I suppose the length wasn't the problem, though. It only took about four minutes to complete."
+     },
+     {
+      "speaker": "ANNA",
+      "text": "No, the length was fine. But looking at the answers, a lot of people clearly misunderstood the question about portion sizes. Some thought we meant the amount they eat at home, not in the canteen. So the wording wasn't clear enough."
+     },
+     {
+      "speaker": "JAMES",
+      "text": "OK, so instead of relying on what people say they waste, we should measure it directly."
+     },
+     {
+      "speaker": "ANNA",
+      "text": "That's what I was thinking. We could ask the kitchen staff to estimate it, but they're so busy I doubt it'd be accurate."
+     },
+     {
+      "speaker": "JAMES",
+      "text": "What about taking photos of the trays when they come back?"
+     },
+     {
+      "speaker": "ANNA",
+      "text": "That's been done in some studies, but it takes ages to analyse the pictures. I'd rather we simply weighed whatever's left on the plates at the end of each meal. We'd just need some scales and a couple of bins."
+     },
+     {
+      "speaker": "JAMES",
+      "text": "Agreed. I spoke to the canteen manager, Mrs Okafor, about it last week, actually."
+     },
+     {
+      "speaker": "ANNA",
+      "text": "Was she happy for us to do it?"
+     },
+     {
+      "speaker": "JAMES",
+      "text": "Mostly. I expected her to worry about hygiene, but she said that as long as we wear gloves it's fine. What she was really anxious about was her staff having to do more work when they're already stretched. So I promised her we'd do all the sorting and weighing ourselves."
+     },
+     {
+      "speaker": "ANNA",
+      "text": "That seems fair. Did you manage to do the trial week?"
+     },
+     {
+      "speaker": "JAMES",
+      "text": "Yes, I did five days with Leo. We measured breakfast, lunch and dinner. I'd assumed lunch would be the worst, because it's the busiest meal, but in fact there was far more left over at dinner, almost twice as much per person."
+     },
+     {
+      "speaker": "ANNA",
+      "text": "Interesting. Why do you think that is?"
+     },
+     {
+      "speaker": "JAMES",
+      "text": "Probably because the portions are bigger in the evening. I'd expected lots of vegetables to be left, but that actually wasn't too bad. What really surprised me was the bread. Nearly every student takes two rolls, and more than half of them go straight in the bin, untouched."
+     },
+     {
+      "speaker": "ANNA",
+      "text": "Wow. OK, so let's think about the recommendations for the report. One idea I read about was using smaller plates, so people take less."
+     },
+     {
+      "speaker": "JAMES",
+      "text": "I've seen that too, but the studies I found were all in restaurants, not canteens. I'm not sure it would work in the same way here. We'd need to find out more before we recommend it."
+     },
+     {
+      "speaker": "ANNA",
+      "text": "Fair enough. What about getting rid of trays? Apparently when people have to carry their plates in their hands, they take less."
+     },
+     {
+      "speaker": "JAMES",
+      "text": "There's quite a lot of research on that, and several universities have done it successfully. I think we can definitely put that in."
+     },
+     {
+      "speaker": "ANNA",
+      "text": "And letting students ask for a small or a large portion?"
+     },
+     {
+      "speaker": "JAMES",
+      "text": "That's simple and it costs nothing. Mrs Okafor even suggested it herself. Let's include it."
+     },
+     {
+      "speaker": "ANNA",
+      "text": "The last one was charging people by the weight of the food they take."
+     },
+     {
+      "speaker": "JAMES",
+      "text": "Hmm. I think that would be really unpopular, and students on meal plans have already paid in advance. I don't think we should suggest it at all."
+     },
+     {
+      "speaker": "ANNA",
+      "text": "OK. I'll start writing up the method section tonight, then."
+     }
+    ],
+    "groups": [
+     {
+      "type": "multi",
+      "from": 21,
+      "to": 22,
+      "instructions": "Choose TWO letters, A–E.",
+      "prompt": "Which TWO problems did the students find with their first survey?",
+      "options": [
+       {
+        "key": "A",
+        "text": "Too few people answered it."
+       },
+       {
+        "key": "B",
+        "text": "One of the questions was unclear."
+       },
+       {
+        "key": "C",
+        "text": "It took too long to complete."
+       },
+       {
+        "key": "D",
+        "text": "It was only sent to staff."
+       },
+       {
+        "key": "E",
+        "text": "Some of the results were lost."
+       }
+      ]
+     },
+     {
+      "type": "mcq",
+      "from": 23,
+      "to": 26,
+      "instructions": "Choose the correct letter, A, B or C.",
+      "items": [
+       {
+        "n": 23,
+        "text": "How do the students decide to measure food waste?",
+        "options": [
+         {
+          "key": "A",
+          "text": "by asking kitchen staff for estimates"
+         },
+         {
+          "key": "B",
+          "text": "by weighing food left on plates"
+         },
+         {
+          "key": "C",
+          "text": "by photographing trays"
+         }
+        ]
+       },
+       {
+        "n": 24,
+        "text": "The canteen manager was mainly concerned about",
+        "options": [
+         {
+          "key": "A",
+          "text": "hygiene."
+         },
+         {
+          "key": "B",
+          "text": "the cost of the project."
+         },
+         {
+          "key": "C",
+          "text": "extra work for her staff."
+         }
+        ]
+       },
+       {
+        "n": 25,
+        "text": "During the trial week, the most food per person was wasted at",
+        "options": [
+         {
+          "key": "A",
+          "text": "breakfast."
+         },
+         {
+          "key": "B",
+          "text": "lunch."
+         },
+         {
+          "key": "C",
+          "text": "dinner."
+         }
+        ]
+       },
+       {
+        "n": 26,
+        "text": "What surprised James most?",
+        "options": [
+         {
+          "key": "A",
+          "text": "the amount of bread that was thrown away"
+         },
+         {
+          "key": "B",
+          "text": "the number of vegetables left on plates"
+         },
+         {
+          "key": "C",
+          "text": "the size of the evening portions"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "match",
+      "from": 27,
+      "to": 30,
+      "instructions": "What do the students decide about each recommendation?\nChoose the correct letter, A, B or C, next to Questions 27–30.",
+      "optionsTitle": "Decision",
+      "options": [
+       {
+        "key": "A",
+        "text": "include it in the report"
+       },
+       {
+        "key": "B",
+        "text": "find more evidence first"
+       },
+       {
+        "key": "C",
+        "text": "do not recommend it"
+       }
+      ],
+      "items": [
+       {
+        "n": 27,
+        "text": "using smaller plates"
+       },
+       {
+        "n": 28,
+        "text": "removing trays"
+       },
+       {
+        "n": 29,
+        "text": "offering a choice of portion size"
+       },
+       {
+        "n": 30,
+        "text": "charging by weight"
+       }
+      ]
+     }
+    ],
+    "answers": {
+     "21": [
+      "A"
+     ],
+     "22": [
+      "B"
+     ],
+     "23": [
+      "B"
+     ],
+     "24": [
+      "C"
+     ],
+     "25": [
+      "C"
+     ],
+     "26": [
+      "A"
+     ],
+     "27": [
+      "B"
+     ],
+     "28": [
+      "A"
+     ],
+     "29": [
+      "A"
+     ],
+     "30": [
+      "C"
+     ]
+    },
+    "guide": {
+     "21": {
+      "para": 3,
+      "quote": "only ninety-three replied"
+     },
+     "22": {
+      "para": 5,
+      "quote": "So the wording wasn't clear enough."
+     },
+     "23": {
+      "para": 9,
+      "quote": "I'd rather we simply weighed whatever's left on the plates"
+     },
+     "24": {
+      "para": 12,
+      "quote": "What she was really anxious about was her staff having to do more work"
+     },
+     "25": {
+      "para": 14,
+      "quote": "there was far more left over at dinner"
+     },
+     "26": {
+      "para": 16,
+      "quote": "What really surprised me was the bread."
+     },
+     "27": {
+      "para": 18,
+      "quote": "We'd need to find out more before we recommend it."
+     },
+     "28": {
+      "para": 20,
+      "quote": "I think we can definitely put that in."
+     },
+     "29": {
+      "para": 22,
+      "quote": "Let's include it."
+     },
+     "30": {
+      "para": 24,
+      "quote": "I don't think we should suggest it at all."
+     }
+    }
+   }
+  },
+  {
+   "skill": "listening",
+   "part": 4,
+   "published": true,
+   "data": {
+    "title": "Urban heat islands",
+    "intro": "You will hear part of a lecture about why cities are warmer than the countryside around them.",
+    "script": [
+     {
+      "speaker": "LECTURER",
+      "text": "Good afternoon. Today I want to look at something that affects almost every large city in the world: the urban heat island. Put simply, this is the tendency for cities to be noticeably warmer than the countryside around them. On a calm summer evening, the centre of a large city can be as much as ten degrees Celsius warmer than nearby farmland."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "So what causes it? The first factor is the materials that cities are made of. Asphalt roads and dark roofs absorb a great deal of the sun's energy during the day. That in itself isn't surprising. The important point is that they release this heat slowly, so the difference between city and countryside is actually greatest at night, rather than in the afternoon, as many people assume."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "Second, the shape of the city matters. Tall buildings close together create what are sometimes called urban canyons. These trap heat between their walls, and they also reduce the wind, which would otherwise carry warm air away from the streets."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "A third factor is the lack of vegetation. Plants cool their surroundings by releasing moisture through their leaves, which then evaporates, a little like sweating. In a city where most of the ground is covered by concrete, this natural cooling largely disappears."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "And finally, cities produce heat directly. Vehicles, factories and, ironically, air-conditioning units all give off what's known as waste heat. In some very dense cities, this can add a degree or two to local temperatures in winter."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "Now, why does this matter? The most serious effect is on health. During heatwaves, death rates in cities rise sharply, and the people most at risk are the elderly, particularly those who live alone and may not notice that they are becoming dehydrated. Young children are also vulnerable, but to a lesser extent."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "There's also an economic cost. Higher temperatures increase the demand for electricity, mostly because more people switch on air conditioners and fans. This puts pressure on power networks at exactly the time when they're most likely to fail."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "Less obviously, heat islands affect wildlife beyond the city. When rain falls on hot roads and roofs, the water warms up before it drains away, and this warm water can then flow into rivers, where sudden rises in temperature are harmful to fish."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "So what can be done? One of the cheapest solutions is the so-called cool roof. Roofs are painted white or covered with a reflective material, so that they reflect sunlight rather than absorbing it. In some trials, this has reduced the temperature of the roof surface by more than twenty degrees."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "Green roofs, which are covered with plants, are more expensive to install, but they have additional benefits. As well as cooling the building, they absorb rainwater, which helps to reduce flooding after heavy storms, and they provide habitats for insects and birds."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "Finally, and perhaps most effectively, cities can plant more trees along their streets. Trees provide shade for pedestrians and buildings, and a mature tree can release hundreds of litres of water vapour on a hot day. Several cities now have targets to increase their tree cover significantly over the next few decades."
+     },
+     {
+      "speaker": "LECTURER",
+      "text": "In the next lecture, we'll look at some of those cities in more detail, and at how successful their plans have been so far."
+     }
+    ],
+    "groups": [
+     {
+      "type": "gap",
+      "from": 31,
+      "to": 40,
+      "instructions": "Complete the notes below.\nWrite ONE WORD ONLY for each answer.",
+      "title": "Urban heat islands",
+      "template": "# Causes\n- Dark roads and roofs absorb heat by day; the difference from the countryside is greatest at [[31]]\n- Tall buildings trap heat and reduce the [[32]]\n- Few plants, so little cooling from the release of [[33]] through leaves\n- Vehicles, factories and air conditioners produce [[34]] heat\n# Effects\n- Higher death rates in heatwaves, especially among the [[35]]\n- Greater demand for [[36]]\n- Warm water from streets can harm fish in [[37]]\n# Solutions\n- Cool roofs: white or reflective surfaces reflect [[38]]\n- Green roofs absorb rainwater and help to reduce [[39]]\n- Planting [[40]] along streets gives shade"
+     }
+    ],
+    "answers": {
+     "31": [
+      "night"
+     ],
+     "32": [
+      "wind"
+     ],
+     "33": [
+      "moisture"
+     ],
+     "34": [
+      "waste"
+     ],
+     "35": [
+      "elderly"
+     ],
+     "36": [
+      "electricity"
+     ],
+     "37": [
+      "rivers"
+     ],
+     "38": [
+      "sunlight"
+     ],
+     "39": [
+      "flooding"
+     ],
+     "40": [
+      "trees"
+     ]
+    },
+    "guide": {
+     "31": {
+      "para": 1,
+      "quote": "greatest at night"
+     },
+     "32": {
+      "para": 2,
+      "quote": "they also reduce the wind"
+     },
+     "33": {
+      "para": 3,
+      "quote": "releasing moisture through their leaves"
+     },
+     "34": {
+      "para": 4,
+      "quote": "what's known as waste heat"
+     },
+     "35": {
+      "para": 5,
+      "quote": "the people most at risk are the elderly"
+     },
+     "36": {
+      "para": 6,
+      "quote": "increase the demand for electricity"
+     },
+     "37": {
+      "para": 7,
+      "quote": "flow into rivers"
+     },
+     "38": {
+      "para": 8,
+      "quote": "so that they reflect sunlight rather than absorbing it"
+     },
+     "39": {
+      "para": 9,
+      "quote": "which helps to reduce flooding after heavy storms"
+     },
+     "40": {
+      "para": 10,
+      "quote": "cities can plant more trees along their streets"
+     }
+    }
+   }
+  },
+  {
+   "skill": "reading",
+   "part": 1,
+   "published": true,
+   "data": {
+    "title": "Bringing back the dark",
+    "intro": "You should spend about 20 minutes on Questions 1–13, which are based on Reading Passage 1 below.",
+    "paragraphs": [
+     {
+      "label": "A",
+      "text": "For most of human history, the night sky was one of the few things that every person on Earth shared. Anyone who looked up on a clear night could see thousands of stars and the pale band of the Milky Way stretching from one horizon to the other. Today, that experience has become surprisingly rare. A study published in 2016 estimated that more than a third of the world's population, and nearly 80 per cent of people in North America, can no longer see the Milky Way from where they live. The cause is not air pollution or cloud, but artificial light: the glow from streetlights, car parks, advertising screens and homes that spills upwards and is scattered by particles in the atmosphere."
+     },
+     {
+      "label": "B",
+      "text": "Astronomers were the first to complain. As early as the 1970s, observatories near growing cities found that their telescopes were becoming less useful each year, and several were forced to move to remote mountain tops. But the effects of light pollution go far beyond astronomy. Biologists now recognise that artificial light at night disrupts the behaviour of a wide range of animals. Sea turtle hatchlings, which find the ocean by heading towards the brightest horizon, are drawn inland towards hotels and roads. Migrating birds that navigate partly by the stars can become disoriented around brightly lit buildings, and very large numbers die each year in collisions. Insects are perhaps the worst affected: a single streetlight can attract moths from hundreds of metres away, and many of them circle it until they die of exhaustion or are eaten."
+     },
+     {
+      "label": "C",
+      "text": "There are also concerns about human health. Our bodies follow a daily rhythm controlled partly by a hormone called melatonin, which is produced when it gets dark and helps to regulate sleep. Exposure to bright light in the evening, particularly light at the blue end of the spectrum, reduces melatonin production. Researchers have linked poor sleep to a number of health problems, although it has proved difficult to show that outdoor lighting, as opposed to screens and indoor lights, plays a significant part."
+     },
+     {
+      "label": "D",
+      "text": "What makes light pollution unusual among environmental problems is how easily it can be reduced. Unlike plastic in the oceans or carbon dioxide in the air, light disappears the moment it is switched off. Much outdoor lighting is simply wasted: it shines sideways or upwards rather than onto the ground where it is needed. Fully shielded fittings, which direct all their light downwards, can cut sky glow considerably without making streets any darker for the people using them. Timers and motion sensors mean that lights in quiet areas need only come on when someone is actually there."
+     },
+     {
+      "label": "E",
+      "text": "The change to LED lighting over the past fifteen years has had mixed results. LEDs use far less electricity than the orange sodium lamps they replaced, and they are easier to aim precisely. However, many of the first LED streetlights produced a harsh, bluish-white light, which scatters more in the atmosphere and has a stronger effect on wildlife. Because the new lights were so cheap to run, some councils also installed more of them, so that total light output actually increased in many places. More recent 'warm white' LEDs reduce the problem, and some towns have chosen amber lights near nature reserves."
+     },
+     {
+      "label": "F",
+      "text": "A growing number of places are now taking deliberate action to protect their night skies. The International Dark-Sky Association, founded in 1988, certifies parks, reserves and communities that meet strict standards for outdoor lighting. The first reserves were mostly in thinly populated areas, but towns have since joined too. In these communities, residents are encouraged to replace old fittings, and new buildings must follow lighting rules. Some have found that dark skies bring economic benefits: astro-tourism, in which visitors travel to look at the stars, now supports hotels and guides in regions that had few other attractions in winter."
+     },
+     {
+      "label": "G",
+      "text": "Not everyone welcomes darker streets. Some residents worry that reduced lighting will lead to more crime or accidents. The evidence here is less clear than either side often claims. A large study in England and Wales, which compared areas where councils had switched off or dimmed streetlights at night with areas where they had not, found no increase in road accidents or crime. Supporters of dark skies argue that what matters is not how bright a street is, but whether the light falls where people need it, without the glare that can actually make it harder to see."
+     }
+    ],
+    "groups": [
+     {
+      "type": "tfng",
+      "from": 1,
+      "to": 6,
+      "instructions": "Do the following statements agree with the information given in Reading Passage 1?\nChoose TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.",
+      "items": [
+       {
+        "n": 1,
+        "text": "Most people in North America cannot see the Milky Way from where they live."
+       },
+       {
+        "n": 2,
+        "text": "Some observatories moved to new locations because of light from nearby cities."
+       },
+       {
+        "n": 3,
+        "text": "Young sea turtles find the sea by moving towards the darkest part of the horizon."
+       },
+       {
+        "n": 4,
+        "text": "Scientists have shown that outdoor lighting is the main cause of poor sleep."
+       },
+       {
+        "n": 5,
+        "text": "LED streetlights cost more to buy than sodium lamps."
+       },
+       {
+        "n": 6,
+        "text": "The International Dark-Sky Association was set up by a group of astronomers."
+       }
+      ]
+     },
+     {
+      "type": "gap",
+      "from": 7,
+      "to": 13,
+      "instructions": "Complete the notes below.\nChoose ONE WORD ONLY from the passage for each answer.",
+      "title": "Reducing light pollution",
+      "template": "# Simple solutions\n- Light pollution ends as soon as lights are [[7]] off\n- Shielded fittings send all their light [[8]]\n- [[9]] sensors mean lights are only on when people are present\n# LED lighting\n- Uses much less [[10]] than sodium lamps\n- Early LEDs had a bluish light that is more harmful to [[11]]\n- Some towns use [[12]] lights near nature reserves\n# Concerns about darker streets\n- A study in England and Wales found no rise in crime or road [[13]]"
+     }
+    ],
+    "answers": {
+     "1": [
+      "TRUE"
+     ],
+     "2": [
+      "TRUE"
+     ],
+     "3": [
+      "FALSE"
+     ],
+     "4": [
+      "FALSE"
+     ],
+     "5": [
+      "NOT GIVEN"
+     ],
+     "6": [
+      "NOT GIVEN"
+     ],
+     "7": [
+      "switched"
+     ],
+     "8": [
+      "downwards",
+      "downward"
+     ],
+     "9": [
+      "motion"
+     ],
+     "10": [
+      "electricity"
+     ],
+     "11": [
+      "wildlife"
+     ],
+     "12": [
+      "amber"
+     ],
+     "13": [
+      "accidents"
+     ]
+    },
+    "guide": {
+     "1": {
+      "para": 0,
+      "quote": "nearly 80 per cent of people in North America, can no longer see the Milky Way"
+     },
+     "2": {
+      "para": 1,
+      "quote": "several were forced to move to remote mountain tops"
+     },
+     "3": {
+      "para": 1,
+      "quote": "heading towards the brightest horizon"
+     },
+     "4": {
+      "para": 2,
+      "quote": "it has proved difficult to show that outdoor lighting, as opposed to screens and indoor lights, plays a significant part"
+     },
+     "5": {
+      "para": 4,
+      "quote": "Because the new lights were so cheap to run"
+     },
+     "6": {
+      "para": 5,
+      "quote": "founded in 1988"
+     },
+     "7": {
+      "para": 3,
+      "quote": "light disappears the moment it is switched off"
+     },
+     "8": {
+      "para": 3,
+      "quote": "which direct all their light downwards"
+     },
+     "9": {
+      "para": 3,
+      "quote": "Timers and motion sensors"
+     },
+     "10": {
+      "para": 4,
+      "quote": "LEDs use far less electricity"
+     },
+     "11": {
+      "para": 4,
+      "quote": "has a stronger effect on wildlife"
+     },
+     "12": {
+      "para": 4,
+      "quote": "some towns have chosen amber lights near nature reserves"
+     },
+     "13": {
+      "para": 6,
+      "quote": "found no increase in road accidents or crime"
+     }
+    },
+    "vocab": [
+     {
+      "word": "disoriented",
+      "definition": "confused about where you are or which direction to go"
+     },
+     {
+      "word": "exhaustion",
+      "definition": "extreme tiredness"
+     },
+     {
+      "word": "spectrum",
+      "definition": "the full range of colours that light can be split into"
+     },
+     {
+      "word": "shielded",
+      "definition": "covered so that something is blocked or directed in one way"
+     },
+     {
+      "word": "certifies",
+      "definition": "officially states that something meets a standard"
+     },
+     {
+      "word": "glare",
+      "definition": "very bright, unpleasant light that makes it hard to see"
+     }
+    ]
+   }
+  },
+  {
+   "skill": "reading",
+   "part": 2,
+   "published": true,
+   "data": {
+    "title": "Lessons from the termite mound",
+    "intro": "You should spend about 20 minutes on Questions 14–26, which are based on Reading Passage 2 below.",
+    "paragraphs": [
+     {
+      "label": "A",
+      "text": "In the dry grasslands of southern Africa, some species of termite build mounds that rise more than two metres above the ground. These structures, made from soil mixed with saliva, look solid and lifeless from the outside. Inside, however, millions of insects live in a nest that must be kept within narrow limits of temperature and humidity, even though outside temperatures may swing from near freezing at night to above 40°C in the afternoon. For several decades, engineers and architects have looked at these mounds as a model for buildings that could stay comfortable without expensive air-conditioning."
+     },
+     {
+      "label": "B",
+      "text": "The termites' need for stable conditions has a surprising cause: they are farmers. Deep inside the nest, the insects cultivate a fungus on beds of chewed plant material. The fungus breaks down tough plant fibres that the termites cannot digest themselves, and the termites then feed on the result. The fungus, however, is demanding. It grows best at about 30°C, and it needs a steady supply of fresh air, because the colony as a whole uses large amounts of oxygen and produces carbon dioxide, much as a large mammal would."
+     },
+     {
+      "label": "C",
+      "text": "Early studies, carried out in the 1960s, suggested a simple explanation for how the mounds stay ventilated. Warm air produced by the colony, it was thought, rose up a large central chimney and escaped through openings near the top, drawing cooler, fresh air in at the base. This idea, known as the 'stack effect', is the same principle that makes smoke rise up a chimney at home. It was elegant and widely repeated in textbooks. When researchers later measured the airflow inside mounds directly, however, they found that it did not work this way. Many mounds have no openings at all at the top, and the air inside moved far less predictably than the theory required."
+     },
+     {
+      "label": "D",
+      "text": "More recent research by a team led by the physiologist Scott Turner has proposed a different model. According to this view, the mound works less like a chimney and more like a lung. Its walls are full of tiny pores, through which gases can pass slowly. Changes in wind speed and direction outside push and pull air through these pores in small, irregular movements. Rather than a steady flow, the mound relies on constant mixing, which allows oxygen in and carbon dioxide out. Later studies added that the daily heating and cooling of the mound's outer channels also moves air, causing it to rise during the day and sink at night."
+     },
+     {
+      "label": "E",
+      "text": "Whichever model is correct, the termite mound has already influenced real buildings. The best-known example is the Eastgate Centre, an office and shopping complex in Harare, Zimbabwe, which opened in 1996. Its architect, Mick Pearce, designed it to be cooled largely by natural ventilation. Thick concrete walls absorb heat during the day and release it at night, when fans draw cool night air through the building and out through chimneys on the roof. The building is reported to use far less energy for heating and cooling than a conventional building of similar size, and the money saved on air-conditioning equipment allowed the owners to charge lower rents."
+     },
+     {
+      "label": "F",
+      "text": "Critics point out that the Eastgate Centre is, ironically, based on the old 'stack effect' model of termite mounds, which biologists have since rejected. In practice, much of what makes the building work, such as heavy walls that store heat, cool night air and tall chimneys, had been used in traditional architecture in hot countries long before anyone studied termites. Pearce himself has described the termites as an inspiration rather than a blueprint. What matters, his supporters argue, is that the design encouraged engineers to think of buildings as systems that interact with their surroundings, rather than as sealed boxes to be cooled by machines."
+     },
+     {
+      "label": "G",
+      "text": "This approach, often called biomimicry, has spread well beyond architecture. Designers have studied the structure of bird bones to make lighter aircraft parts and copied the surface of shark skin to reduce drag on ships. The termite mound remains one of the most frequently cited examples, perhaps because it shows both the promise and the difficulty of learning from nature. Living systems are rarely as simple as they first appear, and understanding them properly may take many years of patient measurement. Yet the questions they raise can lead engineers in useful directions, even when the first answers turn out to be wrong."
+     }
+    ],
+    "groups": [
+     {
+      "type": "match",
+      "from": 14,
+      "to": 18,
+      "instructions": "Reading Passage 2 has seven paragraphs, A–G.\nChoose the correct heading for paragraphs B–F from the list of headings below.",
+      "optionsTitle": "List of Headings",
+      "options": [
+       {
+        "key": "i",
+        "text": "A theory that did not survive testing"
+       },
+       {
+        "key": "ii",
+        "text": "Why the insects need a controlled climate"
+       },
+       {
+        "key": "iii",
+        "text": "A building that saves energy"
+       },
+       {
+        "key": "iv",
+        "text": "The high cost of copying nature"
+       },
+       {
+        "key": "v",
+        "text": "Breathing rather than flowing"
+       },
+       {
+        "key": "vi",
+        "text": "Old ideas in a new form"
+       },
+       {
+        "key": "vii",
+        "text": "Dangers faced by the termite colony"
+       },
+       {
+        "key": "viii",
+        "text": "How termites choose where to build"
+       }
+      ],
+      "items": [
+       {
+        "n": 14,
+        "text": "Paragraph B"
+       },
+       {
+        "n": 15,
+        "text": "Paragraph C"
+       },
+       {
+        "n": 16,
+        "text": "Paragraph D"
+       },
+       {
+        "n": 17,
+        "text": "Paragraph E"
+       },
+       {
+        "n": 18,
+        "text": "Paragraph F"
+       }
+      ]
+     },
+     {
+      "type": "mcq",
+      "from": 19,
+      "to": 22,
+      "instructions": "Choose the correct letter, A, B, C or D.",
+      "items": [
+       {
+        "n": 19,
+        "text": "What does the fungus in the termite nest do?",
+        "options": [
+         {
+          "key": "A",
+          "text": "It keeps the nest warm at night."
+         },
+         {
+          "key": "B",
+          "text": "It breaks down plant material for the termites."
+         },
+         {
+          "key": "C",
+          "text": "It removes carbon dioxide from the air."
+         },
+         {
+          "key": "D",
+          "text": "It protects the nest from other insects."
+         }
+        ]
+       },
+       {
+        "n": 20,
+        "text": "When researchers measured the airflow inside mounds, they found that",
+        "options": [
+         {
+          "key": "A",
+          "text": "air rose in a steady stream."
+         },
+         {
+          "key": "B",
+          "text": "the central chimney was too narrow."
+         },
+         {
+          "key": "C",
+          "text": "many mounds had no openings at the top."
+         },
+         {
+          "key": "D",
+          "text": "fresh air only entered at night."
+         }
+        ]
+       },
+       {
+        "n": 21,
+        "text": "In Turner's model, air moves through the mound mainly because of",
+        "options": [
+         {
+          "key": "A",
+          "text": "heat produced by the termites."
+         },
+         {
+          "key": "B",
+          "text": "changes in the wind outside."
+         },
+         {
+          "key": "C",
+          "text": "the movement of the insects."
+         },
+         {
+          "key": "D",
+          "text": "a large opening at the base."
+         }
+        ]
+       },
+       {
+        "n": 22,
+        "text": "The owners of the Eastgate Centre could charge lower rents because",
+        "options": [
+         {
+          "key": "A",
+          "text": "the government paid part of the building costs."
+         },
+         {
+          "key": "B",
+          "text": "the building was smaller than usual."
+         },
+         {
+          "key": "C",
+          "text": "they spent less on air-conditioning equipment."
+         },
+         {
+          "key": "D",
+          "text": "the building used cheap materials."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "gap",
+      "from": 23,
+      "to": 26,
+      "instructions": "Complete the summary below.\nChoose ONE WORD ONLY from the passage for each answer.",
+      "title": "The Eastgate Centre",
+      "template": "The Eastgate Centre relies on thick concrete walls, which absorb [[23]] during the day. At night, fans pull cool air through the building, and it leaves through [[24]] on the roof. Critics note that the design follows the 'stack effect' model, which [[25]] no longer accept. Supporters say it showed engineers how to treat buildings as [[26]] that interact with their surroundings."
+     }
+    ],
+    "answers": {
+     "14": [
+      "ii"
+     ],
+     "15": [
+      "i"
+     ],
+     "16": [
+      "v"
+     ],
+     "17": [
+      "iii"
+     ],
+     "18": [
+      "vi"
+     ],
+     "19": [
+      "B"
+     ],
+     "20": [
+      "C"
+     ],
+     "21": [
+      "B"
+     ],
+     "22": [
+      "C"
+     ],
+     "23": [
+      "heat"
+     ],
+     "24": [
+      "chimneys"
+     ],
+     "25": [
+      "biologists"
+     ],
+     "26": [
+      "systems"
+     ]
+    },
+    "guide": {
+     "14": {
+      "para": 1,
+      "quote": "The termites' need for stable conditions has a surprising cause"
+     },
+     "15": {
+      "para": 2,
+      "quote": "they found that it did not work this way"
+     },
+     "16": {
+      "para": 3,
+      "quote": "the mound works less like a chimney and more like a lung"
+     },
+     "17": {
+      "para": 4,
+      "quote": "use far less energy for heating and cooling"
+     },
+     "18": {
+      "para": 5,
+      "quote": "had been used in traditional architecture in hot countries long before anyone studied termites"
+     },
+     "19": {
+      "para": 1,
+      "quote": "The fungus breaks down tough plant fibres that the termites cannot digest themselves"
+     },
+     "20": {
+      "para": 2,
+      "quote": "Many mounds have no openings at all at the top"
+     },
+     "21": {
+      "para": 3,
+      "quote": "Changes in wind speed and direction outside push and pull air through these pores"
+     },
+     "22": {
+      "para": 4,
+      "quote": "the money saved on air-conditioning equipment allowed the owners to charge lower rents"
+     },
+     "23": {
+      "para": 4,
+      "quote": "Thick concrete walls absorb heat during the day"
+     },
+     "24": {
+      "para": 4,
+      "quote": "out through chimneys on the roof"
+     },
+     "25": {
+      "para": 5,
+      "quote": "which biologists have since rejected"
+     },
+     "26": {
+      "para": 5,
+      "quote": "think of buildings as systems that interact with their surroundings"
+     }
+    },
+    "vocab": [
+     {
+      "word": "cultivate",
+      "definition": "to grow plants or crops"
+     },
+     {
+      "word": "ventilated",
+      "definition": "supplied with fresh air"
+     },
+     {
+      "word": "pores",
+      "definition": "very small holes that air or liquid can pass through"
+     },
+     {
+      "word": "blueprint",
+      "definition": "a detailed plan that is followed exactly"
+     },
+     {
+      "word": "biomimicry",
+      "definition": "designing things by copying structures and processes found in nature"
+     },
+     {
+      "word": "drag",
+      "definition": "the force that slows something down as it moves through air or water"
+     }
+    ]
+   }
+  },
+  {
+   "skill": "reading",
+   "part": 3,
+   "published": true,
+   "data": {
+    "title": "Too much of a good thing?",
+    "intro": "You should spend about 20 minutes on Questions 27–40, which are based on Reading Passage 3 below.",
+    "paragraphs": [
+     {
+      "label": "",
+      "text": "It seems obvious that having more options is better than having fewer. If a shop offers fifty kinds of jam instead of five, customers who know exactly what they want are more likely to find it, and those who are unsure can explore. Economists have traditionally assumed that, for a rational person, an extra option can never make things worse: at worst, it can simply be ignored. Over the past twenty-five years, however, a series of psychological studies has challenged this assumption, suggesting that in some circumstances more choice can leave people less satisfied, or even unwilling to choose at all."
+     },
+     {
+      "label": "",
+      "text": "The most famous of these studies was carried out in 2000 by Sheena Iyengar and Mark Lepper. In a supermarket in California, they set up a tasting stall offering either six or twenty-four varieties of jam. The larger display attracted more shoppers to stop, but only about 3 per cent of those who saw it went on to buy a jar, compared with around 30 per cent of those who saw the smaller selection. In a second experiment, students who were offered a choice of six essay topics for extra credit were more likely to complete the work, and wrote better essays, than those who were offered thirty."
+     },
+     {
+      "label": "",
+      "text": "These findings were popularised by the psychologist Barry Schwartz, whose book The Paradox of Choice argued that the explosion of options in modern life was making people anxious and unhappy. Schwartz distinguished between two kinds of decision-maker. 'Maximisers' try to find the best possible option and feel they must examine every alternative, while 'satisficers' are happy to settle for something that meets their standards. According to Schwartz, maximisers often make objectively better choices, but they tend to feel worse about them, because they keep wondering whether something better was available."
+     },
+     {
+      "label": "",
+      "text": "In my view, the idea that we are overwhelmed by choice has been accepted rather too readily. When Benjamin Scheibehenne and his colleagues tried to repeat a number of choice-overload experiments, they often failed to find the effect. In 2010 they combined the results of fifty studies and concluded that, on average, the size of the effect was close to zero. Some studies found that more choice reduced satisfaction, but others found the opposite, and many found no difference at all."
+     },
+     {
+      "label": "",
+      "text": "This does not mean that choice overload is imaginary. A later analysis by Alexander Chernev and his co-authors suggested that the effect appears only under particular conditions. People are more likely to struggle when the options are hard to compare, when they have no clear preference to start with, when the decision feels difficult or important, and when they expect to have to justify their choice to others. At a tasting stall full of unfamiliar jams, several of these conditions may apply; when buying a familiar brand of toothpaste, few of them do."
+     },
+     {
+      "label": "",
+      "text": "For businesses and governments, the practical lessons are more subtle than simply 'offer less'. Organising options into clear categories, as many online shops do, can make a large range easier to manage. Recommendations and sensible defaults also help. When some companies began automatically enrolling employees in pension plans, while allowing them to opt out, participation rose dramatically, even though nobody's choices had been removed. The economist Richard Thaler, who has written widely about such 'nudges', argues that the way options are presented can matter as much as how many there are."
+     },
+     {
+      "label": "",
+      "text": "Perhaps the most useful conclusion is a personal one. Many decisions do not deserve the effort we put into them, and it can be a relief to accept a good option rather than search endlessly for a perfect one. On important matters, however, I would not want to give up the freedom to choose simply because choosing is sometimes hard. A world with fewer options might feel calmer, but it would also be one in which many people could not find what they actually need."
+     }
+    ],
+    "groups": [
+     {
+      "type": "ynng",
+      "from": 27,
+      "to": 31,
+      "instructions": "Do the following statements agree with the claims of the writer in Reading Passage 3?\nChoose YES if the statement agrees with the claims of the writer, NO if the statement contradicts the claims of the writer, or NOT GIVEN if it is impossible to say what the writer thinks about this.",
+      "items": [
+       {
+        "n": 27,
+        "text": "The idea that people are overwhelmed by choice has been accepted too quickly."
+       },
+       {
+        "n": 28,
+        "text": "Schwartz's book was based mainly on experiments he carried out himself."
+       },
+       {
+        "n": 29,
+        "text": "Maximisers usually make worse decisions than satisficers."
+       },
+       {
+        "n": 30,
+        "text": "Businesses should reduce the number of products they offer."
+       },
+       {
+        "n": 31,
+        "text": "People should keep the freedom to make important choices even though choosing can be difficult."
+       }
+      ]
+     },
+     {
+      "type": "match",
+      "from": 32,
+      "to": 36,
+      "instructions": "Look at the following statements and the list of researchers below.\nMatch each statement with the correct researcher or researchers, A–E.",
+      "optionsTitle": "List of Researchers",
+      "options": [
+       {
+        "key": "A",
+        "text": "Iyengar and Lepper"
+       },
+       {
+        "key": "B",
+        "text": "Barry Schwartz"
+       },
+       {
+        "key": "C",
+        "text": "Benjamin Scheibehenne and colleagues"
+       },
+       {
+        "key": "D",
+        "text": "Alexander Chernev and co-authors"
+       },
+       {
+        "key": "E",
+        "text": "Richard Thaler"
+       }
+      ],
+      "items": [
+       {
+        "n": 32,
+        "text": "How choices are presented can be as important as how many there are."
+       },
+       {
+        "n": 33,
+        "text": "Choice overload only happens in certain situations."
+       },
+       {
+        "n": 34,
+        "text": "A smaller range of products led to more sales."
+       },
+       {
+        "n": 35,
+        "text": "When many studies were combined, more choice had almost no effect on average."
+       },
+       {
+        "n": 36,
+        "text": "People who look for the best option are often less happy with what they choose."
+       }
+      ]
+     },
+     {
+      "type": "mcq",
+      "from": 37,
+      "to": 40,
+      "instructions": "Choose the correct letter, A, B, C or D.",
+      "items": [
+       {
+        "n": 37,
+        "text": "In the jam study, the larger display",
+        "options": [
+         {
+          "key": "A",
+          "text": "sold more jam overall."
+         },
+         {
+          "key": "B",
+          "text": "made more shoppers stop at the stall."
+         },
+         {
+          "key": "C",
+          "text": "was preferred by regular customers."
+         },
+         {
+          "key": "D",
+          "text": "was removed after a few days."
+         }
+        ]
+       },
+       {
+        "n": 38,
+        "text": "Students who were offered fewer essay topics",
+        "options": [
+         {
+          "key": "A",
+          "text": "chose easier topics."
+         },
+         {
+          "key": "B",
+          "text": "wrote longer essays."
+         },
+         {
+          "key": "C",
+          "text": "were more likely to finish the task."
+         },
+         {
+          "key": "D",
+          "text": "asked for more time."
+         }
+        ]
+       },
+       {
+        "n": 39,
+        "text": "The writer mentions automatic enrolment in pension plans as an example of",
+        "options": [
+         {
+          "key": "A",
+          "text": "a policy that limits people's freedom."
+         },
+         {
+          "key": "B",
+          "text": "a way of increasing take-up without removing any options."
+         },
+         {
+          "key": "C",
+          "text": "a decision that employees later regretted."
+         },
+         {
+          "key": "D",
+          "text": "a government rule that businesses opposed."
+         }
+        ]
+       },
+       {
+        "n": 40,
+        "text": "What is the writer's main purpose in the passage?",
+        "options": [
+         {
+          "key": "A",
+          "text": "to prove that choice overload does not exist"
+         },
+         {
+          "key": "B",
+          "text": "to argue that people need more choice in their lives"
+         },
+         {
+          "key": "C",
+          "text": "to give a balanced view of research into choice"
+         },
+         {
+          "key": "D",
+          "text": "to explain how shops can increase their sales"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "answers": {
+     "27": [
+      "YES"
+     ],
+     "28": [
+      "NOT GIVEN"
+     ],
+     "29": [
+      "NO"
+     ],
+     "30": [
+      "NO"
+     ],
+     "31": [
+      "YES"
+     ],
+     "32": [
+      "E"
+     ],
+     "33": [
+      "D"
+     ],
+     "34": [
+      "A"
+     ],
+     "35": [
+      "C"
+     ],
+     "36": [
+      "B"
+     ],
+     "37": [
+      "B"
+     ],
+     "38": [
+      "C"
+     ],
+     "39": [
+      "B"
+     ],
+     "40": [
+      "C"
+     ]
+    },
+    "guide": {
+     "27": {
+      "para": 3,
+      "quote": "the idea that we are overwhelmed by choice has been accepted rather too readily"
+     },
+     "28": {
+      "para": 2,
+      "quote": "These findings were popularised by the psychologist Barry Schwartz"
+     },
+     "29": {
+      "para": 2,
+      "quote": "maximisers often make objectively better choices"
+     },
+     "30": {
+      "para": 5,
+      "quote": "the practical lessons are more subtle than simply 'offer less'"
+     },
+     "31": {
+      "para": 6,
+      "quote": "I would not want to give up the freedom to choose simply because choosing is sometimes hard"
+     },
+     "32": {
+      "para": 5,
+      "quote": "the way options are presented can matter as much as how many there are"
+     },
+     "33": {
+      "para": 4,
+      "quote": "the effect appears only under particular conditions"
+     },
+     "34": {
+      "para": 1,
+      "quote": "compared with around 30 per cent of those who saw the smaller selection"
+     },
+     "35": {
+      "para": 3,
+      "quote": "the size of the effect was close to zero"
+     },
+     "36": {
+      "para": 2,
+      "quote": "they tend to feel worse about them"
+     },
+     "37": {
+      "para": 1,
+      "quote": "The larger display attracted more shoppers to stop"
+     },
+     "38": {
+      "para": 1,
+      "quote": "were more likely to complete the work"
+     },
+     "39": {
+      "para": 5,
+      "quote": "participation rose dramatically, even though nobody's choices had been removed"
+     },
+     "40": {
+      "para": 4,
+      "quote": "This does not mean that choice overload is imaginary."
+     }
+    },
+    "vocab": [
+     {
+      "word": "rational",
+      "definition": "based on clear thinking and reason rather than feelings"
+     },
+     {
+      "word": "popularised",
+      "definition": "made known and liked by many people"
+     },
+     {
+      "word": "satisficers",
+      "definition": "people who choose the first option that is good enough"
+     },
+     {
+      "word": "overwhelmed",
+      "definition": "having so much of something that you cannot deal with it"
+     },
+     {
+      "word": "defaults",
+      "definition": "options that are chosen automatically unless you change them"
+     },
+     {
+      "word": "nudges",
+      "definition": "small changes that gently encourage people to make a particular choice"
+     }
+    ]
+   }
+  },
+  {
+   "skill": "writing",
+   "part": 1,
+   "published": true,
+   "data": {
+    "title": "Museum visitors",
+    "intro": "",
+    "writing": {
+     "prompt": "The graph below shows the number of visitors to three museums in a city between 2010 and 2020.",
+     "instructions": "Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+     "minWords": 150,
+     "minutes": 20,
+     "chart": {
+      "type": "line",
+      "title": "Visitors to three city museums, 2010–2020",
+      "unit": "thousand visitors",
+      "xLabel": "Year",
+      "categories": [
+       "2010",
+       "2012",
+       "2014",
+       "2016",
+       "2018",
+       "2020"
+      ],
+      "series": [
+       {
+        "name": "Science museum",
+        "values": [
+         420,
+         450,
+         510,
+         560,
+         600,
+         310
+        ]
+       },
+       {
+        "name": "Art gallery",
+        "values": [
+         350,
+         340,
+         320,
+         330,
+         360,
+         190
+        ]
+       },
+       {
+        "name": "History museum",
+        "values": [
+         180,
+         230,
+         300,
+         380,
+         470,
+         260
+        ]
+       }
+      ]
+     },
+     "sampleTitle": "Model answer",
+     "sampleBand": 8,
+     "sample": [
+      "The line graph compares the number of people who visited three museums in a city every two years between 2010 and 2020.",
+      "Overall, the science museum was the most popular attraction throughout the period, while the history museum saw the fastest growth. However, all three museums experienced a sharp fall in visitor numbers in the final year.",
+      "In 2010, the science museum attracted 420,000 visitors, compared with 350,000 for the art gallery and only 180,000 for the history museum. Over the next eight years, the figure for the science museum rose steadily to a peak of 600,000. The history museum grew even more quickly, reaching 470,000 in 2018, more than two and a half times its 2010 figure, and it overtook the art gallery in 2014.",
+      "The art gallery, by contrast, remained relatively stable. Its visitor numbers dipped slightly to 320,000 in 2014 before recovering to 360,000 in 2018.",
+      "Between 2018 and 2020, attendance dropped dramatically at all three museums. The science museum fell to 310,000 and the history museum to 260,000, while the art gallery recorded just 190,000 visitors, its lowest figure in the period."
+     ]
+    }
+   }
+  },
+  {
+   "skill": "writing",
+   "part": 2,
+   "published": true,
+   "data": {
+    "title": "The purpose of universities",
+    "intro": "",
+    "writing": {
+     "prompt": "Write about the following topic:\nSome people believe that the main purpose of a university education is to prepare students for employment. Others think that universities should give students access to knowledge for its own sake.\nDiscuss both these views and give your own opinion.",
+     "instructions": "Give reasons for your answer and include any relevant examples from your own knowledge or experience.",
+     "minWords": 250,
+     "minutes": 40,
+     "sampleTitle": "Model answer",
+     "sampleBand": 8,
+     "sample": [
+      "Universities today face pressure from students, parents and governments to show that their degrees lead to good jobs. While some people argue that this should be their main purpose, others believe that universities exist to pursue knowledge regardless of its practical value. In my view, the best universities do both, but employment should not be their only measure of success.",
+      "There are strong reasons to focus on employment. Higher education is expensive, and many students borrow large sums to pay for it, so it is reasonable for them to expect a degree to help them find work that allows them to repay that debt. Furthermore, every economy needs qualified professionals such as engineers, nurses and teachers, and universities are the main institutions that train them. A course that ignores the needs of employers may leave graduates with knowledge they cannot use.",
+      "On the other hand, a narrow focus on jobs has clear weaknesses. The labour market changes quickly, and skills that are in demand today may be out of date within a decade. Subjects such as philosophy, history or pure mathematics may not lead directly to a particular job, but they teach students to think critically, write clearly and solve unfamiliar problems, which are valuable in almost any career. Moreover, many important discoveries came from research that had no obvious practical purpose at the time it was carried out.",
+      "In my opinion, these two aims are not really in conflict. A good engineering degree can include the history and ethics of technology, just as a literature course can develop the communication skills that employers value. Universities should certainly help students to find work, but if they become nothing more than training centres, society will lose the curiosity and independent thinking that lead to real progress.",
+      "In conclusion, although preparing students for employment is an important responsibility, universities should continue to value knowledge for its own sake, because in the long run this benefits both individuals and the wider economy."
+     ]
+    }
+   }
+  },
+  {
+   "skill": "speaking",
+   "part": 1,
+   "published": true,
+   "data": {
+    "title": "Familiar topics",
+    "intro": "",
+    "speaking": {
+     "instructions": "The examiner asks you about yourself, your home, work or studies and other familiar topics.",
+     "topics": [
+      {
+       "title": "Work or studies",
+       "example": true,
+       "questions": [
+        "Do you work, or are you a student?",
+        "What do you enjoy most about your work or studies?",
+        "Is there anything you would like to change about it?"
+       ]
+      },
+      {
+       "title": "Walking",
+       "questions": [
+        "How often do you go for a walk?",
+        "Where do you usually like to walk?",
+        "Did you walk more when you were a child?",
+        "Do you think people walk less nowadays than in the past? Why?"
+       ]
+      },
+      {
+       "title": "Music",
+       "questions": [
+        "What kind of music do you enjoy listening to?",
+        "When do you usually listen to music?",
+        "Have you ever learned to play a musical instrument?",
+        "Is music an important part of celebrations in your country?"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "skill": "speaking",
+   "part": 2,
+   "published": true,
+   "data": {
+    "title": "A skill you learned",
+    "intro": "",
+    "speaking": {
+     "instructions": "You will have to talk about the topic for one to two minutes. You have one minute to think about what you are going to say. You can make some notes to help you if you wish.",
+     "cue": {
+      "topic": "Describe a skill you learned outside school or university.",
+      "points": [
+       "what the skill is",
+       "when and where you learned it",
+       "who helped you to learn it"
+      ],
+      "followUp": "and explain how this skill has been useful to you."
+     }
+    }
+   }
+  },
+  {
+   "skill": "speaking",
+   "part": 3,
+   "published": true,
+   "data": {
+    "title": "Learning and skills",
+    "intro": "",
+    "speaking": {
+     "instructions": "The examiner asks you some more general questions linked to the topic in Part 2.",
+     "topics": [
+      {
+       "title": "Learning new skills",
+       "questions": [
+        "What skills do young people in your country most want to learn?",
+        "Is it better to learn a practical skill from a teacher or by yourself, for example using online videos?",
+        "Why do some adults find it difficult to learn new skills?"
+       ]
+      },
+      {
+       "title": "Skills and work",
+       "questions": [
+        "Which skills do you think will be most important for jobs in the future?",
+        "Should employers pay for their staff to learn new skills?",
+        "Do you think machines will replace people in skilled jobs? Why or why not?"
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

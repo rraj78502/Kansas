@@ -35,6 +35,7 @@ func (s *Server) ieltsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/ielts/practice/{kind}/{book}/{test}/{skill}/{part}", s.requireStudent(s.ieltsSection))
 	mux.HandleFunc("PUT /api/ielts/tests/{test}/answers/{skill}", s.requireStudent(s.ieltsSaveAnswers))
 	mux.HandleFunc("GET /api/ielts/tests/{test}/score", s.requireStudent(s.ieltsScore))
+	mux.HandleFunc("GET /api/ielts/score/{kind}/{book}/{test}", s.requireStudent(s.ieltsScoreByNumber))
 	mux.HandleFunc("PUT /api/ielts/sections/{id}/notes", s.requireStudent(s.ieltsSaveNotes))
 	mux.HandleFunc("PUT /api/ielts/sections/{id}/draft", s.requireStudent(s.ieltsSaveDraft))
 	mux.HandleFunc("POST /api/ielts/sections/{id}/feedback", s.requireStudent(s.ieltsRequestFeedback))
@@ -504,6 +505,23 @@ func (s *Server) ieltsScore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	info, err := s.store.GetIELTSTestInfoByID(r.Context(), testID)
+	s.writeIELTSScore(w, r, info, err)
+}
+
+// ieltsScoreByNumber is ieltsScore addressed as the score page's URL is.
+func (s *Server) ieltsScoreByNumber(w http.ResponseWriter, r *http.Request) {
+	kind, ok := kindParam(r.PathValue("kind"))
+	book, ok2 := intParam(r, "book", 1, 999)
+	testN, ok3 := intParam(r, "test", 1, 20)
+	if !ok || !ok2 || !ok3 {
+		http.NotFound(w, r)
+		return
+	}
+	info, err := s.store.GetIELTSTestInfo(r.Context(), kind, book, testN)
+	s.writeIELTSScore(w, r, info, err)
+}
+
+func (s *Server) writeIELTSScore(w http.ResponseWriter, r *http.Request, info store.IELTSTestInfo, err error) {
 	if errors.Is(err, store.ErrNotFound) || (err == nil && !info.Published) {
 		http.NotFound(w, r)
 		return
@@ -512,6 +530,7 @@ func (s *Server) ieltsScore(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, "ielts test", err)
 		return
 	}
+	testID := info.TestID
 	student := currentStudent(r)
 	sections, err := s.store.ListIELTSSections(r.Context(), testID)
 	if err != nil {

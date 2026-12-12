@@ -15,5 +15,5 @@ export async function googleUsableHere() {
 
 /** Where Google sign-in should send someone afterwards: only our own pages. */
 export function safeNext(next: string | null | undefined, fallback: string) {
-  return next && /^\/(account|tools|counsellor|guides)(\/|$|\?)/.test(next) && !next.startsWith("//") ? next : fallback;
+  return next && /^\/(account|tools|counsellor|guides|ielts)(\/|$|\?)/.test(next) && !next.startsWith("//") ? next : fallback;
 }
