@@ -1,12 +1,21 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
-import { type BookKind, kindLabel, type LibraryBook, partWord, scorePath, sectionPath, type Skill, skillLabel, skills, urlKind } from "@/lib/ielts";
+import { type BookKind, ieltsApi, kindLabel, type LibraryBook, partWord, scorePath, sectionPath, type Skill, skillLabel, skills, urlKind } from "@/lib/ielts";
 import { IeltsFooter } from "./IeltsShell";
 import LastPractice from "./LastPractice";
 
 const skillIcon: Record<Skill, "headphones" | "book" | "pen" | "mic"> = { listening: "headphones", reading: "book", writing: "pen", speaking: "mic" };
 
-export default function Library({ kind, books }: { kind: BookKind; books: LibraryBook[] | null }) {
+export default function Library({ kind }: { kind: BookKind }) {
+  const [books, setBooks] = useState<LibraryBook[] | null | undefined>(undefined);
+  useEffect(() => {
+    ieltsApi<{ books: LibraryBook[] }>("/library")
+      .then((d) => setBooks(d.books))
+      .catch(() => setBooks(null));
+  }, []);
   const list = (books ?? []).filter((b) => b.kind === kind).sort((a, b) => b.number - a.number);
   const newest = list[0]?.id;
   const other: BookKind = kind === "academic" ? "general" : "academic";
@@ -28,7 +37,12 @@ export default function Library({ kind, books }: { kind: BookKind; books: Librar
         </div>
         <LastPractice />
         {books === null && <p className="ielts-error">The tests couldn&apos;t be loaded. Please refresh the page.</p>}
-        {books !== null && list.length === 0 && (
+        {books === undefined && (
+          <div className="ielts-loading" aria-busy="true">
+            <span className="spinner" /> Loading tests…
+          </div>
+        )}
+        {books && list.length === 0 && (
           <div className="il-empty">
             <Icon name="book" size={28} />
             <p>No {kindLabel(kind)} tests yet. New tests are on the way.</p>

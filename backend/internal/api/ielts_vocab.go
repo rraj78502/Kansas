@@ -238,7 +238,7 @@ func (s *Server) ieltsVocabulary(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	sort.Slice(out, func(i, j int) bool { return strings.ToLower(out[i].Word) < strings.ToLower(out[j].Word) })
-	w.Header().Set("Cache-Control", "public, max-age=300")
+	w.Header().Set("Cache-Control", "private, max-age=300")
 	writeJSON(w, http.StatusOK, map[string]any{"words": out})
 }
 

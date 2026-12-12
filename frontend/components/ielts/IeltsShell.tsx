@@ -33,9 +33,17 @@ export default function IeltsShell({ children }: { children: ReactNode }) {
     } catch {
       // storage blocked: stay light
     }
+    // IELTS practice is for signed-in students only.
+    const here = () => encodeURIComponent(window.location.pathname + window.location.search);
     studentApi<{ student: StudentAccount }>("/me", { quiet: true })
-      .then((d) => setStudent(d.student))
-      .catch(() => setStudent(null))
+      .then((d) => {
+        if (!d.student.phone && !d.student.impersonatedBy) {
+          window.location.replace(`/account/complete?next=${here()}`);
+          return;
+        }
+        setStudent(d.student);
+      })
+      .catch(() => window.location.replace(`/account/login?next=${here()}`))
       .finally(() => setLoaded(true));
   }, []);
 
@@ -92,7 +100,13 @@ export default function IeltsShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <div id="ielts-main" className="ielts-main">
-          {children}
+          {student ? (
+            children
+          ) : (
+            <div className="ielts-loading" aria-busy="true">
+              <span className="spinner" /> {loaded ? "Taking you to sign in…" : "Loading…"}
+            </div>
+          )}
         </div>
       </div>
     </ShellContext.Provider>

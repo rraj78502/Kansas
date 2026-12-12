@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import Icon from "@/components/Icon";
 import { speak } from "@/components/account/useSpeech";
-import { type DictionaryResult, ieltsApi, ieltsPublic, type Starred, type VocabCard } from "@/lib/ielts";
+import { type DictionaryResult, ieltsApi, type Starred, type VocabCard } from "@/lib/ielts";
 import { useShell } from "./IeltsShell";
 
 export default function Vocabulary() {
-  const { student, loaded } = useShell();
+  const { student } = useShell();
   const [words, setWords] = useState<VocabCard[] | null>(null);
   const [starred, setStarred] = useState<Starred[]>([]);
   const [query, setQuery] = useState("");
@@ -18,7 +18,7 @@ export default function Vocabulary() {
   const [filter, setFilter] = useState("");
 
   useEffect(() => {
-    ieltsPublic<{ words: VocabCard[] }>("/vocabulary")
+    ieltsApi<{ words: VocabCard[] }>("/vocabulary")
       .then((d) => setWords(d.words))
       .catch(() => setWords([]));
   }, []);
@@ -39,7 +39,7 @@ export default function Vocabulary() {
     setBusy(true);
     setError("");
     try {
-      setResult(await ieltsPublic<DictionaryResult>(`/dictionary?word=${encodeURIComponent(w)}`));
+      setResult(await ieltsApi<DictionaryResult>(`/dictionary?word=${encodeURIComponent(w)}`));
     } catch (err) {
       setResult(null);
       setError(err instanceof Error ? err.message : "Couldn't look that up.");
@@ -49,10 +49,6 @@ export default function Vocabulary() {
   }
 
   async function toggle(word: string, definition: string, context: string, sectionId?: number) {
-    if (!student) {
-      window.location.assign(`/account/login?next=${encodeURIComponent("/ielts/vocabulary")}`);
-      return;
-    }
     try {
       const d = starredSet.has(word)
         ? await ieltsApi<{ words: Starred[] }>(`/starred?word=${encodeURIComponent(word)}`, { method: "DELETE" })
@@ -137,11 +133,6 @@ export default function Vocabulary() {
         <h2>
           <Icon name="star" size={18} /> My starred words
         </h2>
-        {loaded && !student && (
-          <p className="muted">
-            <Link href="/account/login?next=/ielts/vocabulary">Sign in</Link> to star words and build your own list.
-          </p>
-        )}
         {student && starred.length === 0 && <p className="muted">No starred words yet. Turn on Dictionary while reading and click any word.</p>}
         {starred.length > 0 && (
           <ul className="iv-list">

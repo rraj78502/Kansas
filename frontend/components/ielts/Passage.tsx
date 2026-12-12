@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import { speak } from "@/components/account/useSpeech";
-import { type DictionaryResult, guideRanges, type GuideRef, ieltsApi, ieltsPublic, type Note, type Paragraph } from "@/lib/ielts";
+import { type DictionaryResult, guideRanges, type GuideRef, ieltsApi, type Note, type Paragraph } from "@/lib/ielts";
 
 // ---- Text with highlights and numbered markers ----
 
@@ -272,7 +272,7 @@ export function DictionaryPopover({
   useEffect(() => {
     setData(null);
     setError("");
-    ieltsPublic<DictionaryResult>(`/dictionary?word=${encodeURIComponent(word)}`)
+    ieltsApi<DictionaryResult>(`/dictionary?word=${encodeURIComponent(word)}`)
       .then(setData)
       .catch((e) => setError(e.message));
   }, [word]);

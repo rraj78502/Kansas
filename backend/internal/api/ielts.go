@@ -23,15 +23,13 @@ import (
 )
 
 func (s *Server) ieltsRoutes(mux *http.ServeMux) {
-	// Public
-	mux.HandleFunc("GET /api/ielts/library", s.ieltsLibrary)
-	mux.HandleFunc("GET /api/ielts/home", s.ieltsHome)
-	mux.HandleFunc("POST /api/ielts/check", s.sameOrigin(s.rateLimited(s.ieltsLimiter, s.ieltsCheck)))
-	mux.HandleFunc("GET /api/ielts/media/{section}/{which}", s.ieltsMedia)
-	mux.HandleFunc("GET /api/ielts/dictionary", s.rateLimited(s.ieltsLimiter, s.ieltsDictionary))
-	mux.HandleFunc("GET /api/ielts/vocabulary", s.rateLimited(s.ieltsLimiter, s.ieltsVocabulary))
-
-	// Signed-in students
+	// Everything is for signed-in students only.
+	mux.HandleFunc("GET /api/ielts/library", s.requireStudent(s.ieltsLibrary))
+	mux.HandleFunc("GET /api/ielts/home", s.requireStudent(s.ieltsHome))
+	mux.HandleFunc("POST /api/ielts/check", s.requireStudent(s.rateLimited(s.ieltsLimiter, s.ieltsCheck)))
+	mux.HandleFunc("GET /api/ielts/media/{section}/{which}", s.requireStudent(s.ieltsMedia))
+	mux.HandleFunc("GET /api/ielts/dictionary", s.requireStudent(s.rateLimited(s.ieltsLimiter, s.ieltsDictionary)))
+	mux.HandleFunc("GET /api/ielts/vocabulary", s.requireStudent(s.rateLimited(s.ieltsLimiter, s.ieltsVocabulary)))
 	mux.HandleFunc("GET /api/ielts/practice/{kind}/{book}/{test}/{skill}/{part}", s.requireStudent(s.ieltsSection))
 	mux.HandleFunc("PUT /api/ielts/tests/{test}/answers/{skill}", s.requireStudent(s.ieltsSaveAnswers))
 	mux.HandleFunc("GET /api/ielts/tests/{test}/score", s.requireStudent(s.ieltsScore))
@@ -84,7 +82,7 @@ func (s *Server) ieltsLibrary(w http.ResponseWriter, r *http.Request) {
 		}
 		books[i].Tests = tests
 	}
-	w.Header().Set("Cache-Control", "public, max-age=60")
+	w.Header().Set("Cache-Control", "private, max-age=60")
 	writeJSON(w, http.StatusOK, map[string]any{"books": books})
 }
 
@@ -300,7 +298,7 @@ func (s *Server) ieltsMedia(w http.ResponseWriter, r *http.Request) {
 			fileID = sec.Data.Groups[i].ImageFile
 		}
 	}
-	s.serveMediaFile(w, r, fileID, "public, max-age=3600")
+	s.serveMediaFile(w, r, fileID, "private, max-age=3600")
 }
 
 var mediaTypes = map[string]string{

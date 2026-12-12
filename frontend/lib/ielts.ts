@@ -169,19 +169,6 @@ export type DictionaryResult = { word: string; entry: DictEntry; curated: Curate
 export type Starred = { word: string; definition: string; context: string; sectionId: number | null; source: string; sourceName: string; starredAt: string };
 export type VocabCard = { word: string; definition: string; context: string; source: string; sourceName: string };
 
-/** Fetch a public IELTS endpoint. */
-export async function ieltsPublic<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  const res = await fetch(`/api/ielts${path}`, {
-    method: init.method ?? "GET",
-    headers: init.body !== undefined ? { "Content-Type": "application/json" } : undefined,
-    body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
-    cache: "no-store",
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? "Something went wrong.");
-  return data as T;
-}
-
 /** Fetch a signed-in IELTS endpoint; signed-out visitors go to the login page. */
 export async function ieltsApi<T>(path: string, init: { method?: string; body?: unknown; quiet?: boolean } = {}): Promise<T> {
   return studentApi<T>(path, { ...init, base: "/api/ielts" });

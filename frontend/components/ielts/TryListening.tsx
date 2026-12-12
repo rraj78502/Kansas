@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import Icon from "@/components/Icon";
-import { ieltsPublic, type ListeningTry } from "@/lib/ielts";
+import { ieltsApi, type ListeningTry } from "@/lib/ielts";
 import AudioPlayer, { type PlayerHandle } from "./AudioPlayer";
 
 export default function TryListening({ data }: { data: ListeningTry }) {
@@ -15,7 +15,7 @@ export default function TryListening({ data }: { data: ListeningTry }) {
     e.preventDefault();
     setError("");
     try {
-      setResult(await ieltsPublic<{ correct: boolean; answers: string[] }>("/check", { method: "POST", body: { sectionId: data.sectionId, n: data.n, answer } }));
+      setResult(await ieltsApi<{ correct: boolean; answers: string[] }>("/check", { method: "POST", body: { sectionId: data.sectionId, n: data.n, answer } }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't check that.");
     }

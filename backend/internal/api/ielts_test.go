@@ -166,29 +166,14 @@ func TestIELTS(t *testing.T) {
 		t.Fatalf("import: %d %v", code, out)
 	}
 
-	// --- Public pages ---
-	code, lib := pub.call("GET", "/api/ielts/library", "")
-	tests := lib["books"].([]any)[0].(map[string]any)["tests"].([]any)
-	if code != 200 || len(tests[0].(map[string]any)["sections"].([]any)) != 5 { // the unpublished draft is hidden
-		t.Fatalf("library: %d %v", code, lib)
+	// --- Signed out: nothing is served ---
+	for _, path := range []string{"/api/ielts/library", "/api/ielts/home", "/api/ielts/vocabulary", "/api/ielts/dictionary?word=colony", "/api/ielts/media/1/audio"} {
+		if code, _ := pub.call("GET", path, ""); code != 401 {
+			t.Fatalf("%s signed out: %d", path, code)
+		}
 	}
-	code, home := pub.call("GET", "/api/ielts/home", "")
-	if code != 200 || len(home["vocab"].([]any)) != 1 || len(home["passages"].([]any)) != 1 || home["listening"] == nil {
-		t.Fatalf("home: %d %v", code, home)
-	}
-	try := home["listening"].(map[string]any)
-	if try["before"] != "Room ·" || try["after"] != "Room ·" && try["after"] != "Room" {
-		t.Logf("listening try: %v", try)
-	}
-	if code, out := pub.call("POST", "/api/ielts/check", fmt.Sprintf(`{"sectionId":%s,"n":1,"answer":"garden"}`, jsonNum(try["sectionId"]))); code != 200 || out["correct"] != true {
-		t.Fatalf("check: %d %v", code, out)
-	}
-	if code, out := pub.call("GET", "/api/ielts/dictionary?word=Colony", ""); code != 200 || out["entry"].(map[string]any)["phonetic"] != "/ˈkɒləni/" ||
-		len(out["curated"].([]any)) != 1 || len(out["contexts"].([]any)) != 1 {
-		t.Fatalf("dictionary: %d %v", code, out)
-	}
-	if code, out := pub.call("GET", "/api/ielts/dictionary?word=zzzz", ""); code != 200 || out["entry"].(map[string]any)["notFound"] != true {
-		t.Fatalf("unknown word: %d %v", code, out)
+	if code, _ := pub.call("POST", "/api/ielts/check", `{"sectionId":1,"n":1,"answer":"x"}`); code != 401 {
+		t.Fatalf("check signed out: %d", code)
 	}
 	if code, _ := pub.call("GET", "/api/ielts/practice/academic/1/1/reading/1", ""); code != 401 {
 		t.Fatalf("section signed out: %d", code)
@@ -208,6 +193,30 @@ func TestIELTS(t *testing.T) {
 	stu := &client{t: t, base: srv.URL, http: &http.Client{Jar: jar}}
 	if code, _ := stu.call("PUT", "/api/student/phone", `{"phone":"9841000000"}`); code != 200 {
 		t.Fatalf("phone: %d", code)
+	}
+	// --- Library, home and vocabulary ---
+	code, lib := stu.call("GET", "/api/ielts/library", "")
+	tests := lib["books"].([]any)[0].(map[string]any)["tests"].([]any)
+	if code != 200 || len(tests[0].(map[string]any)["sections"].([]any)) != 5 { // the unpublished draft is hidden
+		t.Fatalf("library: %d %v", code, lib)
+	}
+	code, home := stu.call("GET", "/api/ielts/home", "")
+	if code != 200 || len(home["vocab"].([]any)) != 1 || len(home["passages"].([]any)) != 1 || home["listening"] == nil {
+		t.Fatalf("home: %d %v", code, home)
+	}
+	try := home["listening"].(map[string]any)
+	if try["before"] != "Room ·" || try["after"] != "Room ·" && try["after"] != "Room" {
+		t.Logf("listening try: %v", try)
+	}
+	if code, out := stu.call("POST", "/api/ielts/check", fmt.Sprintf(`{"sectionId":%s,"n":1,"answer":"garden"}`, jsonNum(try["sectionId"]))); code != 200 || out["correct"] != true {
+		t.Fatalf("check: %d %v", code, out)
+	}
+	if code, out := stu.call("GET", "/api/ielts/dictionary?word=Colony", ""); code != 200 || out["entry"].(map[string]any)["phonetic"] != "/ˈkɒləni/" ||
+		len(out["curated"].([]any)) != 1 || len(out["contexts"].([]any)) != 1 {
+		t.Fatalf("dictionary: %d %v", code, out)
+	}
+	if code, out := stu.call("GET", "/api/ielts/dictionary?word=zzzz", ""); code != 200 || out["entry"].(map[string]any)["notFound"] != true {
+		t.Fatalf("unknown word: %d %v", code, out)
 	}
 	code, page := stu.call("GET", "/api/ielts/practice/academic/1/1/reading/1", "")
 	if code != 200 || page["section"].(map[string]any)["data"].(map[string]any)["answers"] != nil {
@@ -361,7 +370,7 @@ func TestIELTS(t *testing.T) {
 	if code, _ := adm.call("DELETE", "/api/admin/ielts/books/"+jsonNum(book["id"]), ""); code != 204 {
 		t.Fatalf("delete book: %d", code)
 	}
-	if code, lib := pub.call("GET", "/api/ielts/library", ""); code != 200 || len(lib["books"].([]any)) != 0 {
+	if code, lib := stu.call("GET", "/api/ielts/library", ""); code != 200 || len(lib["books"].([]any)) != 0 {
 		t.Fatalf("library after delete: %v", lib)
 	}
 }
