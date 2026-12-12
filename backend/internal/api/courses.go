@@ -15,9 +15,9 @@ import (
 const coursePageSize = 25
 
 func (s *Server) courseRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("GET /api/admin/courses", s.requireAdmin(s.searchCourses))
-	mux.HandleFunc("GET /api/admin/courses/filters", s.requireAdmin(s.courseFilters))
-	mux.HandleFunc("GET /api/admin/courses/{id}", s.requireAdmin(s.getCourse))
+	mux.HandleFunc("GET /api/admin/courses", s.need("courses.manage", s.searchCourses))
+	mux.HandleFunc("GET /api/admin/courses/filters", s.need("courses.manage", s.courseFilters))
+	mux.HandleFunc("GET /api/admin/courses/{id}", s.need("courses.manage", s.getCourse))
 }
 
 func (s *Server) searchCourses(w http.ResponseWriter, r *http.Request) {

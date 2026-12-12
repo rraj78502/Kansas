@@ -174,6 +174,7 @@ func (s *Server) createUser(w http.ResponseWriter, r *http.Request) {
 		Email    string `json:"email"`
 		Name     string `json:"name"`
 		Password string `json:"password"`
+		RoleID   int64  `json:"roleId"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return
@@ -190,6 +191,9 @@ func (s *Server) createUser(w http.ResponseWriter, r *http.Request) {
 	if msg := ValidatePassword(req.Password); msg != "" {
 		errs["password"] = msg
 	}
+	if req.RoleID == 0 {
+		errs["roleId"] = "Choose a role."
+	}
 	if len(errs) > 0 {
 		fieldErrors(w, errs)
 		return
@@ -199,9 +203,14 @@ func (s *Server) createUser(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, "hash password", err)
 		return
 	}
-	u, err := s.store.CreateUser(r.Context(), email, name, hash)
+	// The person chose nothing themselves yet, so they pick their own password at first sign-in.
+	u, err := s.store.CreateUser(r.Context(), email, name, hash, req.RoleID, true)
 	if errors.Is(err, store.ErrConflict) {
 		fieldErrors(w, map[string]string{"email": "An admin with this email already exists."})
+		return
+	}
+	if errors.Is(err, store.ErrNotFound) {
+		fieldErrors(w, map[string]string{"roleId": "Choose a role."})
 		return
 	}
 	if err != nil {
@@ -220,6 +229,21 @@ func (s *Server) deleteUser(w http.ResponseWriter, r *http.Request) {
 	if id == currentUser(r).ID {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "You can't delete your own account."})
 		return
+	}
+	target, err := s.store.GetUser(r.Context(), id)
+	if s.notFoundOr(w, err, "get user") {
+		return
+	}
+	if target.Can("staff.manage") {
+		n, err := s.store.CountUsersWith(r.Context(), "staff.manage")
+		if err != nil {
+			s.serverError(w, "count staff managers", err)
+			return
+		}
+		if n <= 1 {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "This is the last account that can manage staff, so it can't be deleted."})
+			return
+		}
 	}
 	if s.notFoundOr(w, s.store.DeleteUser(r.Context(), id), "delete user") {
 		return
@@ -242,7 +266,8 @@ func (s *Server) setUserPassword(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if s.notFoundOr(w, s.store.SetPassword(r.Context(), id, hash), "set password") {
+	// A password someone else chose is only for the next sign-in.
+	if s.notFoundOr(w, s.store.SetPassword(r.Context(), id, hash, true), "set password") {
 		return
 	}
 	if err := s.store.DeleteOtherSessions(r.Context(), id, []byte{}); err != nil {

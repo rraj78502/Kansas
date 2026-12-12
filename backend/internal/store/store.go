@@ -69,12 +69,37 @@ type Subscriber struct {
 
 // User is an admin panel account.
 type User struct {
-	ID           int64      `json:"id"`
-	Email        string     `json:"email"`
-	Name         string     `json:"name"`
-	PasswordHash string     `json:"-"`
-	CreatedAt    time.Time  `json:"createdAt"`
-	LastLoginAt  *time.Time `json:"lastLoginAt"`
+	ID                 int64      `json:"id"`
+	Email              string     `json:"email"`
+	Name               string     `json:"name"`
+	PasswordHash       string     `json:"-"`
+	CreatedAt          time.Time  `json:"createdAt"`
+	LastLoginAt        *time.Time `json:"lastLoginAt"`
+	RoleID             int64      `json:"roleId"`
+	RoleName           string     `json:"role"`
+	Permissions        []string   `json:"permissions"`
+	MustChangePassword bool       `json:"mustChangePassword"`
+}
+
+// Can reports whether the user's role grants perm ("*" grants everything).
+func (u User) Can(perm string) bool {
+	for _, p := range u.Permissions {
+		if p == "*" || p == perm {
+			return true
+		}
+	}
+	return false
+}
+
+// Role is a named set of admin permissions.
+type Role struct {
+	ID          int64     `json:"id"`
+	Name        string    `json:"name"`
+	Description string    `json:"description"`
+	Permissions []string  `json:"permissions"`
+	BuiltIn     bool      `json:"builtIn"`
+	Users       int       `json:"users"`
+	UpdatedAt   time.Time `json:"updatedAt"`
 }
 
 // Stats summarises activity for the admin dashboard.
@@ -116,12 +141,20 @@ type Store interface {
 
 	Stats(ctx context.Context) (Stats, error)
 
-	CreateUser(ctx context.Context, email, name, passwordHash string) (User, error)
+	CreateUser(ctx context.Context, email, name, passwordHash string, roleID int64, mustChange bool) (User, error)
 	GetUserByEmail(ctx context.Context, email string) (User, error)
 	GetUser(ctx context.Context, id int64) (User, error)
 	ListUsers(ctx context.Context) ([]User, error)
 	DeleteUser(ctx context.Context, id int64) error
-	SetPassword(ctx context.Context, id int64, passwordHash string) error
+	SetPassword(ctx context.Context, id int64, passwordHash string, mustChange bool) error
+	SetUserRole(ctx context.Context, id, roleID int64) error
+
+	ListRoles(ctx context.Context) ([]Role, error)
+	GetRole(ctx context.Context, id int64) (Role, error)
+	GetRoleByName(ctx context.Context, name string) (Role, error)
+	SaveRole(ctx context.Context, r Role) (Role, error) // id 0 creates
+	DeleteRole(ctx context.Context, id int64) error
+	CountUsersWith(ctx context.Context, perm string) (int, error)
 	CountUsers(ctx context.Context) (int, error)
 
 	CreateSession(ctx context.Context, tokenHash []byte, userID int64, expires time.Time) error

@@ -9,38 +9,49 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-const userCols = `id, email, name, password_hash, created_at, last_login_at`
+// userSelect reads users with their role; follow it with WHERE/ORDER clauses on u.
+const userSelect = `SELECT u.id, u.email, u.name, u.password_hash, u.created_at, u.last_login_at,
+	u.role_id, r.name, r.permissions, u.must_change_password
+	FROM admin_users u JOIN admin_roles r ON r.id = u.role_id `
 
 func scanUser(row pgx.Row) (User, error) {
 	var u User
-	err := row.Scan(&u.ID, &u.Email, &u.Name, &u.PasswordHash, &u.CreatedAt, &u.LastLoginAt)
+	err := row.Scan(&u.ID, &u.Email, &u.Name, &u.PasswordHash, &u.CreatedAt, &u.LastLoginAt,
+		&u.RoleID, &u.RoleName, &u.Permissions, &u.MustChangePassword)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, ErrNotFound
 	}
 	return u, err
 }
 
-func (p *Postgres) CreateUser(ctx context.Context, email, name, passwordHash string) (User, error) {
-	u, err := scanUser(p.pool.QueryRow(ctx, `
-		INSERT INTO admin_users (email, name, password_hash) VALUES ($1, $2, $3)
-		RETURNING `+userCols, email, name, passwordHash))
+func (p *Postgres) CreateUser(ctx context.Context, email, name, passwordHash string, roleID int64, mustChange bool) (User, error) {
+	var id int64
+	err := p.pool.QueryRow(ctx, `
+		INSERT INTO admin_users (email, name, password_hash, role_id, must_change_password) VALUES ($1, $2, $3, $4, $5)
+		RETURNING id`, email, name, passwordHash, roleID, mustChange).Scan(&id)
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-		return u, ErrConflict
+		return User{}, ErrConflict
 	}
-	return u, err
+	if errors.As(err, &pgErr) && pgErr.Code == "23503" {
+		return User{}, ErrNotFound // no such role
+	}
+	if err != nil {
+		return User{}, err
+	}
+	return p.GetUser(ctx, id)
 }
 
 func (p *Postgres) GetUserByEmail(ctx context.Context, email string) (User, error) {
-	return scanUser(p.pool.QueryRow(ctx, `SELECT `+userCols+` FROM admin_users WHERE email = $1`, email))
+	return scanUser(p.pool.QueryRow(ctx, userSelect+`WHERE u.email = $1`, email))
 }
 
 func (p *Postgres) GetUser(ctx context.Context, id int64) (User, error) {
-	return scanUser(p.pool.QueryRow(ctx, `SELECT `+userCols+` FROM admin_users WHERE id = $1`, id))
+	return scanUser(p.pool.QueryRow(ctx, userSelect+`WHERE u.id = $1`, id))
 }
 
 func (p *Postgres) ListUsers(ctx context.Context) ([]User, error) {
-	rows, err := p.pool.Query(ctx, `SELECT `+userCols+` FROM admin_users ORDER BY created_at`)
+	rows, err := p.pool.Query(ctx, userSelect+`ORDER BY u.created_at`)
 	if err != nil {
 		return nil, err
 	}
@@ -64,8 +75,8 @@ func (p *Postgres) DeleteUser(ctx context.Context, id int64) error {
 	return err
 }
 
-func (p *Postgres) SetPassword(ctx context.Context, id int64, passwordHash string) error {
-	tag, err := p.pool.Exec(ctx, `UPDATE admin_users SET password_hash = $2 WHERE id = $1`, id, passwordHash)
+func (p *Postgres) SetPassword(ctx context.Context, id int64, passwordHash string, mustChange bool) error {
+	tag, err := p.pool.Exec(ctx, `UPDATE admin_users SET password_hash = $2, must_change_password = $3 WHERE id = $1`, id, passwordHash, mustChange)
 	if err == nil && tag.RowsAffected() == 0 {
 		return ErrNotFound
 	}
@@ -98,9 +109,8 @@ func (p *Postgres) CreateSession(ctx context.Context, tokenHash []byte, userID i
 }
 
 func (p *Postgres) SessionUser(ctx context.Context, tokenHash []byte) (User, error) {
-	return scanUser(p.pool.QueryRow(ctx, `
-		SELECT u.id, u.email, u.name, u.password_hash, u.created_at, u.last_login_at
-		FROM admin_sessions s JOIN admin_users u ON u.id = s.user_id
+	return scanUser(p.pool.QueryRow(ctx, userSelect+`
+		JOIN admin_sessions s ON s.user_id = u.id
 		WHERE s.token_hash = $1 AND s.expires_at > now()`, tokenHash))
 }
 

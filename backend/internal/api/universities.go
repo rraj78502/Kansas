@@ -15,10 +15,10 @@ import (
 // shown in the course finder. Admin-only.
 
 func (s *Server) universityRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("GET /api/admin/universities", s.requireAdmin(s.listUniversities))
-	mux.HandleFunc("GET /api/admin/universities/{id}", s.requireAdmin(s.getUniversity))
-	mux.HandleFunc("PUT /api/admin/universities/{id}", s.requireAdmin(s.saveUniversity))
-	mux.HandleFunc("DELETE /api/admin/universities/{id}", s.requireAdmin(s.deleteUniversity))
+	mux.HandleFunc("GET /api/admin/universities", s.need("courses.manage", s.listUniversities))
+	mux.HandleFunc("GET /api/admin/universities/{id}", s.need("courses.manage", s.getUniversity))
+	mux.HandleFunc("PUT /api/admin/universities/{id}", s.need("courses.manage", s.saveUniversity))
+	mux.HandleFunc("DELETE /api/admin/universities/{id}", s.need("courses.manage", s.deleteUniversity))
 }
 
 func (s *Server) listUniversities(w http.ResponseWriter, r *http.Request) {

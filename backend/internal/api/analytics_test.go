@@ -37,7 +37,7 @@ func TestAnalytics(t *testing.T) {
 	st := testDB(t)
 	ctx := context.Background()
 	hash, _ := HashPassword("correct horse battery")
-	if _, err := st.CreateUser(ctx, "admin@kansas.test", "Admin", hash); err != nil {
+	if _, err := st.CreateUser(ctx, "admin@kansas.test", "Admin", hash, adminRoleID(t, st), false); err != nil {
 		t.Fatal(err)
 	}
 	var asked []string

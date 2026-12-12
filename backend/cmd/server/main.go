@@ -3,6 +3,8 @@
 //	kansas-api                                    run the HTTP server
 //	kansas-api create-admin -email E -name N      create an admin (password read from stdin)
 //	kansas-api reset-password -email E            set a new password (read from stdin)
+//	kansas-api seed-staff -domain D               add one account per role: <role>@D, password <Role>@6174,
+//	                                              which must be changed at first sign-in
 package main
 
 import (
@@ -36,8 +38,10 @@ func main() {
 			err = createAdmin(os.Args[2:])
 		case "reset-password":
 			err = resetPassword(os.Args[2:])
+		case "seed-staff":
+			err = seedStaff(os.Args[2:])
 		default:
-			err = fmt.Errorf("unknown command %q (want create-admin or reset-password)", os.Args[1])
+			err = fmt.Errorf("unknown command %q (want create-admin, reset-password or seed-staff)", os.Args[1])
 		}
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "error:", err)
@@ -227,7 +231,11 @@ func createAdmin(args []string) error {
 		return err
 	}
 	defer closeFn()
-	u, err := st.CreateUser(context.Background(), strings.ToLower(strings.TrimSpace(*email)), strings.TrimSpace(*name), hash)
+	admin, err := st.GetRoleByName(context.Background(), "Admin")
+	if err != nil {
+		return fmt.Errorf("find Admin role: %w", err)
+	}
+	u, err := st.CreateUser(context.Background(), strings.ToLower(strings.TrimSpace(*email)), strings.TrimSpace(*name), hash, admin.ID, false)
 	if errors.Is(err, store.ErrConflict) {
 		return errors.New("an admin with that email already exists; use reset-password")
 	}
@@ -263,7 +271,7 @@ func resetPassword(args []string) error {
 	if err != nil {
 		return fmt.Errorf("find admin: %w", err)
 	}
-	if err := st.SetPassword(ctx, u.ID, hash); err != nil {
+	if err := st.SetPassword(ctx, u.ID, hash, false); err != nil {
 		return err
 	}
 	// Log the account out everywhere.
@@ -271,6 +279,49 @@ func resetPassword(args []string) error {
 		return err
 	}
 	fmt.Printf("password reset for %s\n", u.Email)
+	return nil
+}
+
+// seedStaff adds one sign-in for each role, named after the role, so each kind
+// of access can be tried out. Existing accounts are left alone. The starting
+// password follows a pattern anyone could guess, so it only works once: the
+// account must choose its own password at first sign-in.
+func seedStaff(args []string) error {
+	fs := flag.NewFlagSet("seed-staff", flag.ExitOnError)
+	domain := fs.String("domain", "", "email domain, e.g. kansas.edu.np")
+	fs.Parse(args) //nolint:errcheck
+	d := strings.ToLower(strings.TrimSpace(strings.TrimPrefix(*domain, "@")))
+	if d == "" || strings.ContainsAny(d, " @/") {
+		return errors.New("-domain is required, e.g. -domain kansas.edu.np")
+	}
+	st, closeFn, err := cliStore()
+	if err != nil {
+		return err
+	}
+	defer closeFn()
+	ctx := context.Background()
+	roles, err := st.ListRoles(ctx)
+	if err != nil {
+		return err
+	}
+	for _, role := range roles {
+		local := strings.ToLower(strings.Join(strings.Fields(role.Name), "."))
+		email := local + "@" + d
+		password := strings.Join(strings.Fields(role.Name), "") + "@6174"
+		hash, err := api.HashPassword(password)
+		if err != nil {
+			return err
+		}
+		u, err := st.CreateUser(ctx, email, role.Name, hash, role.ID, true)
+		if errors.Is(err, store.ErrConflict) {
+			fmt.Printf("exists   %-28s %s\n", email, role.Name)
+			continue
+		}
+		if err != nil {
+			return fmt.Errorf("%s: %w", email, err)
+		}
+		fmt.Printf("created  %-28s %-13s #%d (password %s, to be changed at first sign-in)\n", email, role.Name, u.ID, password)
+	}
 	return nil
 }
 

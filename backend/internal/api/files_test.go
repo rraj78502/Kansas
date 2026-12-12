@@ -19,7 +19,7 @@ import (
 func TestFileStore(t *testing.T) {
 	st := testDB(t)
 	hash, _ := HashPassword("correct horse battery")
-	if _, err := st.CreateUser(context.Background(), "admin@kansas.test", "Admin", hash); err != nil {
+	if _, err := st.CreateUser(context.Background(), "admin@kansas.test", "Admin", hash, adminRoleID(t, st), false); err != nil {
 		t.Fatal(err)
 	}
 	oldChunk, oldReserve := fileChunkSize, fileReserve

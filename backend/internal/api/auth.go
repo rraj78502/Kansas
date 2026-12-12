@@ -100,6 +100,10 @@ func (s *Server) requireAdmin(next http.HandlerFunc) http.HandlerFunc {
 			s.serverError(w, "session lookup", err)
 			return
 		}
+		if user.MustChangePassword && !allowedWhileChangingPassword[r.URL.Path] {
+			writeJSON(w, http.StatusForbidden, map[string]any{"error": "Please choose a new password first.", "mustChangePassword": true})
+			return
+		}
 		next(w, r.WithContext(context.WithValue(r.Context(), ctxKey{}, user)))
 	})
 }
@@ -200,12 +204,16 @@ func (s *Server) changePassword(w http.ResponseWriter, r *http.Request) {
 		fieldErrors(w, map[string]string{"newPassword": msg})
 		return
 	}
+	if req.New == req.Current {
+		fieldErrors(w, map[string]string{"newPassword": "Choose a password that's different from your current one."})
+		return
+	}
 	hash, err := HashPassword(req.New)
 	if err != nil {
 		s.serverError(w, "hash password", err)
 		return
 	}
-	if err := s.store.SetPassword(r.Context(), user.ID, hash); err != nil {
+	if err := s.store.SetPassword(r.Context(), user.ID, hash, false); err != nil {
 		s.serverError(w, "set password", err)
 		return
 	}

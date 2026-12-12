@@ -7,7 +7,8 @@ import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import SetPasswordDialog from "@/components/admin/SetPasswordDialog";
 import StatusBadge from "@/components/admin/StatusBadge";
 import Icon from "@/components/Icon";
-import { adminApi, formatDate, formatDateTime, type InterviewKindInfo, type StudentAccountRow } from "@/lib/admin";
+import { useAdmin } from "@/components/admin/AdminShell";
+import { adminApi, can, formatDate, formatDateTime, type InterviewKindInfo, type StudentAccountRow } from "@/lib/admin";
 import type { PracticeSession } from "@/lib/student";
 import { checklists } from "@/lib/checklists";
 import { type Academics, boardName, courseFinderProfile, gradeText, levels as acadLevels, statusLabels, testExpiry, testName } from "@/lib/academics";
@@ -28,6 +29,7 @@ const statusText: Record<string, string> = { in_progress: "Not submitted", scori
 export default function StudentAccountPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const { user: me } = useAdmin();
   const [d, setD] = useState<Detail | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [error, setError] = useState("");
@@ -79,9 +81,9 @@ export default function StudentAccountPage() {
           <p>{s.email}{s.phone && <> · <a href={`tel:${s.phone}`}>{s.phone}</a></>} · {s.hasGoogle ? "signs in with Google" : "signs in with email"}{!s.emailVerified && " (email not confirmed)"} · joined {formatDate(s.createdAt)}{s.lastLoginAt && ` · last signed in ${formatDateTime(s.lastLoginAt)}`}</p>
         </div>
         <div className="row-actions">
-          <button className="btn btn-primary" onClick={() => setImpersonating(true)}><Icon name="key" size={16} /> Sign in as student</button>
-          <button className="btn btn-light" onClick={() => setSettingPw(true)}>Set password</button>
-          <button className="btn btn-light danger" onClick={() => setConfirm(true)}>Delete account</button>
+          {can(me, "students.impersonate") && <button className="btn btn-primary" onClick={() => setImpersonating(true)}><Icon name="key" size={16} /> Sign in as student</button>}
+          {can(me, "students.manage") && <button className="btn btn-light" onClick={() => setSettingPw(true)}>Set password</button>}
+          {can(me, "students.manage") && <button className="btn btn-light danger" onClick={() => setConfirm(true)}>Delete account</button>}
         </div>
       </div>
       {error && <div className="alert alert-error">{error}</div>}

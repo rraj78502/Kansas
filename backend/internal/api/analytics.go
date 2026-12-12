@@ -296,25 +296,25 @@ func (s *Server) analyticsRealtime(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) analyticsRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("GET /api/admin/analytics/overview", s.requireAdmin(s.analyticsOverview))
-	mux.HandleFunc("GET /api/admin/analytics/realtime", s.requireAdmin(s.analyticsRealtime))
-	mux.HandleFunc("GET /api/admin/analytics/visitors", s.requireAdmin(periodHandler(s, "analytics visitors",
+	mux.HandleFunc("GET /api/admin/analytics/overview", s.need("dashboard.view", s.analyticsOverview))
+	mux.HandleFunc("GET /api/admin/analytics/realtime", s.need("dashboard.view", s.analyticsRealtime))
+	mux.HandleFunc("GET /api/admin/analytics/visitors", s.need("dashboard.view", periodHandler(s, "analytics visitors",
 		func(r *http.Request, since time.Time) ([]store.LocationRow, error) {
 			return s.store.AnalyticsLocations(r.Context(), since)
 		})))
-	mux.HandleFunc("GET /api/admin/analytics/map", s.requireAdmin(periodHandler(s, "analytics map",
+	mux.HandleFunc("GET /api/admin/analytics/map", s.need("dashboard.view", periodHandler(s, "analytics map",
 		func(r *http.Request, since time.Time) ([]store.MapPoint, error) {
 			return s.store.AnalyticsMap(r.Context(), since)
 		})))
-	mux.HandleFunc("GET /api/admin/analytics/pages", s.requireAdmin(periodHandler(s, "analytics pages",
+	mux.HandleFunc("GET /api/admin/analytics/pages", s.need("dashboard.view", periodHandler(s, "analytics pages",
 		func(r *http.Request, since time.Time) ([]store.PageRow, error) {
 			return s.store.AnalyticsPages(r.Context(), since, 10)
 		})))
-	mux.HandleFunc("GET /api/admin/analytics/devices", s.requireAdmin(periodHandler(s, "analytics devices",
+	mux.HandleFunc("GET /api/admin/analytics/devices", s.need("dashboard.view", periodHandler(s, "analytics devices",
 		func(r *http.Request, since time.Time) ([]store.PageRow, error) {
 			return s.store.AnalyticsDevices(r.Context(), since)
 		})))
-	mux.HandleFunc("GET /api/admin/analytics/referrers", s.requireAdmin(periodHandler(s, "analytics referrers",
+	mux.HandleFunc("GET /api/admin/analytics/referrers", s.need("dashboard.view", periodHandler(s, "analytics referrers",
 		func(r *http.Request, since time.Time) ([]store.PageRow, error) {
 			return s.store.AnalyticsReferrers(r.Context(), since, 20)
 		})))
