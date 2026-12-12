@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { studentApi } from "@/lib/student";
 import Icon from "../Icon";
 import { useAccount } from "./AccountProvider";
+import ImpersonateBar from "./ImpersonateBar";
 
 const links = [
   { href: "/account", label: "Overview", icon: "dashboard" },
@@ -26,30 +27,9 @@ export default function AccountNav() {
     }).catch(() => {});
     window.location.assign("/");
   }
-  async function stopImpersonating() {
-    await studentApi("/logout", {
-      method: "POST",
-      body: {},
-      quiet: true,
-    }).catch(() => {});
-    window.location.assign(`/admin/student-accounts/${student?.id ?? ""}`);
-  }
   return (
     <>
-      {student?.impersonatedBy && (
-        <div className="impersonate-bar" role="status">
-          <div className="container">
-            <span>
-              <Icon name="key" size={16} /> You&apos;re signed in as{" "}
-              <strong>{student.name || student.email}</strong> ({student.email}
-              ). Anything you change is saved to their account.
-            </span>
-            <button className="btn btn-light" onClick={stopImpersonating}>
-              Back to admin
-            </button>
-          </div>
-        </div>
-      )}
+      <ImpersonateBar student={student} />
       <div className="account-bar">
         <div className="container">
           <div className="account-who">

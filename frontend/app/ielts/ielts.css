@@ -211,7 +211,10 @@
 .il-foot { margin-top: 2rem; }
 
 /* ---------- Player ---------- */
-.ielts-in-test .ielts-main { flex: none; height: calc(100vh - 58px); height: calc(100dvh - 58px); min-height: 0; }
+/* In a test the page is exactly one screen: top bar (and the staff bar, if any) plus the player. */
+.ielts.ielts-in-test { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.ielts-in-test .ielts-main { flex: 1 1 auto; min-height: 0; }
+.ielts-in-test .impersonate-bar .container { padding-top: 0.35rem; padding-bottom: 0.35rem; }
 .ip { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .ip-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.55rem 1.2rem; background: var(--i-surface); border-bottom: 1px solid var(--i-border); flex-wrap: wrap; }
 .ip-title { font-size: 1.05rem !important; margin: 0; }

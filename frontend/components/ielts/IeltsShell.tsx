@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Icon from "@/components/Icon";
 import { studentApi, type StudentAccount } from "@/lib/student";
+import ImpersonateBar from "@/components/account/ImpersonateBar";
 
 type Theme = "light" | "dark";
 type Shell = {
@@ -65,6 +66,7 @@ export default function IeltsShell({ children }: { children: ReactNode }) {
         <a href="#ielts-main" className="skip-link">
           Skip to content
         </a>
+        <ImpersonateBar student={student} />
         <header className="ielts-top">
           <Link href="/ielts" className="ielts-logo" aria-label="Kansas IELTS Practice home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
