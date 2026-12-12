@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
 import PracticeRunner from "@/components/account/PracticeRunner";
 import { formatDay, scoreBand, studentApi, StudentApiError, type InterviewKind, type PracticeSession } from "@/lib/student";
+import { flagUrl } from "@/lib/site";
 
 type Options = {
   kinds: InterviewKind[];
@@ -89,7 +90,7 @@ export default function PracticePage() {
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`https://flagcdn.com/w40/${k.country}.png`} alt="" width={28} height={20} />
+            <img src={flagUrl(k.country)} alt="" width={28} height={20} />
             <strong>{k.name}</strong>
             <span>{k.about}</span>
           </button>

@@ -21,8 +21,9 @@ export default function PushToggle({ config }: { config: PushConfig }) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { isSupported } = await import("firebase/messaging");
-      if (!("Notification" in window) || !("serviceWorker" in navigator) || !(await isSupported())) {
+      // The browser's own check, so Firebase is only downloaded once someone uses notifications.
+      const supported = window.isSecureContext && "Notification" in window && "serviceWorker" in navigator && "PushManager" in window && "indexedDB" in window;
+      if (!supported) {
         if (!cancelled) setState("unsupported");
         return;
       }

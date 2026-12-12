@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Tools } from "@/lib/content";
+import { flagUrl } from "@/lib/site";
 
 const gbp = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
 const aud = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 });
@@ -61,7 +62,7 @@ export default function FundingCalculator({ tools }: { tools: Tools }) {
         ).map(([k, label]) => (
           <button key={k} role="tab" aria-selected={country === k} className={country === k ? "active" : ""} onClick={() => setCountry(k)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`https://flagcdn.com/w40/${k === "uk" ? "gb" : "au"}.png`} alt="" width={22} height={16} /> {label}
+            <img src={flagUrl(k === "uk" ? "gb" : "au")} alt="" width={22} height={16} /> {label}
           </button>
         ))}
       </div>

@@ -35,7 +35,7 @@ export default function AbroadPage() {
             {countries.map((c, i) => (
               <Reveal key={c.code} as="article" id={c.code} className="card country-card" delay={(i % 3) * 0.08}>
                 <div className="country-flag">
-                  <Image src={flagUrl(c.code, 640)} alt={`Flag of ${c.name}`} fill sizes="(max-width: 640px) 100vw, 33vw" />
+                  <Image src={flagUrl(c.code)} alt={`Flag of ${c.name}`} fill unoptimized />
                 </div>
                 <div className="country-body">
                   <h3>{c.name}</h3>

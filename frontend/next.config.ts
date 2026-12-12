@@ -37,9 +37,6 @@ const pageDates = Object.fromEntries(Object.entries(pageSources).map(([route, pa
 const nextConfig: NextConfig = {
   output: "standalone",
   env: { PAGE_DATES: JSON.stringify(pageDates) },
-  images: {
-    remotePatterns: [{ protocol: "https", hostname: "flagcdn.com" }],
-  },
   async rewrites() {
     // "fallback" so the site's own /api routes (NextAuth's /api/auth/*) win.
     return { beforeFiles: [], afterFiles: [], fallback: [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }] };
