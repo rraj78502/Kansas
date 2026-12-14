@@ -48,7 +48,7 @@ export default async function HomePage() {
               <HeroIllustration />
             </div>
             <div className="float-badge b1">
-              <span className="ico">🎓</span>
+              <span className="ico"><Icon name="graduation" size={20} /></span>
               <div>
                 Visa Granted
                 <small>
@@ -57,7 +57,7 @@ export default async function HomePage() {
               </div>
             </div>
             <div className="float-badge b2">
-              <span className="ico">✈️</span>
+              <span className="ico"><Icon name="shield" size={20} /></span>
               <div>
                 {home.yearsExperience}+ Years
                 <small>Visa &amp; immigration experience</small>
@@ -86,7 +86,7 @@ export default async function HomePage() {
             <h2>Where would you like to study?</h2>
             <p>We help you choose the country, course and university that fit your goals and budget.</p>
           </Reveal>
-          <div className="grid grid-3">
+          <div className="country-grid">
             {countries.map((c, i) => (
               <Reveal key={c.code} as="article" className="card country-card" delay={(i % 3) * 0.08}>
                 <div className="country-flag">
@@ -113,7 +113,7 @@ export default async function HomePage() {
             <h2>{students.some((s) => s.quote) ? "See What Our Students Say" : "Our Students, Now Studying Abroad"}</h2>
             <p>Real Kansas students who received their visas and are now studying abroad.</p>
           </Reveal>
-          <Testimonials students={students} />
+          <Testimonials students={students} limit={4} />
           <div style={{ textAlign: "center", marginTop: "2rem" }}>
             <Link href="/success-stories" className="btn btn-ghost">
               See all success stories
@@ -124,7 +124,7 @@ export default async function HomePage() {
       )}
 
       {recentPosts.length > 0 && (
-        <section className="section">
+        <section className={`section${students.length > 0 ? " section-follow" : ""}`}>
           <div className="container">
             <Reveal className="section-head">
               <span className="eyebrow">From our blog</span>

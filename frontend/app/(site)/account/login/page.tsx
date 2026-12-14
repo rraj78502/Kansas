@@ -30,17 +30,33 @@ export default async function StudentLogin({ searchParams }: { searchParams: Pro
     <section className="section account-login">
       <div className="container">
         <div className="login-panel">
-          <div>
-            <span className="eyebrow">Student portal</span>
-            <h1>Your study-abroad toolkit</h1>
-            <p>Sign in to keep everything in one place:</p>
-            <ul className="tick-list">
-              {features.practice && <li>Practise pre-CAS, UKVI, Australia GS and US F-1 interviews with scored feedback</li>}
-              {features.practice && <li>Track your progress and see what to work on next</li>}
-              <li>Keep your document checklist with you on any device</li>
-              <li>See the enquiries you&apos;ve sent to {settings.company.shortName}</li>
-            </ul>
-          </div>
+          {next.startsWith("/ielts") ? (
+            <div>
+              <span className="eyebrow">Free IELTS practice</span>
+              <h1>Sign in to start your IELTS test</h1>
+              <p>Practise with full-length IELTS tests, free with your {settings.company.shortName} account:</p>
+              <ul className="tick-list">
+                <li>Listening, Reading, Writing and Speaking, timed like the real exam</li>
+                <li>Instant band scores for Listening and Reading, with explanations</li>
+                <li>Feedback on your Writing and Speaking</li>
+                <li>Your scores saved, so you can see your progress</li>
+              </ul>
+              <p className="muted-text" style={{ marginTop: "1rem" }}>New here? Creating an account takes a minute and is free.</p>
+            </div>
+          ) : (
+            <div>
+              <span className="eyebrow">Student portal</span>
+              <h1>Your study-abroad toolkit</h1>
+              <p>Sign in to keep everything in one place:</p>
+              <ul className="tick-list">
+                {features.practice && <li>Practise pre-CAS, UKVI, Australia GS and US F-1 interviews with scored feedback</li>}
+                {features.practice && <li>Track your progress and see what to work on next</li>}
+                <li>Free IELTS practice tests with band scores</li>
+                <li>Keep your document checklist with you on any device</li>
+                <li>See the enquiries you&apos;ve sent to {settings.company.shortName}</li>
+              </ul>
+            </div>
+          )}
           <div className="login-box">
             <h2>Sign in</h2>
             {message && (

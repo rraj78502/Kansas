@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { BlogPost } from "@/lib/content";
 import { blogDate, tagLabel } from "@/lib/blog";
+import Icon from "./Icon";
 
 /** Cards for blog posts. Posts without a featured image get a branded panel. */
 export default function PostGrid({ posts, headingLevel = 3 }: { posts: BlogPost[]; headingLevel?: 2 | 3 }) {
@@ -14,7 +15,12 @@ export default function PostGrid({ posts, headingLevel = 3 }: { posts: BlogPost[
             {p.image ? (
               <Image src={p.image} alt="" fill sizes="(max-width: 640px) 100vw, 33vw" unoptimized={p.image.startsWith("/api/")} />
             ) : (
-              <span className="post-card-placeholder">{tagLabel(p.tags[0] ?? "Study abroad")}</span>
+              <span className="post-card-placeholder">
+                <span className="post-card-icon">
+                  <Icon name="book" size={26} />
+                </span>
+                <span className="post-card-tag">{tagLabel(p.tags[0] ?? "Study abroad")}</span>
+              </span>
             )}
           </Link>
           <div className="post-card-body">

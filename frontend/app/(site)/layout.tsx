@@ -4,6 +4,7 @@ import LeadPopup from "@/components/LeadPopup";
 import CookieConsent from "@/components/CookieConsent";
 import VisitTracker from "@/components/VisitTracker";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import MobileActionBar from "@/components/MobileActionBar";
 import { getContent } from "@/lib/content";
 import Icon from "@/components/Icon";
 import JsonLd from "@/components/JsonLd";
@@ -16,7 +17,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       <JsonLd data={siteGraph(content.settings)} />
-      <Header address={company.address} email={company.email} phone={company.phone} />
+      <Header address={company.address} email={company.email} phone={company.phone} whatsapp={content.settings.whatsapp.number} />
       <main id="main">{children}</main>
       <Footer content={content} />
       {content.settings.whatsapp.number ? (
@@ -24,6 +25,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       ) : (
         content.settings.social.whatsapp && <WhatsAppLink href={content.settings.social.whatsapp} />
       )}
+      <MobileActionBar phone={company.phone} whatsapp={content.settings.whatsapp.number} whatsappLink={content.settings.social.whatsapp} message={content.settings.whatsapp.message} />
       <LeadPopup />
       <CookieConsent />
       <VisitTracker />
