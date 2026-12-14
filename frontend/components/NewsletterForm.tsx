@@ -33,7 +33,7 @@ export default function NewsletterForm() {
         <label htmlFor="newsletter-email" className="sr-only">
           Email address
         </label>
-        <input id="newsletter-email" name="email" type="email" placeholder="Your email address" autoComplete="email" required />
+        <input id="newsletter-email" name="email" type="email" placeholder="Your email" autoComplete="email" required />
         <button type="submit" className="btn btn-accent" disabled={sending}>
           {sending ? "…" : "Subscribe"}
         </button>
