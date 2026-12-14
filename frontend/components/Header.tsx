@@ -5,12 +5,13 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Icon from "./Icon";
 import Brand from "./Brand";
-import { telHref } from "@/lib/format";
+import { displayIntl, telHref } from "@/lib/format";
 import { nav } from "@/lib/site";
 
-type Props = { address: string; email: string; phone: string };
+/** whatsapp: the WhatsApp number (digits), shown when no office phone is set. */
+type Props = { address: string; email: string; phone: string; whatsapp: string };
 
-export default function Header({ address, email, phone }: Props) {
+export default function Header({ address, email, phone, whatsapp }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -44,12 +45,18 @@ export default function Header({ address, email, phone }: Props) {
             <span className="topbar-hide-sm">
               <Icon name="pin" size={15} /> {address}
             </span>
-            {phone && (
+            {phone ? (
               <a href={telHref(phone)}>
                 <Icon name="viber" size={15} /> {phone}
               </a>
+            ) : (
+              whatsapp && (
+                <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">
+                  <Icon name="whatsapp" size={15} /> {displayIntl(whatsapp)}
+                </a>
+              )
             )}
-            <a href={`mailto:${email}`} className={phone ? "topbar-hide-sm" : undefined}>
+            <a href={`mailto:${email}`} className={phone || whatsapp ? "topbar-hide-sm" : undefined}>
               <Icon name="mail" size={15} /> {email}
             </a>
           </div>

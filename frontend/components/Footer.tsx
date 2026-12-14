@@ -5,7 +5,7 @@ import NewsletterForm from "./NewsletterForm";
 import PushToggle from "./PushToggle";
 import { getPushConfig } from "@/lib/push";
 import Social from "./Social";
-import { telHref } from "@/lib/format";
+import { displayIntl, mapLink, telHref } from "@/lib/format";
 import type { SiteContent } from "@/lib/content";
 
 // "2024–2026": the year set in admin settings up to the current year.
@@ -15,7 +15,7 @@ function copyrightYears(first: number): string {
 }
 
 export default function Footer({ content }: { content: SiteContent }) {
-  const { company, social, payments } = content.settings;
+  const { company, social, payments, whatsapp } = content.settings;
   const push = getPushConfig();
   const pages = (section: string) =>
     content.pages.filter((p) => p.section === section).map((p) => ({ href: `/p/${p.slug}`, label: p.title }));
@@ -44,28 +44,10 @@ export default function Footer({ content }: { content: SiteContent }) {
               {company.legalName}
               {company.tagline && <> &mdash; {company.tagline}</>}
             </p>
-            <p className="footer-contact">
-              <span>
-                <Icon name="pin" size={16} /> {company.address}
-              </span>
-              {company.phone && (
-                <a href={telHref(company.phone)}>
-                  <Icon name="viber" size={16} /> {company.phone}
-                </a>
-              )}
-              <a href={`mailto:${company.email}`}>
-                <Icon name="mail" size={16} /> {company.email}
-              </a>
-            </p>
-            {social.facebook && (
-              <a className="fb-page-link" href={social.facebook} target="_blank" rel="noopener noreferrer">
-                <Icon name="facebook" size={18} /> Follow us on Facebook
-              </a>
-            )}
             <Social links={social} />
           </div>
           <div>
-            <h2>Company</h2>
+            <h2>Explore</h2>
             <ul>
               {companyLinks.map((l) => (
                 <li key={l.href}>
@@ -73,19 +55,61 @@ export default function Footer({ content }: { content: SiteContent }) {
                 </li>
               ))}
             </ul>
+            {related.length > 0 && (
+              <>
+                <h3 className="footer-subhead">Related Links</h3>
+                <ul>
+                  {related.map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href}>{l.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
-          {related.length > 0 && (
-            <div>
-              <h2>Related Links</h2>
-              <ul>
-                {related.map((l) => (
-                  <li key={l.href}>
-                    <Link href={l.href}>{l.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <div>
+            <h2>Visit Us</h2>
+            <ul className="footer-contact">
+              <li>
+                <Icon name="pin" size={16} />
+                <span>
+                  {company.address}
+                  <br />
+                  <a className="footer-directions" href={mapLink(company.mapQuery || company.address)} target="_blank" rel="noopener noreferrer">
+                    Get directions <Icon name="external" size={13} />
+                  </a>
+                </span>
+              </li>
+              {company.phone && (
+                <li>
+                  <Icon name="viber" size={16} />
+                  <a href={telHref(company.phone)}>{company.phone}</a>
+                </li>
+              )}
+              {whatsapp.number && (
+                <li>
+                  <Icon name="whatsapp" size={16} />
+                  <a href={`https://wa.me/${whatsapp.number}`} target="_blank" rel="noopener noreferrer">
+                    {displayIntl(whatsapp.number)} <small>(WhatsApp)</small>
+                  </a>
+                </li>
+              )}
+              <li>
+                <Icon name="mail" size={16} />
+                <a href={`mailto:${company.email}`}>{company.email}</a>
+              </li>
+              {company.officeHours && (
+                <li>
+                  <Icon name="clock" size={16} />
+                  <span>{company.officeHours}</span>
+                </li>
+              )}
+            </ul>
+            <Link className="instructor-link" href="/contact#enquiry">
+              Book free counselling <Icon name="arrow" size={14} />
+            </Link>
+          </div>
           <div>
             <h2>Newsletter</h2>
             <p>Get scholarship alerts, intake dates and visa updates in your inbox.</p>

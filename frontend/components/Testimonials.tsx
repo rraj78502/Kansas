@@ -43,7 +43,8 @@ function Avatar({ student }: { student: Student }) {
   );
 }
 
-export default function Testimonials({ students }: { students: Student[] }) {
+/** limit: show at most this many cards (the home page shows a few, with a link to the rest). */
+export default function Testimonials({ students, limit }: { students: Student[]; limit?: number }) {
   const [active, setActive] = useState<CountryCode | "all">("all");
   // Filter chips for the countries that actually have students, in first-seen order.
   const codes = [...new Set(students.map((s) => s.country))];
@@ -51,7 +52,7 @@ export default function Testimonials({ students }: { students: Student[] }) {
     { code: "all", label: "All" },
     ...codes.map((c) => ({ code: c, label: countryByCode[c]?.short ?? c })),
   ];
-  const shown = students.filter((s) => active === "all" || s.country === active);
+  const shown = students.filter((s) => active === "all" || s.country === active).slice(0, limit);
 
   return (
     <>

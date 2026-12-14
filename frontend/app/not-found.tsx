@@ -8,7 +8,7 @@ export default async function NotFound() {
   const { company } = content.settings;
   return (
     <>
-      <Header address={company.address} email={company.email} phone={company.phone} />
+      <Header address={company.address} email={company.email} phone={company.phone} whatsapp={content.settings.whatsapp.number} />
       <main id="main">
         <section className="container not-found">
           <h1>Page not found</h1>
