@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
+import { countryPhoto } from "@/lib/photos";
 import Image from "next/image";
 import Link from "next/link";
 import CtaBand from "@/components/CtaBand";
@@ -35,7 +36,10 @@ export default function AbroadPage() {
             {countries.map((c, i) => (
               <Reveal key={c.code} as="article" id={c.code} className="card country-card" delay={(i % 3) * 0.08}>
                 <div className="country-flag">
-                  <Image src={flagUrl(c.code)} alt={`Flag of ${c.name}`} fill unoptimized />
+                  <Image src={countryPhoto[c.code].src} alt={countryPhoto[c.code].alt} fill unoptimized />
+                  <span className="country-flag-badge">
+                    <Image src={flagUrl(c.code)} alt={`Flag of ${c.name}`} width={30} height={20} unoptimized />
+                  </span>
                 </div>
                 <div className="country-body">
                   <h3>{c.name}</h3>

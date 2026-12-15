@@ -11,6 +11,7 @@ import SearchForm from "@/components/SearchForm";
 import Testimonials from "@/components/Testimonials";
 import { getContent } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
+import { countryPhoto, heroPhoto } from "@/lib/photos";
 import { countries, flagUrl, processSteps } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
@@ -44,8 +45,8 @@ export default async function HomePage() {
             <SearchForm />
           </div>
           <div className="hero-visual" aria-hidden="true">
-            <div className="hero-card">
-              <HeroIllustration />
+            <div className="hero-card hero-photo">
+              <Image src={heroPhoto.src} alt="" fill priority sizes="(max-width: 920px) 420px, 540px" unoptimized />
             </div>
             <div className="float-badge b1">
               <span className="ico"><Icon name="graduation" size={20} /></span>
@@ -90,7 +91,10 @@ export default async function HomePage() {
             {countries.map((c, i) => (
               <Reveal key={c.code} as="article" className="card country-card" delay={(i % 3) * 0.08}>
                 <div className="country-flag">
-                  <Image src={flagUrl(c.code)} alt={`Flag of ${c.name}`} fill unoptimized />
+                  <Image src={countryPhoto[c.code].src} alt={countryPhoto[c.code].alt} fill unoptimized />
+                  <span className="country-flag-badge">
+                    <Image src={flagUrl(c.code)} alt={`Flag of ${c.name}`} width={30} height={20} unoptimized />
+                  </span>
                 </div>
                 <div className="country-body">
                   <h3>Study in {c.name}</h3>
@@ -170,27 +174,5 @@ export default async function HomePage() {
       <RelatedLinks current="/" />
       <CtaBand />
     </>
-  );
-}
-
-function HeroIllustration() {
-  return (
-    <svg viewBox="0 0 400 400" fill="none">
-      <circle cx="200" cy="200" r="150" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.35)" strokeWidth="2" />
-      <ellipse cx="200" cy="200" rx="70" ry="150" stroke="rgba(255,255,255,0.25)" strokeWidth="2" />
-      <ellipse cx="200" cy="200" rx="150" ry="55" stroke="rgba(255,255,255,0.25)" strokeWidth="2" />
-      <path d="M50 200h300M200 50v300" stroke="rgba(255,255,255,0.2)" strokeWidth="2" />
-      <path d="M70 290C140 330 300 300 340 150" stroke="#5eead4" strokeWidth="3" strokeDasharray="8 10" strokeLinecap="round" />
-      <g transform="translate(330 128) rotate(-35)">
-        <path d="M0 0l26 8-26 8 6-8z" fill="#f59e0b" />
-      </g>
-      <g transform="translate(200 185)">
-        <path d="M-70 0 0-32 70 0 0 32z" fill="#fff" />
-        <path d="M-42 14v34c24 22 60 22 84 0V14L0 32z" fill="#e2e8f0" />
-        <path d="M58 6v46" stroke="#f59e0b" strokeWidth="4" strokeLinecap="round" />
-        <circle cx="58" cy="56" r="7" fill="#f59e0b" />
-      </g>
-      <circle cx="70" cy="290" r="8" fill="#5eead4" />
-    </svg>
   );
 }
