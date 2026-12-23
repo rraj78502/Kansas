@@ -185,7 +185,9 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--p
   background: linear-gradient(160deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04)); border: 1px solid rgba(255,255,255,0.18);
   backdrop-filter: blur(6px); display: grid; place-items: center; overflow: hidden;
 }
-.hero-card svg { width: 100%; height: auto; }
+.hero-card.hero-photo { padding: 0; backdrop-filter: none; box-shadow: 0 30px 60px -25px rgba(2, 6, 23, 0.7); }
+.hero-photo img { object-fit: cover; }
+.hero-photo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(to top, rgba(11,31,51,0.35), transparent 40%); }
 .float-badge {
   position: absolute; background: #fff; color: var(--navy); border-radius: 14px; padding: 0.75rem 1rem; box-shadow: var(--shadow-lg);
   display: flex; align-items: center; gap: 0.7rem; font-size: 0.85rem; font-weight: 700; animation: float 6s ease-in-out infinite;
@@ -332,7 +334,12 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--p
 .country-flag img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
 .country-card:hover .country-flag img { transform: scale(1.06); }
 @media (max-width: 640px) { .country-flag { aspect-ratio: 3 / 1; } }
-.country-flag { border-bottom: 1px solid var(--border); }
+.country-flag-badge {
+  position: absolute; left: 0.85rem; bottom: 0.85rem; z-index: 1; display: flex; padding: 3px; border-radius: 6px; background: #fff;
+  box-shadow: 0 4px 14px -4px rgba(2, 6, 23, 0.45);
+}
+.country-flag-badge img { width: 30px; height: 20px; border-radius: 3px; object-fit: cover; transform: none !important; }
+.country-flag::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(11,31,51,0.35), transparent 45%); pointer-events: none; }
 /* Five destination cards: three on top, the last two centred underneath (2+2+1 on tablets). */
 .country-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; }
 .country-grid > * { flex: 0 1 calc((100% - 3rem) / 3); }
@@ -616,18 +623,12 @@ textarea { resize: vertical; }
 .post-card-media { position: relative; display: block; aspect-ratio: 16 / 9; background: linear-gradient(135deg, var(--navy), var(--primary)); }
 .post-card-media img { object-fit: cover; }
 .post-card-media { overflow: hidden; }
-.post-card-placeholder {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.8rem; color: #fff; padding: 1rem; text-align: center;
-  background:
-    radial-gradient(circle at 85% 15%, rgba(94, 234, 212, 0.35), transparent 40%),
-    radial-gradient(circle at 10% 100%, rgba(245, 158, 11, 0.28), transparent 45%);
+.post-card-media img { transition: transform 0.6s var(--ease); }
+.post-card:hover .post-card-media img { transform: scale(1.05); }
+.post-card-tag {
+  position: absolute; left: 0.9rem; bottom: 0.9rem; color: #fff; font-weight: 700; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 0.3rem 0.75rem; border-radius: 999px; background: rgba(11, 31, 51, 0.72); backdrop-filter: blur(4px);
 }
-.post-card-placeholder::before, .post-card-placeholder::after { content: ""; position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,0.12); }
-.post-card-placeholder::before { width: 220px; height: 220px; right: -70px; top: -90px; }
-.post-card-placeholder::after { width: 140px; height: 140px; left: -40px; bottom: -60px; }
-.post-card-icon { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); transition: transform 0.4s var(--ease); }
-.post-card:hover .post-card-icon { transform: translateY(-4px) rotate(-4deg); }
-.post-card-tag { font-weight: 700; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.3rem 0.8rem; border-radius: 999px; background: rgba(255,255,255,0.12); }
 .post-card-body { padding: 1.25rem 1.35rem 1.4rem; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
 .post-card-body h2, .post-card-body h3 { font-size: 1.15rem; margin: 0; }
 .post-card-body h2 a, .post-card-body h3 a { color: var(--navy); }
