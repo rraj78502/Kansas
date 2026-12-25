@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { CONSENT_EVENT, doNotTrack, getConsent } from "@/lib/consent";
+import { captureFirstTouch } from "@/lib/tracking";
 
 const ENTRY_KEY = "kansas-entry-sent"; // per tab: only the first page carries the referrer
 
@@ -26,6 +27,8 @@ export default function VisitTracker() {
   const last = useRef("");
 
   useEffect(() => {
+    // Not analytics: kept in this tab only and sent just with a form the visitor submits.
+    captureFirstTouch();
     const track = () => {
       if (doNotTrack() || getConsent() !== "accepted" || last.current === pathname) return;
       last.current = pathname;

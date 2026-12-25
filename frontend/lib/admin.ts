@@ -46,13 +46,25 @@ export type Enquiry = {
   course: string;
   country: string;
   visaType: string;
-  source: "contact" | "visa" | "visa-check" | "popup";
+  source: "contact" | "visa" | "visa-check" | "popup" | "form";
   status: EnquiryStatus;
   notes: string;
   details: { label: string; value: string }[];
   createdAt: string;
   updatedAt: string;
+  formId: number | null;
+  formName: string;
+  campaign: string;
+  utmSource: string;
+  utmMedium: string;
+  utmCampaign: string;
+  referrerHost: string;
+  landingPath: string;
+  channel: string;
 };
+
+/** Where a lead came from, in one short line ("facebook", "google.com", "Direct / not tracked"). */
+export const leadSource = (e: Pick<Enquiry, "campaign" | "utmSource" | "referrerHost">) => e.campaign || e.utmSource || e.referrerHost || "";
 
 export type Subscriber = { id: number; email: string; createdAt: string };
 
@@ -70,6 +82,8 @@ export type Stats = {
   byStatus: LabelCount[];
   bySource: LabelCount[];
   byCountry: LabelCount[];
+  byCampaign: LabelCount[];
+  byForm: LabelCount[];
 };
 
 export const statuses: { value: EnquiryStatus; label: string }[] = [
@@ -82,12 +96,13 @@ export const statuses: { value: EnquiryStatus; label: string }[] = [
 
 export const statusLabel = (s: string) => statuses.find((x) => x.value === s)?.label ?? s;
 export const sourceLabel = (s: string) =>
-  ({ visa: "Visa enquiry", "visa-check": "Free visa check", popup: "Popup (email + phone)" })[s] ?? "Contact form";
+  ({ visa: "Visa enquiry", "visa-check": "Free visa check", popup: "Popup (email + phone)", form: "Lead form" })[s] ?? "Contact form";
 export const sources = [
   { value: "contact", label: "Contact form" },
   { value: "visa", label: "Visa enquiry" },
   { value: "visa-check", label: "Free visa check" },
   { value: "popup", label: "Popup (email + phone)" },
+  { value: "form", label: "Lead forms (all)" },
 ];
 
 export class AdminApiError extends Error {
@@ -607,3 +622,131 @@ export function assessFit(req: UniversityRequirement | null | undefined, level: 
             : "check";
   return { status, points };
 }
+
+// ---------- Interested services ----------
+
+export type Service = { id: number; name: string; category: string; description: string; public: boolean; active: boolean; sort: number };
+export const serviceCategories: Record<string, string> = {
+  visa: "Visa",
+  admission: "Admission",
+  "test-prep": "Test preparation",
+  documentation: "Documents",
+  other: "Other",
+};
+
+export type PersonRef = { enquiryId: number; name: string; phone: string; email: string };
+export type InterestStatus = "interested" | "discussed" | "quoted" | "converted" | "on_hold" | "dropped";
+export type Interest = {
+  id: number;
+  enquiryId: number | null;
+  serviceId: number;
+  serviceName: string;
+  country: string;
+  studyLevel: string;
+  course: string;
+  university: string;
+  intake: string | null; // YYYY-MM
+  budgetNpr: number | null;
+  priority: "low" | "normal" | "high";
+  status: InterestStatus;
+  dropReason: string;
+  ownerId: number | null;
+  ownerName: string;
+  nextFollowUp: string | null; // YYYY-MM-DD
+  notes: string;
+  autoCreated: boolean;
+  applicationId: number | null;
+  createdAt: string;
+  updatedAt: string;
+  person?: PersonRef;
+};
+export const interestStatuses: { value: InterestStatus; label: string }[] = [
+  { value: "interested", label: "Interested" },
+  { value: "discussed", label: "Discussed" },
+  { value: "quoted", label: "Quoted" },
+  { value: "on_hold", label: "On hold" },
+  { value: "converted", label: "Converted" },
+  { value: "dropped", label: "Dropped" },
+];
+export const interestStatusLabel = (s: string) => interestStatuses.find((x) => x.value === s)?.label ?? s;
+export const priorities = [
+  { value: "high", label: "High" },
+  { value: "normal", label: "Normal" },
+  { value: "low", label: "Low" },
+] as const;
+export const studyLevels = ["Foundation / pathway", "Diploma", "Bachelor's", "Master's", "PhD"];
+export const interestCountries = ["United Kingdom", "USA", "Australia", "Canada", "India", "New Zealand", "Japan", "Korea", "Europe"];
+
+export type ApplicationStage =
+  | "documents"
+  | "applied"
+  | "offer"
+  | "deposit"
+  | "cas_coe"
+  | "visa_lodged"
+  | "visa_granted"
+  | "visa_refused"
+  | "enrolled"
+  | "withdrawn";
+export const applicationStages: { value: ApplicationStage; label: string; done?: boolean }[] = [
+  { value: "documents", label: "Documents" },
+  { value: "applied", label: "Applied" },
+  { value: "offer", label: "Offer" },
+  { value: "deposit", label: "Deposit paid" },
+  { value: "cas_coe", label: "CAS / CoE" },
+  { value: "visa_lodged", label: "Visa lodged" },
+  { value: "visa_granted", label: "Visa granted", done: true },
+  { value: "visa_refused", label: "Visa refused", done: true },
+  { value: "enrolled", label: "Enrolled", done: true },
+  { value: "withdrawn", label: "Withdrawn", done: true },
+];
+export const stageLabel = (s: string) => applicationStages.find((x) => x.value === s)?.label ?? s;
+export type Application = {
+  id: number;
+  interestId: number | null;
+  enquiryId: number | null;
+  serviceId: number;
+  serviceName: string;
+  country: string;
+  university: string;
+  course: string;
+  intake: string | null;
+  stage: ApplicationStage;
+  ownerId: number | null;
+  ownerName: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+  person?: PersonRef;
+};
+export type HistoryEvent = { at: string; by: string; field: string; old: string; new: string };
+export type Owner = { id: number; name: string; role: string };
+export type InterestStats = {
+  byIntake: LabelCount[];
+  byCountry: LabelCount[];
+  byStatus: LabelCount[];
+  dropReasons: LabelCount[];
+  byService: { service: string; total: number; converted: number; dropped: number }[];
+  byStage: LabelCount[];
+  drafts: number;
+  dueToday: number;
+  overdue: number;
+  myDueToday: number;
+  myOverdue: number;
+  openInterests: number;
+};
+
+const monthFmt = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+/** "2027-02" → "Feb 2027". */
+export const formatMonth = (ym: string | null | undefined) => (ym ? monthFmt.format(new Date(`${ym}-01T00:00:00Z`)) : "");
+const dayFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+/** "2027-01-05" → "5 Jan 2027". */
+export const formatDay = (d: string | null | undefined) => (d ? dayFmt.format(new Date(`${d}T00:00:00Z`)) : "");
+/** Today in Nepal, as YYYY-MM-DD. */
+export const todayNepal = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kathmandu" }).format(new Date());
+/** NPR in lakh, e.g. 2500000 → "NPR 25 lakh". */
+export const formatBudget = (n: number | null) =>
+  n == null ? "" : n >= 100000 ? `NPR ${(n / 100000).toLocaleString("en-US", { maximumFractionDigits: 1 })} lakh` : `NPR ${n.toLocaleString("en-US")}`;
+/** The facts of an interest in one line: service · country · level · course · intake. */
+export const interestLine = (i: Pick<Interest, "serviceName" | "country" | "studyLevel" | "course" | "intake">) =>
+  [i.serviceName, i.country, i.studyLevel, i.course, i.intake && `${formatMonth(i.intake)} intake`].filter(Boolean).join(" · ");

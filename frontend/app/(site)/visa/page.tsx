@@ -23,7 +23,8 @@ const visaIcons: Record<string, IconName> = { student: "graduation", business: "
 const highlightIcons: IconName[] = ["users", "zap", "shield", "wallet"];
 
 export default async function VisaPage() {
-  const { payments } = (await getContent()).settings;
+  const siteContent = await getContent();
+  const { payments } = siteContent.settings;
   return (
     <>
       <PageHero
@@ -128,7 +129,7 @@ export default async function VisaPage() {
           </Reveal>
           <Reveal className="form-card" delay={0.1}>
             <Suspense>
-              <EnquiryForm source="visa" submitLabel="Send Free Enquiry" />
+              <EnquiryForm source="visa" submitLabel="Send Free Enquiry" services={siteContent.services} />
             </Suspense>
           </Reveal>
         </div>

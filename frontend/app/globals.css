@@ -710,3 +710,37 @@ textarea { resize: vertical; }
 .impersonate-bar .container { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-top: 0.6rem; padding-bottom: 0.6rem; }
 .impersonate-bar span { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
 .impersonate-bar .btn { padding: 0.45rem 1rem; }
+
+/* ---------- Lead forms (/f/<slug>, /embed/f/<slug>, admin preview) ---------- */
+.lf-section { background: var(--bg-soft); }
+.lf-card {
+  max-width: 640px; margin: 0 auto; background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow-lg); padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+.lf-card h1 { font-size: clamp(1.6rem, 4vw, 2.1rem); margin: 0.75rem 0 0.5rem; }
+.lf-intro { color: var(--muted); margin: 0 0 1.5rem; }
+.lf { display: grid; gap: 1.1rem; }
+.lf-field { display: grid; gap: 0.4rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+.lf-field > label, .lf-field legend { font-weight: 700; color: var(--navy); font-size: 0.95rem; padding: 0; }
+.lf-field legend { margin-bottom: 0.4rem; }
+.lf-field input:not([type="checkbox"]):not([type="radio"]), .lf-field select, .lf-field textarea {
+  width: 100%; padding: 0.75rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font: inherit; background: #fff; color: var(--text, #0f172a);
+}
+.lf-field input:focus, .lf-field select:focus, .lf-field textarea:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
+.lf-field [aria-invalid="true"] { border-color: #dc2626 !important; }
+.lf-req { color: #dc2626; }
+.lf-opt { color: var(--muted); font-weight: 500; font-size: 0.85rem; }
+.lf-help { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.lf-choices { display: grid; gap: 0.45rem; }
+.lf-choice { display: flex; align-items: flex-start; gap: 0.6rem; font-weight: 500 !important; cursor: pointer; line-height: 1.45; }
+.lf-choice input { width: 18px; height: 18px; margin-top: 0.15rem; flex: none; accent-color: var(--primary); }
+.lf-submit { width: 100%; margin-top: 0.4rem; }
+.lf-privacy { margin: 1.2rem 0 0; font-size: 0.8rem; color: var(--muted); text-align: center; }
+.lf-done { text-align: center; padding: 1.5rem 0.5rem; }
+.lf-done p { font-size: 1.1rem; color: var(--navy); font-weight: 600; margin: 0.8rem 0 0; }
+.lf-done-icon { display: inline-grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #dcfce7; color: #15803d; }
+.embed-main { background: transparent; }
+.lf-embed-wrap { padding: 1rem; max-width: 640px; margin: 0 auto; }
+.lf-embed-title { font-size: 1.4rem; margin: 0 0 0.4rem; }
+.lf-embed .lf-submit { padding-block: 0.8rem; }
+.lf .form-error { color: #b91c1c; font-weight: 600; font-size: 0.9rem; margin: 0; }

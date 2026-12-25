@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import { normalizePhone, phoneError } from "@/lib/student";
 import { CONSENT_EVENT, consentPending } from "@/lib/consent";
+import { getTracking } from "@/lib/tracking";
 
 const SHOWN_KEY = "kansas-lead-popup"; // when it was last shown
 const DONE_KEY = "kansas-lead-done"; // set once someone sends their details
@@ -87,7 +88,7 @@ export default function LeadPopup() {
       const res = await fetch("/api/enquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), phone: normal, source: "popup", website: honeypot.current?.value ?? "" }),
+        body: JSON.stringify({ email: email.trim(), phone: normal, source: "popup", website: honeypot.current?.value ?? "", tracking: getTracking("website") }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {

@@ -6,7 +6,8 @@ import { Suspense, useEffect, useState } from "react";
 import Pager from "@/components/admin/Pager";
 import StatusBadge from "@/components/admin/StatusBadge";
 import Icon from "@/components/Icon";
-import { adminApi, formatDateTime, sourceLabel, sources, statuses, type Enquiry, type Paged } from "@/lib/admin";
+import { adminApi, formatDateTime, leadSource, sourceLabel, sources, statuses, type Enquiry, type Paged } from "@/lib/admin";
+import type { LeadForm } from "@/lib/forms";
 
 export default function EnquiriesPage() {
   return (
@@ -23,23 +24,32 @@ function Enquiries() {
   const q = params.get("q") ?? "";
   const status = params.get("status") ?? "";
   const source = params.get("source") ?? "";
+  const form = params.get("form") ?? "";
+  const campaign = params.get("campaign") ?? "";
   const page = Number(params.get("page") ?? "1") || 1;
 
   const [data, setData] = useState<Paged<Enquiry> | null>(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState(q);
+  const [forms, setForms] = useState<LeadForm[]>([]);
+
+  useEffect(() => {
+    adminApi<{ items: LeadForm[] }>("/forms")
+      .then((r) => setForms(r.items))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => setSearch(q), [q]);
 
   useEffect(() => {
-    const qs = new URLSearchParams({ q, status, source, page: String(page), pageSize: "20" });
+    const qs = new URLSearchParams({ q, status, source, form, campaign, page: String(page), pageSize: "20" });
     adminApi<Paged<Enquiry>>(`/enquiries?${qs}`)
       .then((d) => {
         setData(d);
         setError("");
       })
       .catch((e) => setError(e.message));
-  }, [q, status, source, page]);
+  }, [q, status, source, form, campaign, page]);
 
   function update(next: Record<string, string>) {
     const qs = new URLSearchParams(params);
@@ -59,14 +69,15 @@ function Enquiries() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
-  const exportQs = new URLSearchParams({ q, status, source });
+  const exportQs = new URLSearchParams({ q, status, source, form, campaign });
+  const filtered = Boolean(q || status || source || form || campaign);
 
   return (
     <>
       <div className="admin-head">
         <div>
           <h1>Enquiries</h1>
-          <p>Everyone who filled in the contact or free visa enquiry form.</p>
+          <p>Everyone who filled in a form on the website or a lead form.</p>
         </div>
         <a className="btn btn-light" href={`/api/admin/enquiries/export?${exportQs}`} download>
           <Icon name="download" size={16} /> Export CSV
@@ -97,7 +108,25 @@ function Enquiries() {
             </option>
           ))}
         </select>
-        {(q || status || source) && (
+        {forms.length > 0 && (
+          <select aria-label="Filter by lead form" value={form} onChange={(e) => update({ form: e.target.value })}>
+            <option value="">Any lead form</option>
+            {forms.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name}
+              </option>
+            ))}
+          </select>
+        )}
+        {campaign && (
+          <span className="tag">
+            Source: {campaign === "(none)" ? "not tracked" : campaign}{" "}
+            <button className="link-btn" aria-label="Remove source filter" onClick={() => update({ campaign: "" })}>
+              ×
+            </button>
+          </span>
+        )}
+        {filtered && (
           <button className="link-btn" onClick={() => router.replace(pathname)}>
             Clear filters
           </button>
@@ -128,7 +157,7 @@ function Enquiries() {
             ) : data.items.length === 0 ? (
               <tr>
                 <td colSpan={6} className="empty">
-                  {q || status || source ? "No enquiries match these filters." : "No enquiries yet."}
+                  {filtered ? "No enquiries match these filters." : "No enquiries yet."}
                 </td>
               </tr>
             ) : (
@@ -148,7 +177,18 @@ function Enquiries() {
                     <span className="sub">{e.course || e.visaType}</span>
                   </td>
                   <td>
-                    <span className="tag">{sourceLabel(e.source)}</span>
+                    <span className="tag">{e.formName || sourceLabel(e.source)}</span>
+                    {leadSource(e) && (
+                      <span className="sub">
+                        {e.campaign ? (
+                          <Link href={`/admin/enquiries?campaign=${encodeURIComponent(e.campaign)}`} onClick={(ev) => ev.stopPropagation()}>
+                            {e.campaign}
+                          </Link>
+                        ) : (
+                          leadSource(e)
+                        )}
+                      </span>
+                    )}
                   </td>
                   <td>
                     <StatusBadge status={e.status} />

@@ -31,8 +31,16 @@ func enquiryFilter(r *http.Request) store.EnquiryFilter {
 	if slices.Contains(store.EnquiryStatuses, q.Get("status")) {
 		f.Status = q.Get("status")
 	}
-	if src := q.Get("source"); src == "contact" || src == "visa" || src == "visa-check" || src == "popup" {
+	if src := q.Get("source"); src == "contact" || src == "visa" || src == "visa-check" || src == "popup" || src == "form" {
 		f.Source = src
+	}
+	if id, err := strconv.ParseInt(q.Get("form"), 10, 64); err == nil && id > 0 {
+		f.FormID = id
+	}
+	if c := q.Get("campaign"); c == "(none)" {
+		f.Campaign = c
+	} else {
+		f.Campaign = cleanTag(c)
 	}
 	return f
 }
@@ -113,10 +121,20 @@ func (s *Server) exportEnquiries(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	cw := startCSV(w, "enquiries")
-	cw.Write([]string{"ID", "Received (Nepal time)", "Status", "Form", "Name", "Email", "Phone", "Course", "Country", "Visa type", "Message", "Notes"}) //nolint:errcheck
+	cw.Write([]string{"ID", "Received (Nepal time)", "Status", "Form", "Name", "Email", "Phone", "Course", "Country", "Visa type", "Message", "Notes", //nolint:errcheck
+		"Answers", "Campaign", "UTM source", "UTM medium", "UTM campaign", "Referrer", "Landing page", "Channel"})
 	for _, e := range items {
-		cw.Write(safeRow(strconv.FormatInt(e.ID, 10), nepalTime(e.CreatedAt), e.Status, e.Source, e.Name, e.Email, e.Phone, //nolint:errcheck
-			e.Course, e.Country, e.VisaType, e.Message, e.Notes))
+		form := e.Source
+		if e.FormName != "" {
+			form = e.FormName
+		}
+		answers := make([]string, 0, len(e.Details))
+		for _, d := range e.Details {
+			answers = append(answers, d.Label+": "+d.Value)
+		}
+		cw.Write(safeRow(strconv.FormatInt(e.ID, 10), nepalTime(e.CreatedAt), e.Status, form, e.Name, e.Email, e.Phone, //nolint:errcheck
+			e.Course, e.Country, e.VisaType, e.Message, e.Notes, strings.Join(answers, "; "),
+			e.Campaign, e.UTMSource, e.UTMMedium, e.UTMCampaign, e.ReferrerHost, e.LandingPath, e.Channel))
 	}
 	cw.Flush()
 }

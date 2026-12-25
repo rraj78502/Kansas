@@ -94,6 +94,7 @@ func (s *Server) publicContent(w http.ResponseWriter, r *http.Request) {
 		"recentPosts": posts,
 		"settings":    settings, "settingsUpdatedAt": settingsUpdated, "students": students, "pages": links,
 		"tools": s.toolsSettings(r.Context()), "guides": gl, "guideTopics": guideTopics,
+		"services": s.publicServiceNames(r.Context()),
 		"features": map[string]bool{
 			"chat":     ai.ChatEnabled && s.cfg.AI.Configured(),
 			"practice": ai.PracticeEnabled && s.cfg.AI.Configured(),
@@ -501,8 +502,13 @@ func (s *Server) notifyEnquiry(e store.Enquiry) {
 		if form == "" {
 			form = "Contact form"
 		}
+		heading := strings.ToLower(form)
+		if e.FormName != "" {
+			form = e.FormName
+			heading = "lead from the form \"" + e.FormName + "\""
+		}
 		var b strings.Builder
-		fmt.Fprintf(&b, "New %s from the website.\n\n", strings.ToLower(form))
+		fmt.Fprintf(&b, "New %s from the website.\n\n", heading)
 		for _, row := range [][2]string{
 			{"Name", e.Name}, {"Email", e.Email}, {"Phone", e.Phone}, {"Country", e.Country},
 			{"Course", e.Course}, {"Visa type", e.VisaType},
@@ -519,6 +525,9 @@ func (s *Server) notifyEnquiry(e store.Enquiry) {
 		}
 		if e.Message != "" {
 			fmt.Fprintf(&b, "\nMessage:\n%s\n", e.Message)
+		}
+		if src := cmp.Or(e.Campaign, e.UTMSource, e.ReferrerHost); src != "" {
+			fmt.Fprintf(&b, "\nSource: %s\n", src)
 		}
 		if s.cfg.PublicURL != "" {
 			fmt.Fprintf(&b, "\nOpen in the admin panel: %s/admin/enquiries/%d\n", strings.TrimRight(s.cfg.PublicURL, "/"), e.ID)

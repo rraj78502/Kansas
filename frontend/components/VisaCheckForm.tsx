@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import { normalizePhone, phoneError } from "@/lib/student";
 import { vcOptions } from "@/lib/visaCheck";
+import { getTracking } from "@/lib/tracking";
 
 type Form = {
   name: string;
@@ -137,7 +138,7 @@ export default function VisaCheckForm({ whatsapp }: { whatsapp: string }) {
       const res = await fetch("/api/visa-check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, phone: normalizePhone(form.phone), website: honeypot.current?.value ?? "" }),
+        body: JSON.stringify({ ...form, phone: normalizePhone(form.phone), website: honeypot.current?.value ?? "", tracking: getTracking("website") }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {

@@ -37,6 +37,20 @@ const pageDates = Object.fromEntries(Object.entries(pageSources).map(([route, pa
 const nextConfig: NextConfig = {
   output: "standalone",
   env: { PAGE_DATES: JSON.stringify(pageDates) },
+  // Only /embed/* may be shown inside other websites (lead forms). Everything
+  // else, the admin panel above all, refuses to be framed (clickjacking).
+  async headers() {
+    return [
+      {
+        source: "/((?!embed/).*)",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      },
+      { source: "/embed/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }] },
+    ];
+  },
   async rewrites() {
     // "fallback" so the site's own /api routes (NextAuth's /api/auth/*) win.
     return { beforeFiles: [], afterFiles: [], fallback: [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }] };

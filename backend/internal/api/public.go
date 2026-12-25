@@ -29,15 +29,16 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 }
 
 type enquiryRequest struct {
-	Name     string `json:"name"`
-	Email    string `json:"email"`
-	Phone    string `json:"phone"`
-	Message  string `json:"message"`
-	Course   string `json:"course"`
-	Country  string `json:"country"`
-	VisaType string `json:"visaType"`
-	Source   string `json:"source"`
-	Website  string `json:"website"` // honeypot
+	Name     string        `json:"name"`
+	Email    string        `json:"email"`
+	Phone    string        `json:"phone"`
+	Message  string        `json:"message"`
+	Course   string        `json:"course"`
+	Country  string        `json:"country"`
+	VisaType string        `json:"visaType"`
+	Source   string        `json:"source"`
+	Website  string        `json:"website"` // honeypot
+	Tracking trackingInput `json:"tracking"`
 }
 
 func (req *enquiryRequest) normalise() {
@@ -93,10 +94,14 @@ func (s *Server) createEnquiry(w http.ResponseWriter, r *http.Request) {
 	e := &store.Enquiry{
 		Name: req.Name, Email: req.Email, Phone: req.Phone, Message: req.Message,
 		Course: req.Course, Country: req.Country, VisaType: req.VisaType, Source: req.Source,
+		Tracking: req.Tracking.clean("website", s.ownHost()),
 	}
 	if err := s.store.CreateEnquiry(r.Context(), e); err != nil {
 		s.serverError(w, "create enquiry", err)
 		return
+	}
+	if e.Source != "popup" && (e.VisaType != "" || e.Country != "" || e.Course != "") {
+		s.addDraftInterest(r.Context(), *e, draftInterest{Service: e.VisaType, Country: e.Country, Course: e.Course})
 	}
 	s.log.Info("enquiry received", "id", e.ID, "source", e.Source)
 	s.notifyEnquiry(*e)
