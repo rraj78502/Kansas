@@ -16,6 +16,7 @@ import {
   statusLabel,
   statuses,
   type Enquiry,
+  type InterestStats,
   type Paged,
   type Stats,
 } from "@/lib/admin";
@@ -58,6 +59,7 @@ function EnquiryDashboard() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [recent, setRecent] = useState<Enquiry[]>([]);
   const [error, setError] = useState("");
+  const [follow, setFollow] = useState<InterestStats | null>(null);
 
   useEffect(() => {
     Promise.all([adminApi<Stats>("/stats"), adminApi<Paged<Enquiry>>("/enquiries?pageSize=6")])
@@ -66,6 +68,9 @@ function EnquiryDashboard() {
         setRecent(r.items);
       })
       .catch((e) => setError(e.message));
+    adminApi<InterestStats>("/interests/stats")
+      .then(setFollow)
+      .catch(() => {});
   }, []);
 
   if (error) return <div className="alert alert-error">{error}</div>;
@@ -110,6 +115,34 @@ function EnquiryDashboard() {
           <Link href="/admin/subscribers">View list →</Link>
         </div>
       </div>
+
+      {follow && (
+        <section className="panel dash-follow" aria-labelledby="follow-title">
+          <div className="panel-head">
+            <h2 id="follow-title">Your follow-ups</h2>
+            <Link href="/admin/interests/plan" className="link-btn">
+              Plan ahead
+            </Link>
+          </div>
+          <div className="follow-row">
+            <Link href="/admin/interests?due=today&owner=me" className={follow.myDueToday ? "follow-item follow-hot" : "follow-item"}>
+              <strong>{formatNumber(follow.myDueToday)}</strong> due today
+            </Link>
+            <Link href="/admin/interests?due=today&owner=me" className={follow.myOverdue ? "follow-item follow-late" : "follow-item"}>
+              <strong>{formatNumber(follow.myOverdue)}</strong> overdue
+            </Link>
+            <Link href="/admin/interests?drafts=1" className="follow-item">
+              <strong>{formatNumber(follow.drafts)}</strong> drafts to check
+            </Link>
+            <Link href="/admin/interests" className="follow-item">
+              <strong>{formatNumber(follow.openInterests)}</strong> open interests
+            </Link>
+            <span className="muted follow-team">
+              Whole team: {formatNumber(follow.dueToday)} due today, {formatNumber(follow.overdue)} overdue
+            </span>
+          </div>
+        </section>
+      )}
 
       <div className="dash-grid">
         <section className="panel">

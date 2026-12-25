@@ -23,6 +23,8 @@ export const groups: { title?: string; links: NavLink[] }[] = [
     links: [
       { href: "/admin", label: "Dashboard", icon: "dashboard", perm: "" },
       { href: "/admin/enquiries", label: "Enquiries", icon: "inbox", badge: true, perm: "enquiries.manage" },
+      { href: "/admin/interests", label: "Interests", icon: "star", perm: "enquiries.manage" },
+      { href: "/admin/applications", label: "Applications", icon: "briefcase", perm: "applications.manage" },
       { href: "/admin/lead-forms", label: "Lead forms", icon: "link", perm: "enquiries.manage" },
       { href: "/admin/courses", label: "Course finder", icon: "globe", perm: "courses.manage" },
       { href: "/admin/universities", label: "Universities", icon: "building", perm: "courses.manage" },
@@ -34,6 +36,7 @@ export const groups: { title?: string; links: NavLink[] }[] = [
     title: "Website",
     links: [
       { href: "/admin/settings", label: "Company settings", icon: "building", perm: "settings.manage" },
+      { href: "/admin/services", label: "Services", icon: "tool", perm: "settings.manage" },
       { href: "/admin/students", label: "Success stories", icon: "graduation", perm: "content.manage" },
       { href: "/admin/pages", label: "Pages", icon: "file", perm: "content.manage" },
       { href: "/admin/notifications", label: "Notifications", icon: "bell", perm: "notifications.send" },

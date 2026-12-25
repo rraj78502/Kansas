@@ -9,6 +9,12 @@ import { checklists } from "@/lib/checklists";
 import { formatDay, scoreBand, studentApi, type InterviewKind, type PracticeSession } from "@/lib/student";
 
 type Enquiry = { id: number; source: string; country: string; course: string; visaType: string; message: string; status: string; createdAt: string };
+type Plan = { service: string; country: string; studyLevel: string; course: string; university: string; intake: string | null; status: string };
+type PlanApp = { service: string; country: string; university: string; course: string; intake: string | null; stage: string; updatedAt: string };
+type Plans = { plans: Plan[]; applications: PlanApp[] };
+const monthName = (ym: string | null) =>
+  ym ? new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${ym}-01T00:00:00Z`)) : "";
+
 const statusLabel: Record<string, string> = {
   new: "Received",
   contacted: "We've contacted you",
@@ -24,6 +30,7 @@ export default function AccountHome() {
   const [kinds, setKinds] = useState<InterviewKind[]>([]);
   const [done, setDone] = useState<Record<string, string[]>>({});
   const [academics, setAcademics] = useState<Academics | null>(null);
+  const [plans, setPlans] = useState<Plans | null>(null);
 
   useEffect(() => {
     studentApi<{ items: Enquiry[] }>("/enquiries").then((d) => setEnquiries(d.items)).catch(() => setEnquiries([]));
@@ -31,6 +38,7 @@ export default function AccountHome() {
     studentApi<{ kinds: InterviewKind[] }>("/practice/options").then((d) => setKinds(d.kinds)).catch(() => {});
     studentApi<{ done: Record<string, string[]> }>("/checklist").then((d) => setDone(d.done)).catch(() => {});
     studentApi<{ academics: Academics }>("/academics").then((d) => setAcademics(d.academics)).catch(() => {});
+    studentApi<Plans>("/plans").then(setPlans).catch(() => {});
   }, []);
 
   const scored = (sessions ?? []).filter((s) => s.status === "scored");
@@ -109,6 +117,37 @@ export default function AccountHome() {
           </Link>
         </div>
       </div>
+
+      {plans && (plans.plans.length > 0 || plans.applications.length > 0) && (
+        <div className="account-card">
+          <h2>
+            <Icon name="graduation" size={18} /> Your study plans
+          </h2>
+          <p className="muted-text">What your counsellor is working on with you. Ask them if anything here looks wrong.</p>
+          <ul className="enquiry-list">
+            {plans.applications.map((a, n) => (
+              <li key={`a${n}`}>
+                <div>
+                  <strong>{[a.service, a.country, a.university || a.course].filter(Boolean).join(" · ")}</strong>
+                  <span>
+                    Application{a.intake && ` for ${monthName(a.intake)}`} · updated {formatDay(a.updatedAt)}
+                  </span>
+                </div>
+                <span className="status-pill status-in_progress">{a.stage}</span>
+              </li>
+            ))}
+            {plans.plans.map((p, n) => (
+              <li key={`p${n}`}>
+                <div>
+                  <strong>{[p.service, p.country].filter(Boolean).join(" · ")}</strong>
+                  <span>{[p.studyLevel, p.course, p.university, p.intake && `${monthName(p.intake)} intake`].filter(Boolean).join(" · ") || "Details to be discussed"}</span>
+                </div>
+                <span className="status-pill status-new">{p.status}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="account-card">
         <h2>

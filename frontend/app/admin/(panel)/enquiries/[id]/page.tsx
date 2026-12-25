@@ -5,14 +5,15 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import StatusBadge from "@/components/admin/StatusBadge";
+import InterestsPanel from "@/components/admin/interests/InterestsPanel";
 import { useAdmin } from "@/components/admin/AdminShell";
 import Icon from "@/components/Icon";
-import { AdminApiError, adminApi, formatDateTime, sourceLabel, statuses, type Enquiry } from "@/lib/admin";
+import { AdminApiError, adminApi, can, formatDateTime, sourceLabel, statuses, type Enquiry } from "@/lib/admin";
 
 export default function EnquiryDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { refreshCounts } = useAdmin();
+  const { refreshCounts, user } = useAdmin();
   const [enquiry, setEnquiry] = useState<Enquiry | null>(null);
   const [status, setStatus] = useState("");
   const [notes, setNotes] = useState("");
@@ -21,8 +22,9 @@ export default function EnquiryDetailPage() {
   const [saving, setSaving] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [erasing, setErasing] = useState(false);
 
-  useEffect(() => {
+  const loadEnquiry = () =>
     adminApi<Enquiry>(`/enquiries/${id}`)
       .then((e) => {
         setEnquiry(e);
@@ -30,7 +32,8 @@ export default function EnquiryDetailPage() {
         setNotes(e.notes);
       })
       .catch((e) => setError(e instanceof AdminApiError && e.status === 404 ? "This enquiry doesn't exist or was deleted." : e.message));
-  }, [id]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => void loadEnquiry(), [id]);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -52,13 +55,14 @@ export default function EnquiryDetailPage() {
   async function remove() {
     setDeleting(true);
     try {
-      await adminApi(`/enquiries/${id}`, { method: "DELETE" });
+      await adminApi(erasing ? `/enquiries/${id}/person` : `/enquiries/${id}`, { method: "DELETE" });
       refreshCounts();
       router.replace("/admin/enquiries");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't delete.");
       setDeleting(false);
       setConfirming(false);
+      setErasing(false);
     }
   }
 
@@ -92,6 +96,8 @@ export default function EnquiryDetailPage() {
         </div>
         <StatusBadge status={enquiry.status} />
       </div>
+
+      <InterestsPanel enquiryId={enquiry.id} onConverted={loadEnquiry} />
 
       <div className="detail-grid">
         <section className="panel">
@@ -211,21 +217,35 @@ export default function EnquiryDetailPage() {
           </form>
           <section className="panel">
             <h2>Danger zone</h2>
-            <p className="muted">Permanently delete this enquiry and its notes.</p>
+            <p className="muted">Permanently delete this enquiry and its notes. What the person wants stays with their other enquiries.</p>
             <button className="btn btn-danger" onClick={() => setConfirming(true)}>
               Delete enquiry
             </button>
+            {can(user, "staff.manage") && (
+              <>
+                <p className="muted" style={{ marginTop: "1rem" }}>
+                  When someone asks you to delete their data: removes all their enquiries, interests and applications.
+                </p>
+                <button className="btn btn-danger" onClick={() => (setErasing(true), setConfirming(true))}>
+                  Delete all their data
+                </button>
+              </>
+            )}
           </section>
         </div>
       </div>
 
       {confirming && (
         <ConfirmDialog
-          title="Delete this enquiry?"
-          message={`${enquiry.name || enquiry.email}'s enquiry and your notes will be removed permanently. This can't be undone.`}
+          title={erasing ? "Delete all of this person's data?" : "Delete this enquiry?"}
+          message={
+            erasing
+              ? `Every enquiry, interest and application of ${enquiry.name || enquiry.email} (matched by their email, or phone when there is no email) will be removed permanently. This can't be undone.`
+              : `${enquiry.name || enquiry.email}'s enquiry and your notes will be removed permanently. This can't be undone.`
+          }
           busy={deleting}
           onConfirm={remove}
-          onCancel={() => setConfirming(false)}
+          onCancel={() => (setConfirming(false), setErasing(false))}
         />
       )}
     </>

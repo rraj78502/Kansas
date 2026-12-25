@@ -9,6 +9,8 @@ import { getTracking } from "@/lib/tracking";
 type Props = {
   source: "contact" | "visa";
   submitLabel?: string;
+  /** Services managed in the admin; the built-in visa types when not loaded. */
+  services?: string[];
 };
 
 type Status = { kind: "idle" | "sending" | "success" | "error"; message?: string };
@@ -21,7 +23,8 @@ function validate(data: Record<string, string>): FieldErrors {
   return errors;
 }
 
-export default function EnquiryForm({ source, submitLabel = "Submit" }: Props) {
+export default function EnquiryForm({ source, submitLabel = "Submit", services }: Props) {
+  const serviceNames = services?.length ? services : visaTypes.map((v) => v.title);
   const params = useSearchParams();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -35,9 +38,10 @@ export default function EnquiryForm({ source, submitLabel = "Submit" }: Props) {
     setPrefill({
       course: courses.includes(course) ? course : "",
       country: countries.some((c) => c.name === country) ? country : "",
-      visaType: visaTypes.some((v) => v.title === visa) ? visa : "",
+      visaType: serviceNames.includes(visa) ? visa : "",
       message: subject ? `I'm interested in: ${subject}.` : "",
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -105,15 +109,15 @@ export default function EnquiryForm({ source, submitLabel = "Submit" }: Props) {
 
         {source === "visa" ? (
           <div className="field full">
-            <label htmlFor="visa-visaType">Visa Type</label>
+            <label htmlFor="visa-visaType">What can we help with?</label>
             <select
               {...field("visaType")}
               value={prefill.visaType}
               onChange={(e) => setPrefill((p) => ({ ...p, visaType: e.target.value }))}
             >
-              <option value="">Select a visa type</option>
-              {visaTypes.map((v) => (
-                <option key={v.slug}>{v.title}</option>
+              <option value="">Select a service</option>
+              {serviceNames.map((name) => (
+                <option key={name}>{name}</option>
               ))}
             </select>
           </div>

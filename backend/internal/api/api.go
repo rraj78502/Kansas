@@ -183,7 +183,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("DELETE /api/admin/enquiries/{id}/person", s.need("staff.manage", s.deletePerson))
 	mux.HandleFunc("GET /api/admin/interests", s.need("enquiries.manage", s.listInterests))
 	mux.HandleFunc("GET /api/admin/interests/export", s.need("enquiries.manage", s.exportInterests))
-	mux.HandleFunc("GET /api/admin/interests/stats", s.need("dashboard.view", s.interestStats))
+	mux.HandleFunc("GET /api/admin/interests/stats", s.need("enquiries.manage", s.interestStats))
 	mux.HandleFunc("POST /api/admin/interests", s.need("enquiries.manage", s.createInterest))
 	mux.HandleFunc("POST /api/admin/interests/bulk", s.need("enquiries.manage", s.bulkInterests))
 	mux.HandleFunc("PATCH /api/admin/interests/{id}", s.need("enquiries.manage", s.updateInterest))

@@ -76,6 +76,8 @@ export type SiteContent = {
   tools: Tools;
   guides: GuideLink[];
   guideTopics: Record<string, string>;
+  /** Public services, managed in the admin (Services). */
+  services?: string[];
   features: Features;
   recentPosts: BlogPost[];
 };
