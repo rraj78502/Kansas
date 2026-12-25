@@ -22,22 +22,23 @@ var (
 )
 
 type visaCheckRequest struct {
-	Name          string `json:"name"`
-	Email         string `json:"email"`
-	Phone         string `json:"phone"`
-	DateOfBirth   string `json:"dateOfBirth"`
-	Qualification string `json:"qualification"`
-	Grade         string `json:"grade"`
-	EnglishTest   string `json:"englishTest"`
-	EnglishScore  string `json:"englishScore"`
-	Country       string `json:"country"`
-	Level         string `json:"level"`
-	Budget        string `json:"budget"`
-	Refused       string `json:"refused"` // yes | no
-	RefusalNote   string `json:"refusalNote"`
-	Intake        string `json:"intake"`
-	HeardFrom     string `json:"heardFrom"`
-	Website       string `json:"website"` // honeypot
+	Name          string        `json:"name"`
+	Email         string        `json:"email"`
+	Phone         string        `json:"phone"`
+	DateOfBirth   string        `json:"dateOfBirth"`
+	Qualification string        `json:"qualification"`
+	Grade         string        `json:"grade"`
+	EnglishTest   string        `json:"englishTest"`
+	EnglishScore  string        `json:"englishScore"`
+	Country       string        `json:"country"`
+	Level         string        `json:"level"`
+	Budget        string        `json:"budget"`
+	Refused       string        `json:"refused"` // yes | no
+	RefusalNote   string        `json:"refusalNote"`
+	Intake        string        `json:"intake"`
+	HeardFrom     string        `json:"heardFrom"`
+	Website       string        `json:"website"` // honeypot
+	Tracking      trackingInput `json:"tracking"`
 }
 
 func (req *visaCheckRequest) validate(now time.Time) map[string]string {
@@ -116,6 +117,7 @@ func (s *Server) visaCheck(w http.ResponseWriter, r *http.Request) {
 	e := &store.Enquiry{
 		Name: req.Name, Email: req.Email, Phone: req.Phone,
 		Country: vcCountries[req.Country], Course: vcLevels[req.Level], VisaType: "Student Visa", Source: "visa-check",
+		Tracking: req.Tracking.clean("website", s.ownHost()),
 		Details: []store.Detail{
 			{Label: "Date of birth", Value: req.DateOfBirth},
 			{Label: "Highest qualification", Value: vcQualifications[req.Qualification]},

@@ -9,12 +9,15 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-const enquiryCols = `id, name, email, phone, message, course, country, visa_type, source, status, notes, details, created_at, updated_at`
+const enquiryCols = `id, name, email, phone, message, course, country, visa_type, source, status, notes, details, created_at, updated_at,
+	form_id, COALESCE((SELECT f.name FROM lead_forms f WHERE f.id = enquiries.form_id), ''),
+	campaign, utm_source, utm_medium, utm_campaign, referrer_host, landing_path, channel`
 
 func scanEnquiry(row pgx.Row) (Enquiry, error) {
 	var e Enquiry
 	err := row.Scan(&e.ID, &e.Name, &e.Email, &e.Phone, &e.Message, &e.Course, &e.Country, &e.VisaType,
-		&e.Source, &e.Status, &e.Notes, &e.Details, &e.CreatedAt, &e.UpdatedAt)
+		&e.Source, &e.Status, &e.Notes, &e.Details, &e.CreatedAt, &e.UpdatedAt,
+		&e.FormID, &e.FormName, &e.Campaign, &e.UTMSource, &e.UTMMedium, &e.UTMCampaign, &e.ReferrerHost, &e.LandingPath, &e.Channel)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return e, ErrNotFound
 	}
@@ -23,10 +26,12 @@ func scanEnquiry(row pgx.Row) (Enquiry, error) {
 
 func (p *Postgres) CreateEnquiry(ctx context.Context, e *Enquiry) error {
 	row := p.pool.QueryRow(ctx, `
-		INSERT INTO enquiries (name, email, phone, message, course, country, visa_type, source, details)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+		INSERT INTO enquiries (name, email, phone, message, course, country, visa_type, source, details,
+			form_id, campaign, utm_source, utm_medium, utm_campaign, referrer_host, landing_path, channel)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
 		RETURNING `+enquiryCols,
-		e.Name, e.Email, e.Phone, e.Message, e.Course, e.Country, e.VisaType, e.Source, details(e.Details))
+		e.Name, e.Email, e.Phone, e.Message, e.Course, e.Country, e.VisaType, e.Source, details(e.Details),
+		e.FormID, e.Campaign, e.UTMSource, e.UTMMedium, e.UTMCampaign, e.ReferrerHost, e.LandingPath, e.Channel)
 	created, err := scanEnquiry(row)
 	if err == nil {
 		*e = created
@@ -55,6 +60,16 @@ func (p *Postgres) ListEnquiries(ctx context.Context, f EnquiryFilter) ([]Enquir
 	}
 	if f.Source != "" {
 		add(`source = $%d`, f.Source)
+	}
+	if f.FormID != 0 {
+		add(`form_id = $%d`, f.FormID)
+	}
+	if f.Campaign != "" {
+		if f.Campaign == "(none)" {
+			where = append(where, `campaign = ''`)
+		} else {
+			add(`campaign = $%d`, f.Campaign)
+		}
 	}
 	clause := ""
 	if len(where) > 0 {
@@ -153,9 +168,20 @@ func (p *Postgres) Stats(ctx context.Context) (Stats, error) {
 	if s.BySource, err = breakdown(`SELECT source, count(*) FROM enquiries GROUP BY source ORDER BY count(*) DESC`); err != nil {
 		return s, err
 	}
-	s.ByCountry, err = breakdown(`
+	if s.ByCountry, err = breakdown(`
 		SELECT COALESCE(NULLIF(country, ''), 'Not specified'), count(*) FROM enquiries
-		GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 8`)
+		GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 8`); err != nil {
+		return s, err
+	}
+	// Where leads came from: the campaign tag, else the UTM source, else the referring site.
+	if s.ByCampaign, err = breakdown(`
+		SELECT COALESCE(NULLIF(campaign, ''), NULLIF(utm_source, ''), NULLIF(referrer_host, ''), 'Direct / not tracked'), count(*)
+		FROM enquiries GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 10`); err != nil {
+		return s, err
+	}
+	s.ByForm, err = breakdown(`
+		SELECT f.name, count(*) FROM enquiries e JOIN lead_forms f ON f.id = e.form_id
+		GROUP BY f.name ORDER BY count(*) DESC, 1 LIMIT 10`)
 	return s, err
 }
 

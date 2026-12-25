@@ -46,13 +46,25 @@ export type Enquiry = {
   course: string;
   country: string;
   visaType: string;
-  source: "contact" | "visa" | "visa-check" | "popup";
+  source: "contact" | "visa" | "visa-check" | "popup" | "form";
   status: EnquiryStatus;
   notes: string;
   details: { label: string; value: string }[];
   createdAt: string;
   updatedAt: string;
+  formId: number | null;
+  formName: string;
+  campaign: string;
+  utmSource: string;
+  utmMedium: string;
+  utmCampaign: string;
+  referrerHost: string;
+  landingPath: string;
+  channel: string;
 };
+
+/** Where a lead came from, in one short line ("facebook", "google.com", "Direct / not tracked"). */
+export const leadSource = (e: Pick<Enquiry, "campaign" | "utmSource" | "referrerHost">) => e.campaign || e.utmSource || e.referrerHost || "";
 
 export type Subscriber = { id: number; email: string; createdAt: string };
 
@@ -70,6 +82,8 @@ export type Stats = {
   byStatus: LabelCount[];
   bySource: LabelCount[];
   byCountry: LabelCount[];
+  byCampaign: LabelCount[];
+  byForm: LabelCount[];
 };
 
 export const statuses: { value: EnquiryStatus; label: string }[] = [
@@ -82,12 +96,13 @@ export const statuses: { value: EnquiryStatus; label: string }[] = [
 
 export const statusLabel = (s: string) => statuses.find((x) => x.value === s)?.label ?? s;
 export const sourceLabel = (s: string) =>
-  ({ visa: "Visa enquiry", "visa-check": "Free visa check", popup: "Popup (email + phone)" })[s] ?? "Contact form";
+  ({ visa: "Visa enquiry", "visa-check": "Free visa check", popup: "Popup (email + phone)", form: "Lead form" })[s] ?? "Contact form";
 export const sources = [
   { value: "contact", label: "Contact form" },
   { value: "visa", label: "Visa enquiry" },
   { value: "visa-check", label: "Free visa check" },
   { value: "popup", label: "Popup (email + phone)" },
+  { value: "form", label: "Lead forms (all)" },
 ];
 
 export class AdminApiError extends Error {

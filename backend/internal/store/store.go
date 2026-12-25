@@ -37,6 +37,22 @@ type Enquiry struct {
 	Details   []Detail  `json:"details"`
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
+	// FormID and FormName are set for submissions of a lead form.
+	FormID   *int64 `json:"formId"`
+	FormName string `json:"formName"`
+	Tracking
+}
+
+// Tracking records where a lead came from. All values are short, lower-case
+// tags except LandingPath (a site path) and ReferrerHost (a host name).
+type Tracking struct {
+	Campaign     string `json:"campaign"` // ?src= on the link, e.g. "facebook", "seminar-bhaktapur"
+	UTMSource    string `json:"utmSource"`
+	UTMMedium    string `json:"utmMedium"`
+	UTMCampaign  string `json:"utmCampaign"`
+	ReferrerHost string `json:"referrerHost"` // site the visitor arrived from
+	LandingPath  string `json:"landingPath"`  // first page they saw
+	Channel      string `json:"channel"`      // link | qr | embed | website
 }
 
 // Detail is one extra answer on an enquiry, e.g. {"IELTS score", "6.5"}.
@@ -47,11 +63,13 @@ type Detail struct {
 
 // EnquiryFilter narrows ListEnquiries. Zero values mean "any".
 type EnquiryFilter struct {
-	Query  string
-	Status string
-	Source string
-	Limit  int
-	Offset int
+	Query    string
+	Status   string
+	Source   string
+	FormID   int64
+	Campaign string
+	Limit    int
+	Offset   int
 }
 
 // EnquiryUpdate changes the fields that are non-nil.
@@ -113,6 +131,41 @@ type Stats struct {
 	ByStatus         []LabelCount `json:"byStatus"`
 	BySource         []LabelCount `json:"bySource"`
 	ByCountry        []LabelCount `json:"byCountry"`
+	ByCampaign       []LabelCount `json:"byCampaign"`
+	ByForm           []LabelCount `json:"byForm"`
+}
+
+// LeadForm is a form built in the admin panel and shared as a link, QR code or embed.
+type LeadForm struct {
+	ID             int64       `json:"id"`
+	Slug           string      `json:"slug"`
+	Name           string      `json:"name"`
+	Title          string      `json:"title"`
+	Intro          string      `json:"intro"`
+	Fields         []FormField `json:"fields"`
+	SubmitLabel    string      `json:"submitLabel"`
+	SuccessMessage string      `json:"successMessage"`
+	DefaultSource  string      `json:"defaultSource"`
+	Active         bool        `json:"active"`
+	CreatedAt      time.Time   `json:"createdAt"`
+	UpdatedAt      time.Time   `json:"updatedAt"`
+	// Counts, filled by ListForms and GetForm.
+	Leads      int        `json:"leads"`
+	Leads30    int        `json:"leads30"`
+	LastLeadAt *time.Time `json:"lastLeadAt"`
+}
+
+// FormField is one question on a lead form. Keys name, email, phone, message,
+// country and course fill the enquiry's own columns; other answers go to Details.
+type FormField struct {
+	Key         string   `json:"key"`
+	Type        string   `json:"type"`
+	Label       string   `json:"label"`
+	Required    bool     `json:"required"`
+	Options     []string `json:"options,omitempty"`
+	Placeholder string   `json:"placeholder,omitempty"`
+	Help        string   `json:"help,omitempty"`
+	Preset      string   `json:"preset,omitempty"`
 }
 
 type DayCount struct {
@@ -134,6 +187,12 @@ type Store interface {
 	GetEnquiry(ctx context.Context, id int64) (Enquiry, error)
 	UpdateEnquiry(ctx context.Context, id int64, u EnquiryUpdate) (Enquiry, error)
 	DeleteEnquiry(ctx context.Context, id int64) error
+
+	ListForms(ctx context.Context) ([]LeadForm, error)
+	GetForm(ctx context.Context, id int64) (LeadForm, error)
+	GetFormBySlug(ctx context.Context, slug string) (LeadForm, error)
+	SaveForm(ctx context.Context, f *LeadForm, by int64) error
+	DeleteForm(ctx context.Context, id int64) error
 
 	Subscribe(ctx context.Context, email string) (created bool, err error)
 	ListSubscribers(ctx context.Context, query string, limit, offset int) (items []Subscriber, total int, err error)

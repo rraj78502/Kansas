@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ApiError, emailPattern, phonePattern, postJSON, type FieldErrors } from "@/lib/api";
 import { countries, courses, visaTypes } from "@/lib/site";
+import { getTracking } from "@/lib/tracking";
 
 type Props = {
   source: "contact" | "visa";
@@ -51,7 +52,7 @@ export default function EnquiryForm({ source, submitLabel = "Submit" }: Props) {
     }
     setStatus({ kind: "sending" });
     try {
-      await postJSON("/enquiries", { ...data, source });
+      await postJSON("/enquiries", { ...data, source, tracking: getTracking("website") });
       form.reset();
       setPrefill({ course: "", country: "", visaType: "", message: "" });
       setStatus({

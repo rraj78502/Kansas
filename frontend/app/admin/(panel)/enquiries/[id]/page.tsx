@@ -87,7 +87,7 @@ export default function EnquiryDetailPage() {
         <div>
           <h1>{enquiry.name || enquiry.email}</h1>
           <p>
-            {sourceLabel(enquiry.source)} · received {formatDateTime(enquiry.createdAt)}
+            {enquiry.formName || sourceLabel(enquiry.source)} · received {formatDateTime(enquiry.createdAt)}
           </p>
         </div>
         <StatusBadge status={enquiry.status} />
@@ -142,7 +142,35 @@ export default function EnquiryDetailPage() {
               </dl>
             </>
           )}
-          {(enquiry.message || (enquiry.source !== "visa-check" && enquiry.source !== "popup")) && (
+          <h2 style={{ marginTop: "1.5rem" }}>Where this lead came from</h2>
+          <dl className="dl">
+            <dt>Form</dt>
+            <dd>
+              {enquiry.formId ? <Link href={`/admin/lead-forms/${enquiry.formId}`}>{enquiry.formName}</Link> : sourceLabel(enquiry.source)}
+              {enquiry.channel && <span className="muted"> · {{ qr: "QR code", embed: "embedded on another site", link: "form link", website: "our website" }[enquiry.channel] ?? enquiry.channel}</span>}
+            </dd>
+            <dt>Source tag</dt>
+            <dd>
+              {enquiry.campaign ? <Link href={`/admin/enquiries?campaign=${encodeURIComponent(enquiry.campaign)}`}>{enquiry.campaign}</Link> : <span className="muted">None</span>}
+            </dd>
+            {(enquiry.utmSource || enquiry.utmMedium || enquiry.utmCampaign) && (
+              <>
+                <dt>Ad tags (UTM)</dt>
+                <dd>{[enquiry.utmSource, enquiry.utmMedium, enquiry.utmCampaign].filter(Boolean).join(" · ")}</dd>
+              </>
+            )}
+            <dt>Came from site</dt>
+            <dd>{enquiry.referrerHost || <span className="muted">Direct, or not known</span>}</dd>
+            {enquiry.landingPath && (
+              <>
+                <dt>First page seen</dt>
+                <dd>
+                  <code>{enquiry.landingPath}</code>
+                </dd>
+              </>
+            )}
+          </dl>
+          {(enquiry.message || (enquiry.source !== "visa-check" && enquiry.source !== "popup" && enquiry.source !== "form")) && (
             <>
               <h2 style={{ marginTop: "1.5rem" }}>Message</h2>
               {enquiry.message ? <p className="message-box">{enquiry.message}</p> : <p className="muted">No message.</p>}

@@ -162,6 +162,18 @@ function EnquiryDashboard() {
             <h2>By form</h2>
             <HBars data={stats.bySource} label={sourceLabel} />
           </section>
+          {stats.byCampaign?.length > 0 && (
+            <section className="panel">
+              <h2>Where leads came from</h2>
+              <HBars data={stats.byCampaign} label={(s) => s} />
+            </section>
+          )}
+          {stats.byForm?.length > 0 && (
+            <section className="panel">
+              <h2>Lead forms</h2>
+              <HBars data={stats.byForm} label={(s) => s} />
+            </section>
+          )}
         </div>
       </div>
     </>

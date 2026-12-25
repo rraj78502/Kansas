@@ -23,6 +23,7 @@ export const groups: { title?: string; links: NavLink[] }[] = [
     links: [
       { href: "/admin", label: "Dashboard", icon: "dashboard", perm: "" },
       { href: "/admin/enquiries", label: "Enquiries", icon: "inbox", badge: true, perm: "enquiries.manage" },
+      { href: "/admin/lead-forms", label: "Lead forms", icon: "link", perm: "enquiries.manage" },
       { href: "/admin/courses", label: "Course finder", icon: "globe", perm: "courses.manage" },
       { href: "/admin/universities", label: "Universities", icon: "building", perm: "courses.manage" },
       { href: "/admin/analytics", label: "Analytics", icon: "trend", perm: "dashboard.view" },
