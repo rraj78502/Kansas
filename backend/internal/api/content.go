@@ -94,6 +94,7 @@ func (s *Server) publicContent(w http.ResponseWriter, r *http.Request) {
 		"recentPosts": posts,
 		"settings":    settings, "settingsUpdatedAt": settingsUpdated, "students": students, "pages": links,
 		"tools": s.toolsSettings(r.Context()), "guides": gl, "guideTopics": guideTopics,
+		"services": s.publicServiceNames(r.Context()),
 		"features": map[string]bool{
 			"chat":     ai.ChatEnabled && s.cfg.AI.Configured(),
 			"practice": ai.PracticeEnabled && s.cfg.AI.Configured(),

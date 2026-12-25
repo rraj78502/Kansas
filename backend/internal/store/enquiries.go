@@ -10,14 +10,14 @@ import (
 )
 
 const enquiryCols = `id, name, email, phone, message, course, country, visa_type, source, status, notes, details, created_at, updated_at,
-	form_id, COALESCE((SELECT f.name FROM lead_forms f WHERE f.id = enquiries.form_id), ''),
+	form_id, COALESCE((SELECT f.name FROM lead_forms f WHERE f.id = enquiries.form_id), ''), person_key,
 	campaign, utm_source, utm_medium, utm_campaign, referrer_host, landing_path, channel`
 
 func scanEnquiry(row pgx.Row) (Enquiry, error) {
 	var e Enquiry
 	err := row.Scan(&e.ID, &e.Name, &e.Email, &e.Phone, &e.Message, &e.Course, &e.Country, &e.VisaType,
 		&e.Source, &e.Status, &e.Notes, &e.Details, &e.CreatedAt, &e.UpdatedAt,
-		&e.FormID, &e.FormName, &e.Campaign, &e.UTMSource, &e.UTMMedium, &e.UTMCampaign, &e.ReferrerHost, &e.LandingPath, &e.Channel)
+		&e.FormID, &e.FormName, &e.PersonKey, &e.Campaign, &e.UTMSource, &e.UTMMedium, &e.UTMCampaign, &e.ReferrerHost, &e.LandingPath, &e.Channel)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return e, ErrNotFound
 	}
@@ -27,8 +27,8 @@ func scanEnquiry(row pgx.Row) (Enquiry, error) {
 func (p *Postgres) CreateEnquiry(ctx context.Context, e *Enquiry) error {
 	row := p.pool.QueryRow(ctx, `
 		INSERT INTO enquiries (name, email, phone, message, course, country, visa_type, source, details,
-			form_id, campaign, utm_source, utm_medium, utm_campaign, referrer_host, landing_path, channel)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+			form_id, campaign, utm_source, utm_medium, utm_campaign, referrer_host, landing_path, channel, person_key)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, kansas_person_key($2, $3))
 		RETURNING `+enquiryCols,
 		e.Name, e.Email, e.Phone, e.Message, e.Course, e.Country, e.VisaType, e.Source, details(e.Details),
 		e.FormID, e.Campaign, e.UTMSource, e.UTMMedium, e.UTMCampaign, e.ReferrerHost, e.LandingPath, e.Channel)

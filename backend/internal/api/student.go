@@ -183,6 +183,7 @@ func (s *Server) updateStudentProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	updated.ImpersonatedBy = a.ImpersonatedBy
+	s.syncStudentInterest(r.Context(), updated)
 	writeJSON(w, http.StatusOK, map[string]any{"student": updated})
 }
 

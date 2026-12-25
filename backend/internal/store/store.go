@@ -40,6 +40,8 @@ type Enquiry struct {
 	// FormID and FormName are set for submissions of a lead form.
 	FormID   *int64 `json:"formId"`
 	FormName string `json:"formName"`
+	// PersonKey groups one person's enquiries ('e:<email>' or 'p:<phone>'). Internal only.
+	PersonKey string `json:"-"`
 	Tracking
 }
 
@@ -193,6 +195,26 @@ type Store interface {
 	GetFormBySlug(ctx context.Context, slug string) (LeadForm, error)
 	SaveForm(ctx context.Context, f *LeadForm, by int64) error
 	DeleteForm(ctx context.Context, id int64) error
+
+	ListServices(ctx context.Context, onlyActive bool) ([]Service, error)
+	SaveService(ctx context.Context, s *Service) error
+	ListInterests(ctx context.Context, f InterestFilter) ([]Interest, int, error)
+	InterestsByPerson(ctx context.Context, key string) ([]Interest, error)
+	GetInterest(ctx context.Context, id int64) (Interest, error)
+	CreateInterest(ctx context.Context, i *Interest, by int64) (created bool, err error)
+	UpdateInterest(ctx context.Context, id int64, u InterestUpdate, by int64) (Interest, error)
+	DeleteInterest(ctx context.Context, id int64) error
+	InterestEvents(ctx context.Context, id int64) ([]Event, error)
+	ConvertInterest(ctx context.Context, id, by int64) (Application, error)
+	ListApplications(ctx context.Context, f ApplicationFilter) ([]Application, int, error)
+	ApplicationsByPerson(ctx context.Context, key string) ([]Application, error)
+	GetApplication(ctx context.Context, id int64) (Application, error)
+	UpdateApplication(ctx context.Context, id int64, u ApplicationUpdate, by int64) (Application, error)
+	ApplicationEvents(ctx context.Context, id int64) ([]Event, error)
+	PersonEnquiries(ctx context.Context, key string) ([]Enquiry, error)
+	PersonKeyFor(ctx context.Context, email, phone string) (string, error)
+	DeletePerson(ctx context.Context, key string) (int64, error)
+	InterestStats(ctx context.Context, me int64) (InterestStats, error)
 
 	Subscribe(ctx context.Context, email string) (created bool, err error)
 	ListSubscribers(ctx context.Context, query string, limit, offset int) (items []Subscriber, total int, err error)

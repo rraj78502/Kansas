@@ -100,6 +100,9 @@ func (s *Server) createEnquiry(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, "create enquiry", err)
 		return
 	}
+	if e.Source != "popup" && (e.VisaType != "" || e.Country != "" || e.Course != "") {
+		s.addDraftInterest(r.Context(), *e, draftInterest{Service: e.VisaType, Country: e.Country, Course: e.Course})
+	}
 	s.log.Info("enquiry received", "id", e.ID, "source", e.Source)
 	s.notifyEnquiry(*e)
 	writeJSON(w, http.StatusCreated, map[string]any{"ok": true, "id": e.ID})

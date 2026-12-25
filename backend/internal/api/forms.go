@@ -116,8 +116,11 @@ var (
 	numberRe = regexp.MustCompile(`^-?\d{1,12}(\.\d{1,4})?$`)
 )
 
-func presets(now time.Time) []fieldPreset {
+// presets are the ready-made questions. services are the names of the public
+// services, the choices of the "service" preset.
+func presets(now time.Time, services []string) []fieldPreset {
 	return []fieldPreset{
+		{Key: "service", Type: "select", Label: "What can we help you with?", Options: services},
 		{Key: "country", Type: "select", Label: "Country you want to study in", Options: []string{"United Kingdom", "USA", "Australia", "Canada", "India", "Not sure yet"}},
 		{Key: "course", Type: "text", Label: "Course or subject"},
 		{Key: "level", Type: "select", Label: "Study level", Options: []string{"Diploma", "Bachelor's", "Master's", "PhD", "Foundation / pathway"}},
@@ -127,8 +130,8 @@ func presets(now time.Time) []fieldPreset {
 	}
 }
 
-func presetByKey(key string, now time.Time) (fieldPreset, bool) {
-	for _, p := range presets(now) {
+func presetByKey(key string, now time.Time, services []string) (fieldPreset, bool) {
+	for _, p := range presets(now, services) {
 		if p.Key == key {
 			return p, true
 		}
@@ -138,10 +141,10 @@ func presetByKey(key string, now time.Time) (fieldPreset, bool) {
 
 // resolve fills a field's options from its preset, so the stored form never
 // holds stale intake dates.
-func resolveFields(fields []store.FormField, now time.Time) []store.FormField {
+func resolveFields(fields []store.FormField, now time.Time, services []string) []store.FormField {
 	out := make([]store.FormField, len(fields))
 	for i, f := range fields {
-		if p, ok := presetByKey(f.Preset, now); ok && len(p.Options) > 0 {
+		if p, ok := presetByKey(f.Preset, now, services); ok && (len(p.Options) > 0 || p.Key == "service") {
 			f.Options = p.Options
 		}
 		out[i] = f
@@ -248,7 +251,7 @@ func (req *formRequest) normalise() (store.LeadForm, map[string]string) {
 			continue
 		}
 		if fl.Preset != "" {
-			if p, ok := presetByKey(fl.Preset, time.Now()); !ok || p.Type != fl.Type {
+			if p, ok := presetByKey(fl.Preset, time.Now(), nil); !ok || p.Type != fl.Type {
 				fl.Preset = ""
 			}
 		}
@@ -290,7 +293,7 @@ func (s *Server) listForms(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, "list forms", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": items, "presets": presets(time.Now())})
+	writeJSON(w, http.StatusOK, map[string]any{"items": items, "presets": presets(time.Now(), s.publicServiceNames(r.Context()))})
 }
 
 func (s *Server) getForm(w http.ResponseWriter, r *http.Request) {
@@ -302,7 +305,7 @@ func (s *Server) getForm(w http.ResponseWriter, r *http.Request) {
 	if s.notFoundOr(w, err, "get form") {
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"form": f, "presets": presets(time.Now())})
+	writeJSON(w, http.StatusOK, map[string]any{"form": f, "presets": presets(time.Now(), s.publicServiceNames(r.Context()))})
 }
 
 func (s *Server) saveForm(w http.ResponseWriter, r *http.Request) {
@@ -400,7 +403,7 @@ func (s *Server) activeForm(w http.ResponseWriter, r *http.Request) (store.LeadF
 	if s.notFoundOr(w, err, "get form") {
 		return f, false
 	}
-	f.Fields = resolveFields(f.Fields, time.Now())
+	f.Fields = resolveFields(f.Fields, time.Now(), s.publicServiceNames(r.Context()))
 	return f, true
 }
 
@@ -512,6 +515,7 @@ func (s *Server) submitForm(w http.ResponseWriter, r *http.Request) {
 	}
 	e := &store.Enquiry{Source: "form", FormID: &f.ID}
 	errs := map[string]string{}
+	draft := draftInterest{}
 	for _, fl := range f.Fields {
 		v, msg := answerText(fl, req.Answers[fl.Key])
 		if msg != "" {
@@ -538,6 +542,14 @@ func (s *Server) submitForm(w http.ResponseWriter, r *http.Request) {
 			if v != "" {
 				e.Details = append(e.Details, store.Detail{Label: fl.Label, Value: v})
 			}
+			switch fl.Preset {
+			case "service":
+				draft.Service = v
+			case "level":
+				draft.Level = v
+			case "intake":
+				draft.Intake = intakeMonth(v)
+			}
 		}
 	}
 	if len(errs) > 0 {
@@ -553,6 +565,10 @@ func (s *Server) submitForm(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	e.FormName = f.Name
+	draft.Country, draft.Course = e.Country, e.Course
+	if draft.Service != "" || draft.Country != "" || draft.Course != "" || draft.Level != "" || draft.Intake != "" {
+		s.addDraftInterest(r.Context(), *e, draft)
+	}
 	s.log.Info("form enquiry received", "id", e.ID, "form", f.Slug, "campaign", e.Campaign)
 	s.notifyEnquiry(*e)
 	writeJSON(w, http.StatusCreated, map[string]any{"ok": true, "message": f.SuccessMessage})

@@ -135,6 +135,10 @@ func (s *Server) visaCheck(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, "create visa check", err)
 		return
 	}
+	s.addDraftInterest(r.Context(), *e, draftInterest{
+		Service: "Student Visa", Country: e.Country, Level: vcLevels[req.Level],
+		Notes: "From the Free Visa Check. Plans to go: " + vcIntakes[req.Intake] + ". Budget: " + vcBudgets[req.Budget] + ".",
+	})
 	s.log.Info("visa check received", "id", e.ID)
 	s.notifyEnquiry(*e)
 	writeJSON(w, http.StatusCreated, map[string]any{"ok": true, "id": e.ID})
