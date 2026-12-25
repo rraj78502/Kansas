@@ -94,12 +94,12 @@ export const slugFromName = (name: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 60) || "form";
 
-/** Server side: an active form by its link name, or null. Re-checked every minute. */
+/** Server side: an active form by its link name, or null. Always fresh, so edits and switching a form off show at once. */
 export async function fetchPublicForm(slug: string): Promise<PublicForm | null> {
   if (!/^[a-z0-9][a-z0-9-]{1,60}$/.test(slug)) return null;
   const backend = process.env.BACKEND_URL ?? "http://localhost:8080";
   try {
-    const res = await fetch(`${backend}/api/forms/${slug}`, { next: { revalidate: 60 }, signal: AbortSignal.timeout(5000) });
+    const res = await fetch(`${backend}/api/forms/${slug}`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
     if (!res.ok) return null;
     return (await res.json()) as PublicForm;
   } catch {

@@ -21,7 +21,8 @@ import {
 } from "@/lib/forms";
 
 type Draft = Pick<LeadForm, "slug" | "name" | "title" | "intro" | "submitLabel" | "successMessage" | "defaultSource" | "active"> & {
-  fields: (FormField & { optionsText?: string })[];
+  // autoKey: added in this session and not saved yet, so its key follows its label.
+  fields: (FormField & { optionsText?: string; autoKey?: boolean })[];
 };
 
 const starter: Draft = {
@@ -121,7 +122,14 @@ export default function LeadFormEditor() {
     update({
       fields: [
         ...draft!.fields,
-        { key: keyFromLabel(label, taken), type, label, required: type === "consent", optionsText: choiceTypes.includes(type) ? "Option 1\nOption 2" : undefined },
+        {
+          key: keyFromLabel(label, taken),
+          type,
+          label,
+          required: type === "consent",
+          optionsText: choiceTypes.includes(type) ? "Option 1\nOption 2" : undefined,
+          autoKey: true,
+        },
       ],
     });
   }
@@ -135,7 +143,7 @@ export default function LeadFormEditor() {
     setNotice("");
     const body = {
       ...draft,
-      fields: draft.fields.map(({ optionsText, ...f }) => ({
+      fields: draft.fields.map(({ optionsText, autoKey: _auto, ...f }) => ({
         ...f,
         options: choiceTypes.includes(f.type) && !f.preset ? (optionsText ?? "").split("\n").map((o) => o.trim()).filter(Boolean) : undefined,
       })),
@@ -269,7 +277,9 @@ export default function LeadFormEditor() {
                         className="lf-q-label"
                         value={f.label}
                         maxLength={120}
-                        onChange={(e) => setField(i, { label: e.target.value })}
+                        onChange={(e) =>
+                          setField(i, f.autoKey ? { label: e.target.value, key: keyFromLabel(e.target.value, taken.filter((_, j) => j !== i)) } : { label: e.target.value })
+                        }
                       />
                       <select
                         aria-label={`Question ${i + 1} type`}

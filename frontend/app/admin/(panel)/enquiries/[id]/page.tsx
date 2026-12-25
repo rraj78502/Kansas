@@ -99,7 +99,7 @@ export default function EnquiryDetailPage() {
           <dl className="dl">
             <dt>Email</dt>
             <dd>
-              <a href={`mailto:${enquiry.email}`}>{enquiry.email}</a>
+              {enquiry.email ? <a href={`mailto:${enquiry.email}`}>{enquiry.email}</a> : <span className="muted">Not given</span>}
             </dd>
             <dt>Phone</dt>
             <dd>

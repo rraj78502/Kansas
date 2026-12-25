@@ -19,7 +19,7 @@ export default async function LeadFormPage({ params }: Params) {
   const form = await fetchPublicForm(slug);
   if (!form) notFound();
   return (
-    <section className="section lf-page">
+    <section className="section lf-section">
       <div className="container">
         <div className="lf-card">
           <span className="eyebrow">Kansas Study Consulting</span>

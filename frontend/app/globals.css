@@ -712,7 +712,7 @@ textarea { resize: vertical; }
 .impersonate-bar .btn { padding: 0.45rem 1rem; }
 
 /* ---------- Lead forms (/f/<slug>, /embed/f/<slug>, admin preview) ---------- */
-.lf-page { background: var(--bg-soft); }
+.lf-section { background: var(--bg-soft); }
 .lf-card {
   max-width: 640px; margin: 0 auto; background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
   box-shadow: var(--shadow-lg); padding: clamp(1.5rem, 4vw, 2.5rem);
