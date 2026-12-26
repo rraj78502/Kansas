@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/AdminShell";
+import DocumentsPanel from "@/components/admin/documents/DocumentsPanel";
 import { HistoryList, useInterestLists } from "@/components/admin/interests/InterestsPanel";
 import Icon from "@/components/Icon";
 import {
@@ -31,6 +32,8 @@ export default function ApplicationPage() {
   const { user } = useAdmin();
   const [departureId, setDepartureId] = useState<number | null | undefined>(undefined);
   const [opening, setOpening] = useState(false);
+  const [blocked, setBlocked] = useState<{ missing: string[]; canOverride: boolean } | null>(null);
+  const [overrideReason, setOverrideReason] = useState("");
 
   const loadDeparture = () =>
     adminApi<{ id: number | null }>(`/applications/${id}/departure`)
@@ -46,6 +49,23 @@ export default function ApplicationPage() {
       .catch((e) => setError(e instanceof AdminApiError && e.status === 404 ? "This application doesn't exist." : e.message));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => void load(), [id]);
+
+  async function moveAnyway(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setFields({});
+    try {
+      await adminApi(`/applications/${id}`, { method: "PATCH", body: { ...form, override: true, overrideReason } });
+      setBlocked(null);
+      await load();
+      setSaved(true);
+    } catch (err) {
+      if (err instanceof AdminApiError) setFields(err.fields);
+      setError(err instanceof Error ? err.message : "Couldn't save.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function openDeparture() {
     setOpening(true);
@@ -70,6 +90,11 @@ export default function ApplicationPage() {
       await load();
       setSaved(true);
     } catch (err) {
+      if (err instanceof AdminApiError && err.status === 409 && Array.isArray(err.data.missing)) {
+        setOverrideReason("");
+        setBlocked({ missing: err.data.missing as string[], canOverride: err.data.canOverride === true });
+        return;
+      }
       if (err instanceof AdminApiError) setFields(err.fields);
       setError(err instanceof Error ? err.message : "Couldn't save.");
     } finally {
@@ -220,9 +245,44 @@ export default function ApplicationPage() {
             <p className="muted">The person&apos;s enquiries were deleted.</p>
           )}
           <h2 style={{ marginTop: "1.5rem" }}>History</h2>
-          <HistoryList items={data.events} />
+          <HistoryList items={data.events} nobody="The student" />
         </section>
       </div>
+
+      <DocumentsPanel applicationId={Number(id)} onChange={load} />
+
+      {blocked && (
+        <div className="modal-backdrop" onClick={() => setBlocked(null)}>
+          <form className="modal" role="alertdialog" aria-modal="true" aria-labelledby="gate-title" onClick={(e) => e.stopPropagation()} onSubmit={moveAnyway}>
+            <h2 id="gate-title">Documents still needed</h2>
+            <p className="muted">These required documents aren&apos;t approved (or marked not needed) yet:</p>
+            <ul>
+              {blocked.missing.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+            {blocked.canOverride ? (
+              <div className="field">
+                <label htmlFor="gate-reason">To move on anyway, say why (kept in the history)</label>
+                <textarea id="gate-reason" rows={3} value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)} />
+                {fields.overrideReason && <span className="field-error">{fields.overrideReason}</span>}
+              </div>
+            ) : (
+              <p className="muted">Review them in the Documents section below, or ask a manager.</p>
+            )}
+            <div className="modal-actions">
+              <button type="button" className="btn btn-light" onClick={() => setBlocked(null)}>
+                Close
+              </button>
+              {blocked.canOverride && (
+                <button className="btn btn-primary" disabled={saving}>
+                  {saving ? "Moving…" : "Move anyway"}
+                </button>
+              )}
+            </div>
+          </form>
+        </div>
+      )}
     </>
   );
 }

@@ -62,6 +62,7 @@ function EnquiryDashboard() {
   const [error, setError] = useState("");
   const [follow, setFollow] = useState<InterestStats | null>(null);
   const [quotes, setQuotes] = useState<QuoteStats | null>(null);
+  const [docs, setDocs] = useState<{ all: number; mine: number } | null>(null);
 
   useEffect(() => {
     Promise.all([adminApi<Stats>("/stats"), adminApi<Paged<Enquiry>>("/enquiries?pageSize=6")])
@@ -73,6 +74,10 @@ function EnquiryDashboard() {
     adminApi<InterestStats>("/interests/stats")
       .then(setFollow)
       .catch(() => {});
+    if (can(user, "documents.view"))
+      Promise.all([adminApi<{ toReview: number }>("/documents/review-count"), adminApi<{ toReview: number }>("/documents/review-count?owner=me")])
+        .then(([a, m]) => setDocs({ all: a.toReview, mine: m.toReview }))
+        .catch(() => {});
     if (can(user, "quotations.manage"))
       adminApi<QuoteStats>("/quotations/stats")
         .then(setQuotes)
@@ -146,6 +151,20 @@ function EnquiryDashboard() {
             <span className="muted follow-team">
               Whole team: {formatNumber(follow.dueToday)} due today, {formatNumber(follow.overdue)} overdue
             </span>
+          </div>
+        </section>
+      )}
+
+      {docs && docs.all > 0 && (
+        <section className="panel dash-follow" aria-labelledby="docs-title">
+          <div className="panel-head">
+            <h2 id="docs-title">Documents to review</h2>
+          </div>
+          <div className="follow-row">
+            <Link href="/admin/applications?view=list&stage=&docs=review" className="follow-item follow-hot">
+              <strong>{formatNumber(docs.all)}</strong> uploaded, waiting for review
+              {docs.mine > 0 && <span className="sub"> ({formatNumber(docs.mine)} on your applications)</span>}
+            </Link>
           </div>
         </section>
       )}

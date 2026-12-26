@@ -6,7 +6,18 @@ import { Suspense, useEffect, useState } from "react";
 import Pager from "@/components/admin/Pager";
 import { useInterestLists } from "@/components/admin/interests/InterestsPanel";
 import Icon from "@/components/Icon";
-import { adminApi, applicationStages, formatDateTime, formatMonth, stageLabel, type Application, type Paged } from "@/lib/admin";
+import { AdminApiError, adminApi, applicationStages, formatDateTime, formatMonth, stageLabel, type Application, type DocCount, type Paged } from "@/lib/admin";
+
+function DocChip({ c }: { c?: DocCount }) {
+  if (!c || (!c.required && !c.toReview)) return null;
+  const done = c.required > 0 && c.done >= c.required;
+  return (
+    <span className={`ad-chip${done ? " ad-chip-ok" : ""}`} title={`${c.done} of ${c.required} required documents done${c.toReview ? `, ${c.toReview} to review` : ""}`}>
+      docs {c.done}/{c.required}
+      {c.toReview > 0 && <b> · {c.toReview} to review</b>}
+    </span>
+  );
+}
 
 export default function ApplicationsPage() {
   return (
@@ -25,16 +36,17 @@ function Applications() {
   const stage = params.get("stage") ?? "open";
   const owner = params.get("owner") ?? "";
   const q = params.get("q") ?? "";
+  const docs = params.get("docs") ?? "";
   const page = Number(params.get("page") ?? "1") || 1;
-  const [data, setData] = useState<Paged<Application> | null>(null);
+  const [data, setData] = useState<(Paged<Application> & { docs?: Record<string, DocCount> }) | null>(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState(q);
   const [moving, setMoving] = useState(0);
 
   const load = () => {
-    const qs = new URLSearchParams({ q, owner, stage: view === "board" ? "" : stage, page: String(page) });
+    const qs = new URLSearchParams({ q, owner, docs, stage: view === "board" ? "" : stage, page: String(page) });
     if (view === "board") qs.set("board", "1");
-    return adminApi<Paged<Application>>(`/applications?${qs}`)
+    return adminApi<Paged<Application> & { docs?: Record<string, DocCount> }>(`/applications?${qs}`)
       .then((d) => {
         setData(d);
         setError("");
@@ -42,7 +54,7 @@ function Applications() {
       .catch((e) => setError(e.message));
   };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => void load(), [q, owner, stage, page, view]);
+  useEffect(() => void load(), [q, owner, stage, page, view, docs]);
 
   function update(next: Record<string, string>) {
     const qs = new URLSearchParams(params);
@@ -67,6 +79,10 @@ function Applications() {
       await adminApi(`/applications/${a.id}`, { method: "PATCH", body: { stage: to } });
       await load();
     } catch (e) {
+      if (e instanceof AdminApiError && Array.isArray(e.data.missing)) {
+        setError(`${title(a)} can't move on yet. Still needed: ${(e.data.missing as string[]).join(", ")}. Open the application to review documents.`);
+        return;
+      }
       setError(e instanceof Error ? e.message : "Couldn't move it.");
     } finally {
       setMoving(0);
@@ -106,6 +122,11 @@ function Applications() {
             ))}
           </select>
         )}
+        <select aria-label="Documents" value={docs} onChange={(e) => update({ docs: e.target.value })}>
+          <option value="">Any documents</option>
+          <option value="waiting">Waiting on documents</option>
+          <option value="review">Documents to review</option>
+        </select>
         <select aria-label="Owner" value={owner} onChange={(e) => update({ owner: e.target.value })}>
           <option value="">Any owner</option>
           <option value="me">Mine</option>
@@ -120,7 +141,7 @@ function Applications() {
 
       {!data ? (
         <div className="loading">Loading…</div>
-      ) : data.total === 0 && !q && !owner ? (
+      ) : data.total === 0 && !q && !owner && !docs ? (
         <div className="panel empty">
           No applications yet. Open an enquiry and use <strong>Convert to application</strong> on what the person wants.
         </div>
@@ -141,6 +162,7 @@ function Applications() {
                     </Link>
                     <span className="sub">{facts(a)}</span>
                     {a.ownerName && <span className="sub">Owner: {a.ownerName}</span>}
+                    <DocChip c={data.docs?.[a.id]} />
                     <select
                       aria-label={`Move ${title(a)} to stage`}
                       value={a.stage}
@@ -192,6 +214,7 @@ function Applications() {
                       <td>{facts(a)}</td>
                       <td>
                         <span className="tag">{stageLabel(a.stage)}</span>
+                        <DocChip c={data.docs?.[a.id]} />
                       </td>
                       <td>{a.ownerName || <span className="muted">Nobody</span>}</td>
                       <td className="muted" style={{ whiteSpace: "nowrap" }}>

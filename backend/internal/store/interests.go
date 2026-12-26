@@ -141,6 +141,10 @@ type ApplicationUpdate struct {
 	Course     *string
 	Intake     *string
 	Notes      *string
+	// Moving forward past stages whose required documents are not approved needs Override
+	// and a reason; otherwise UpdateApplication returns *DocumentsMissingError.
+	Override       bool
+	OverrideReason string
 }
 
 type ApplicationFilter struct {
@@ -148,6 +152,7 @@ type ApplicationFilter struct {
 	Stage   string // one stage, or "open" (not granted/refused/enrolled/withdrawn)
 	OwnerID int64
 	Country string
+	Docs    string // "waiting": required documents of the current stage not done; "review": uploads waiting for staff
 	Limit   int
 	Offset  int
 }
@@ -616,6 +621,17 @@ func (p *Postgres) UpdateApplication(ctx context.Context, id int64, u Applicatio
 	if err != nil {
 		return old, err
 	}
+	var overridden []string
+	if u.Stage != nil && *u.Stage != old.Stage && stageIndex(*u.Stage) > stageIndex(old.Stage) {
+		missing, err := missingForStage(ctx, tx, id, *u.Stage)
+		if err != nil {
+			return old, err
+		}
+		if len(missing) > 0 && !u.Override {
+			return old, &DocumentsMissingError{Missing: missing}
+		}
+		overridden = missing
+	}
 	var owner any = "keep"
 	if u.OwnerID != nil {
 		owner = nil
@@ -643,6 +659,12 @@ func (p *Postgres) UpdateApplication(ctx context.Context, id int64, u Applicatio
 		{"university", old.University, now.University}, {"intake", deref(old.Intake), deref(now.Intake)},
 	}); err != nil {
 		return old, err
+	}
+	if len(overridden) > 0 {
+		if err := logEvents(ctx, tx, "application_events", "application_id", id, by, [][3]string{
+			{"moved on without documents", strings.Join(overridden, ", "), u.OverrideReason}}); err != nil {
+			return old, err
+		}
 	}
 	// From the visa onwards the student is getting ready to fly: open their departure.
 	if slices.Contains(PostVisaStages, now.Stage) {
@@ -674,6 +696,16 @@ func (p *Postgres) ListApplications(ctx context.Context, f ApplicationFilter) ([
 	}
 	if f.Country != "" {
 		w.add(`lower(a.country) = lower(?)`, f.Country)
+	}
+	switch f.Docs {
+	case "review":
+		w.add(`EXISTS (SELECT 1 FROM application_documents x WHERE x.application_id = a.id AND x.status = 'uploaded')`)
+	case "waiting":
+		w.add(`EXISTS (SELECT 1 FROM document_checklist_items i
+			LEFT JOIN application_documents x ON x.application_id = a.id AND x.type_id = i.type_id
+			WHERE i.checklist_id = kansas_app_checklist(a.country, a.service_id) AND i.required
+			  AND array_position(?::text[], i.stage) <= array_position(?::text[], a.stage)
+			  AND COALESCE(x.status, 'missing') NOT IN ('approved', 'not_needed'))`, StagePath, StagePath)
 	}
 	if f.Query != "" {
 		q := likePattern(f.Query)
@@ -756,7 +788,7 @@ func (p *Postgres) DeletePerson(ctx context.Context, key string) (int64, error) 
 		return 0, err
 	}
 	defer tx.Rollback(ctx) //nolint:errcheck
-	for _, q := range []string{`DELETE FROM quotations WHERE person_key = $1`, `DELETE FROM departures WHERE person_key = $1`, `DELETE FROM applications WHERE person_key = $1`,
+	for _, q := range []string{`DELETE FROM quotations WHERE person_key = $1`, `DELETE FROM person_documents WHERE person_key = $1`, `DELETE FROM departures WHERE person_key = $1`, `DELETE FROM applications WHERE person_key = $1`,
 		`DELETE FROM lead_interests WHERE person_key = $1`} {
 		if _, err := tx.Exec(ctx, q, key); err != nil {
 			return 0, err

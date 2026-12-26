@@ -241,6 +241,30 @@ type Store interface {
 	ExpireQuotations(ctx context.Context) (int64, error)
 	QuoteStats(ctx context.Context, me int64) (QuoteStats, error)
 
+	// Application documents
+	ListDocumentTypes(ctx context.Context) ([]DocumentType, error)
+	GetDocumentType(ctx context.Context, id int64) (DocumentType, error)
+	SaveDocumentType(ctx context.Context, t *DocumentType) error
+	ListDocumentChecklists(ctx context.Context) ([]DocumentChecklist, error)
+	SaveDocumentChecklist(ctx context.Context, c *DocumentChecklist) error
+	DeleteDocumentChecklist(ctx context.Context, id int64) error
+	GetPersonDocument(ctx context.Context, id int64) (PersonDocument, error)
+	PersonDocuments(ctx context.Context, key string) ([]PersonDocument, error)
+	PersonDocumentUsage(ctx context.Context, key string, typeID int64) (int64, int, error)
+	AddPersonDocument(ctx context.Context, d *PersonDocument) error
+	DeletePersonDocument(ctx context.Context, id int64, by int64) (string, error)
+	LogDocumentAccess(ctx context.Context, docID, by int64, student bool) error
+	PersonDocumentNames(ctx context.Context, key string) ([]string, error)
+	ApplicationDocuments(ctx context.Context, appID int64) (AppDocuments, error)
+	SetDocumentStatus(ctx context.Context, appID, typeID int64, status, reason string, by int64) error
+	MissingForStage(ctx context.Context, appID int64, target string) ([]string, error)
+	DocCounts(ctx context.Context, ids []int64) (map[int64]DocCount, error)
+	DocumentsToReview(ctx context.Context, owner int64) (int, error)
+	DueDocumentReminders(ctx context.Context, every time.Duration) ([]DocumentReminder, error)
+	MarkDocumentsReminded(ctx context.Context, appID int64) error
+	ReviewDigests(ctx context.Context) ([]ReviewDigest, error)
+	PurgeDocumentAccessLog(ctx context.Context, before time.Time) error
+
 	// Pre-departure
 	GetDeparture(ctx context.Context, id int64) (Departure, error)
 	EnsureDeparture(ctx context.Context, applicationID int64) (Departure, error)

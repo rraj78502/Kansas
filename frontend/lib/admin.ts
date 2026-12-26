@@ -110,6 +110,7 @@ export class AdminApiError extends Error {
     message: string,
     public status: number,
     public fields: Record<string, string> = {},
+    public data: Record<string, unknown> = {},
   ) {
     super(message);
   }
@@ -135,7 +136,7 @@ export async function adminApi<T>(path: string, init: { method?: string; body?: 
     window.location.assign(`/admin/login?next=${encodeURIComponent(here)}`);
   }
   if (!res.ok) {
-    throw new AdminApiError(data.error ?? "Something went wrong.", res.status, data.fields ?? {});
+    throw new AdminApiError(data.error ?? "Something went wrong.", res.status, data.fields ?? {}, data);
   }
   return data as T;
 }
@@ -951,3 +952,63 @@ export type GuideSection = {
 export type Briefing = { id: number; title: string; startsAt: string; place: string; notes: string; invited: number; attended: number; createdAt: string };
 export const readiness = (d: { requiredTotal: number; requiredDone: number }) =>
   d.requiredTotal ? Math.round((d.requiredDone * 100) / d.requiredTotal) : 0;
+
+// ---------- Application documents ----------
+
+export type DocStatus = "missing" | "uploaded" | "approved" | "rejected" | "not_needed";
+export const docStatusLabels: Record<DocStatus, string> = {
+  missing: "Missing",
+  uploaded: "To review",
+  approved: "Approved",
+  rejected: "New copy asked",
+  not_needed: "Not needed",
+};
+export type DocumentType = { id: number; key: string; name: string; help: string; maxFiles: number; active: boolean; sort: number };
+export type DocChecklistItem = { typeId: number; typeName: string; stage: string; required: boolean; note: string; sort: number };
+export type DocChecklist = {
+  id: number;
+  country: string;
+  serviceId: number | null;
+  serviceName: string;
+  name: string;
+  sourceUrl: string;
+  checkedOn: string | null;
+  active: boolean;
+  updatedAt: string;
+  items: DocChecklistItem[];
+};
+export type PersonDocument = { id: number; typeId: number; typeName: string; fileName: string; contentType: string; sizeBytes: number; uploadedBy: string; createdAt: string };
+export type AppDocument = {
+  typeId: number;
+  key: string;
+  name: string;
+  help: string;
+  maxFiles: number;
+  stage: string;
+  required: boolean;
+  note: string;
+  status: DocStatus;
+  reason: string;
+  reviewedBy: string;
+  reviewedAt: string | null;
+  files: PersonDocument[];
+};
+export type AppDocuments = { checklistId: number | null; checklistName: string; sourceUrl: string; items: AppDocument[] };
+export type DocCount = { required: number; done: number; toReview: number };
+export const formatBytes = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+
+/** Upload a file as multipart to /api/admin (the custom header passes the CSRF check). */
+export async function adminUploadDocument<T>(path: string, fields: Record<string, string>, file: File): Promise<T> {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(fields)) fd.append(k, v);
+  fd.append("file", file);
+  let res: Response;
+  try {
+    res = await fetch(`/api/admin${path}`, { method: "POST", credentials: "same-origin", headers: { "X-Requested-With": "kansas-admin" }, body: fd });
+  } catch {
+    throw new AdminApiError("Can't reach the server. Check your connection.", 0);
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new AdminApiError(data.fields?.file ?? data.fields?.typeId ?? data.error ?? "Upload failed.", res.status, data.fields ?? {}, data);
+  return data as T;
+}
