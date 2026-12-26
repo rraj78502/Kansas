@@ -96,13 +96,14 @@ export const statuses: { value: EnquiryStatus; label: string }[] = [
 
 export const statusLabel = (s: string) => statuses.find((x) => x.value === s)?.label ?? s;
 export const sourceLabel = (s: string) =>
-  ({ visa: "Visa enquiry", "visa-check": "Free visa check", popup: "Popup (email + phone)", form: "Lead form" })[s] ?? "Contact form";
+  ({ visa: "Visa enquiry", "visa-check": "Free visa check", popup: "Popup (email + phone)", form: "Lead form", "walk-in": "Walk-in (office)" })[s] ?? "Contact form";
 export const sources = [
   { value: "contact", label: "Contact form" },
   { value: "visa", label: "Visa enquiry" },
   { value: "visa-check", label: "Free visa check" },
   { value: "popup", label: "Popup (email + phone)" },
   { value: "form", label: "Lead forms (all)" },
+  { value: "walk-in", label: "Walk-in (office)" },
 ];
 
 export class AdminApiError extends Error {
@@ -1219,3 +1220,51 @@ export type FollowUp = { interestId: number; enquiryId: number | null; personNam
 export type TaskSummary = { counts: TaskCounts; staff: TaskStaff[]; kinds: string[]; me: number; all: boolean; followUps?: FollowUp[]; team?: TeamLoad[] };
 export const taskKindLabels: Record<Task["kind"], string> = { todo: "To-do", call: "Call", email: "Email", meeting: "Meeting", document: "Document", payment: "Payment" };
 export const taskRepeatLabels: Record<Task["repeat"], string> = { "": "Doesn't repeat", daily: "Every day", weekly: "Every week", monthly: "Every month" };
+
+// ---------- Office check-in ----------
+
+export type OfficeVisit = {
+  id: number;
+  day: string;
+  number: number;
+  name: string;
+  phone: string;
+  email: string;
+  enquiryId: number | null;
+  returning: boolean;
+  reason: string;
+  note: string;
+  via: "qr" | "desk";
+  status: "waiting" | "with_staff" | "done" | "left";
+  assignedTo: number | null;
+  assignedName: string;
+  outcome: string;
+  createdAt: string;
+  calledAt: string | null;
+  finishedAt: string | null;
+  applications: number;
+  owner: string;
+  ownerId: number | null;
+  previousVisit: string | null;
+};
+export type VisitStats = {
+  visits: number;
+  new: number;
+  waiting: number;
+  withStaff: number;
+  done: number;
+  left: number;
+  avgWaitMin: number | null;
+  avgVisitMin: number | null;
+  byReason: { label: string; count: number }[];
+  byDay: { label: string; count: number }[];
+};
+export const visitReasonLabels: Record<string, string> = {
+  counselling: "Advice",
+  documents: "Documents",
+  application: "Application update",
+  visa: "Visa",
+  classes: "Classes",
+  payment: "Payment",
+  other: "Other",
+};

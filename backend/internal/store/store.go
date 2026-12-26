@@ -319,6 +319,15 @@ type Store interface {
 	FollowUpsDue(ctx context.Context, ownerID int64, days int) ([]FollowUp, error)
 	TaskDigests(ctx context.Context) ([]TaskDigest, error)
 	StaffEmail(ctx context.Context, id int64) (string, string, error)
+
+	// Office check-in
+	CreateVisit(ctx context.Context, v *OfficeVisit, by int64) error
+	ListVisits(ctx context.Context, day, personKey string) ([]OfficeVisit, error)
+	GetVisit(ctx context.Context, id int64) (OfficeVisit, error)
+	UpdateVisit(ctx context.Context, id int64, a VisitAction, by int64) error
+	VisitByToken(ctx context.Context, token string) (VisitorStatus, error)
+	VisitStatsBetween(ctx context.Context, from, to string) (VisitStats, error)
+	CloseOldVisits(ctx context.Context) (int64, error)
 	DocCounts(ctx context.Context, ids []int64) (map[int64]DocCount, error)
 	DocumentsToReview(ctx context.Context, owner int64) (int, error)
 	DueDocumentReminders(ctx context.Context, every time.Duration) ([]DocumentReminder, error)
