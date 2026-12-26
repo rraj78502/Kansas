@@ -1301,3 +1301,28 @@ export const messageStatusLabels: Record<MessageStatus, string> = {
   cancelled: "Cancelled",
   expired: "Not sent (expired)",
 };
+
+// ---------- Campaigns ----------
+
+export type CampaignAudience = { kind: "enquiries" | "subscribers"; statuses: string[]; sources: string[]; country: string; serviceId: number; from: string; to: string };
+export type CampaignStatus = "draft" | "sending" | "paused" | "done" | "cancelled";
+export type CampaignCounts = { total: number; queued: number; sent: number; failed: number; skipped: number; cancelled: number; unsubscribed: number };
+export type Campaign = {
+  id: number;
+  name: string;
+  channel: Channel;
+  audience: CampaignAudience;
+  subject: string;
+  body: string;
+  status: CampaignStatus;
+  createdByName: string;
+  sentByName: string;
+  createdAt: string;
+  updatedAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+  counts: CampaignCounts;
+};
+export type CampaignRecipient = { id: number; enquiryId: number | null; name: string; address: string; status: string; error: string; sentAt: string | null; unsubscribedAt: string | null };
+export type OptOut = { id: number; address: string; channel: Channel; via: "link" | "staff"; note: string; byName: string; createdAt: string };
+export const campaignStatusLabels: Record<CampaignStatus, string> = { draft: "Draft", sending: "Sending", paused: "Paused", done: "Sent", cancelled: "Cancelled" };

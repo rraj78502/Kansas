@@ -339,6 +339,25 @@ type Store interface {
 	ListMessages(ctx context.Context, f MessageFilter) ([]Message, int, error)
 	ClaimQueuedMessages(ctx context.Context, channel string, limit int) ([]Message, int, error)
 	MessagesSentSince(ctx context.Context, by int64, since time.Time) (int, error)
+
+	ListCampaigns(ctx context.Context) ([]Campaign, error)
+	GetCampaign(ctx context.Context, id int64) (Campaign, error)
+	SaveCampaign(ctx context.Context, c Campaign, by int64) (Campaign, error)
+	DeleteDraftCampaign(ctx context.Context, id int64) error
+	AudiencePeople(ctx context.Context, a CampaignAudience, limit int) ([]AudiencePerson, error)
+	OptOutSet(ctx context.Context) (map[string]bool, error)
+	StartCampaign(ctx context.Context, id, by int64, list []Recipient) (Campaign, error)
+	MoveCampaign(ctx context.Context, id int64, from []string, to string) (Campaign, error)
+	ListRecipients(ctx context.Context, id int64, status string, limit, offset int) ([]Recipient, int, error)
+	ClaimRecipients(ctx context.Context, channel string, limit int) ([]ClaimedRecipient, error)
+	FinishRecipient(ctx context.Context, id int64, status, errText string) error
+	FinishCampaigns(ctx context.Context) error
+	FailInterruptedRecipients(ctx context.Context) (int64, error)
+	RecipientByToken(ctx context.Context, token string) (Recipient, string, bool, error)
+	Unsubscribe(ctx context.Context, token string) error
+	ListOptOuts(ctx context.Context, q string, limit, offset int) ([]OptOut, int, error)
+	AddOptOut(ctx context.Context, address, channel, note string, by int64) error
+	DeleteOptOut(ctx context.Context, id int64) error
 	DocCounts(ctx context.Context, ids []int64) (map[int64]DocCount, error)
 	DocumentsToReview(ctx context.Context, owner int64) (int, error)
 	DueDocumentReminders(ctx context.Context, every time.Duration) ([]DocumentReminder, error)
