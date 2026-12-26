@@ -121,6 +121,7 @@ func run(log *slog.Logger) error {
 		PublicURL:        os.Getenv("PUBLIC_URL"),
 		Mailer:           mailer,
 		Pusher:           pusher,
+		SMS:              &notify.Sparrow{Token: os.Getenv("SMS_TOKEN"), From: os.Getenv("SMS_FROM"), URL: os.Getenv("SMS_URL")},
 		InternalSecret:   os.Getenv("INTERNAL_API_SECRET"),
 		AI:               aiClient,
 		AIModel:          model,
