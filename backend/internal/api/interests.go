@@ -637,10 +637,18 @@ func (s *Server) deletePerson(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"enquiries": 1})
 		return
 	}
+	files, err := s.store.PersonDocumentNames(r.Context(), e.PersonKey)
+	if err != nil {
+		s.serverError(w, "person documents", err)
+		return
+	}
 	n, err := s.store.DeletePerson(r.Context(), e.PersonKey)
 	if err != nil {
 		s.serverError(w, "delete person", err)
 		return
+	}
+	for _, f := range files {
+		s.removeDocumentFile(f)
 	}
 	s.log.Info("person deleted", "enquiry", id, "enquiries", n, "by", currentUser(r).ID)
 	writeJSON(w, http.StatusOK, map[string]any{"enquiries": n})
@@ -655,6 +663,9 @@ type applicationRequest struct {
 	Course     *string `json:"course"`
 	Intake     *string `json:"intake"`
 	Notes      *string `json:"notes"`
+	// Move on even though required documents are not approved (needs documents.override).
+	Override       bool   `json:"override"`
+	OverrideReason string `json:"overrideReason"`
 }
 
 func (s *Server) listApplications(w http.ResponseWriter, r *http.Request) {
@@ -668,6 +679,9 @@ func (s *Server) listApplications(w http.ResponseWriter, r *http.Request) {
 	} else {
 		f.OwnerID, _ = strconv.ParseInt(q.Get("owner"), 10, 64)
 	}
+	if d := q.Get("docs"); d == "waiting" || d == "review" {
+		f.Docs = d
+	}
 	pageNum, size, offset := page(r)
 	if q.Get("board") == "1" {
 		size, offset = 500, 0
@@ -678,7 +692,16 @@ func (s *Server) listApplications(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, "list applications", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": items, "total": total, "page": pageNum, "pageSize": size, "stages": store.ApplicationStages})
+	ids := make([]int64, len(items))
+	for i, a := range items {
+		ids[i] = a.ID
+	}
+	docs, err := s.store.DocCounts(r.Context(), ids)
+	if err != nil {
+		s.serverError(w, "document counts", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": items, "total": total, "page": pageNum, "pageSize": size, "stages": store.ApplicationStages, "docs": docs})
 }
 
 func (s *Server) getApplication(w http.ResponseWriter, r *http.Request) {
@@ -736,9 +759,30 @@ func (s *Server) updateApplication(w http.ResponseWriter, r *http.Request) {
 		fieldErrors(w, map[string]string{"ownerId": "Choose a staff member."})
 		return
 	}
+	q.OverrideReason = trimTo(q.OverrideReason, 300)
+	if q.Override {
+		if !currentUser(r).Can("documents.override") {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "Only a manager can move an application on without its documents."})
+			return
+		}
+		if len([]rune(q.OverrideReason)) < 5 {
+			fieldErrors(w, map[string]string{"overrideReason": "Say why it can move on without these documents."})
+			return
+		}
+	}
 	a, err := s.store.UpdateApplication(r.Context(), id, store.ApplicationUpdate{
 		Stage: q.Stage, OwnerID: q.OwnerID, University: q.University, Course: q.Course, Intake: q.Intake, Notes: q.Notes,
+		Override: q.Override, OverrideReason: q.OverrideReason,
 	}, currentUser(r).ID)
+	var missing *store.DocumentsMissingError
+	if errors.As(err, &missing) {
+		writeJSON(w, http.StatusConflict, map[string]any{
+			"error":       "Some required documents aren't approved yet.",
+			"missing":     missing.Missing,
+			"canOverride": currentUser(r).Can("documents.override"),
+		})
+		return
+	}
 	if s.notFoundOr(w, err, "update application") {
 		return
 	}

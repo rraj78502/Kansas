@@ -72,6 +72,13 @@ func run(log *slog.Logger) error {
 			return fmt.Errorf("UPLOAD_DIR: %w", err)
 		}
 	}
+	docsDir := os.Getenv("DOCS_DIR")
+	if docsDir != "" {
+		if err := os.MkdirAll(docsDir, 0o700); err != nil {
+			return fmt.Errorf("DOCS_DIR: %w", err)
+		}
+	}
+	log.Info("application documents", "configured", docsDir != "")
 	filesDir := os.Getenv("FILES_DIR")
 	if filesDir != "" {
 		if err := os.MkdirAll(filesDir, 0o700); err != nil {
@@ -106,6 +113,7 @@ func run(log *slog.Logger) error {
 	srv := api.New(store.NewPostgres(pool), api.Config{
 		TrustProxy:       os.Getenv("TRUST_PROXY") == "true",
 		FilesDir:         filesDir,
+		DocsDir:          docsDir,
 		CookieSecure:     os.Getenv("COOKIE_SECURE") != "false",
 		UploadDir:        uploadDir,
 		RevalidateURL:    os.Getenv("REVALIDATE_URL"),

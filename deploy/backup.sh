@@ -4,6 +4,8 @@
 #
 # Restore the database:  sudo -u postgres pg_restore --clean --if-exists -d kansas FILE.dump
 # Restore photos:        sudo tar -xzf FILE-uploads.tar.gz -C /var/lib/kansas
+# Restore documents:     sudo tar -xzf FILE-documents.tar.gz -C /var/lib/kansas
+#   (students' passports and statements: keep these archives private; prefer encrypted S3)
 set -euo pipefail
 umask 077
 
@@ -24,10 +26,15 @@ if [ -d "$UPLOADS_PARENT/uploads" ]; then
   tar -czf "$BACKUP_DIR/kansas-$stamp-uploads.tar.gz" -C "$UPLOADS_PARENT" uploads
 fi
 
+if [ -d "$UPLOADS_PARENT/documents" ]; then
+  tar -czf "$BACKUP_DIR/kansas-$stamp-documents.tar.gz" -C "$UPLOADS_PARENT" documents
+fi
+
 # Optional off-server copy, e.g. BACKUP_S3_URI=s3://my-bucket/kansas (needs the AWS CLI with credentials)
 if [ -n "${BACKUP_S3_URI:-}" ]; then
   aws s3 cp "$BACKUP_DIR/kansas-$stamp.dump" "$BACKUP_S3_URI/" --only-show-errors
   [ -f "$BACKUP_DIR/kansas-$stamp-uploads.tar.gz" ] && aws s3 cp "$BACKUP_DIR/kansas-$stamp-uploads.tar.gz" "$BACKUP_S3_URI/" --only-show-errors
+  [ -f "$BACKUP_DIR/kansas-$stamp-documents.tar.gz" ] && aws s3 cp "$BACKUP_DIR/kansas-$stamp-documents.tar.gz" "$BACKUP_S3_URI/" --sse AES256 --only-show-errors
 fi
 
 find "$BACKUP_DIR" -maxdepth 1 -name 'kansas-*' -mtime +"$KEEP_DAYS" -delete

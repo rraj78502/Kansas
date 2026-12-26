@@ -878,3 +878,32 @@ textarea { resize: vertical; }
   .dp-print-sheet ul { list-style: none; padding: 0; }
   .dp-print-foot { margin-top: 1.5rem; font-size: 9pt; color: #555; }
 }
+
+/* ---------- Student documents (portal) ---------- */
+.sd-page { display: flex; flex-direction: column; gap: 1rem; }
+.sd-page h1 { margin-bottom: 0; }
+.sd-app h2 { margin-bottom: 0.2rem; }
+.sd-needed { color: #b45309; }
+.sd-group + .sd-group { margin-top: 1rem; }
+.sd-group h3 { font-size: 0.95rem; color: #0b3a6e; margin: 0.9rem 0 0.3rem; }
+.sd-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.sd-item { border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 0.9rem; background: #fff; }
+.sd-item.sd-bad { border-color: #fca5a5; background: #fff7f7; }
+.sd-item.sd-ok { border-color: #a7f3d0; }
+.sd-row { display: flex; justify-content: space-between; gap: 0.75rem; align-items: flex-start; }
+.sd-help { display: block; color: var(--muted); margin-top: 0.15rem; }
+.sd-badge { flex: none; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; white-space: nowrap; }
+.sd-b-todo { background: #fef3c7; color: #92400e; }
+.sd-b-wait { background: #e0f2fe; color: #075985; }
+.sd-b-ok { background: #d1fae5; color: #065f46; }
+.sd-b-bad { background: #fee2e2; color: #991b1b; }
+.sd-b-off { background: #f1f5f9; color: #475569; }
+.sd-reason { display: flex; gap: 0.4rem; align-items: flex-start; margin: 0.5rem 0 0; color: #991b1b; font-size: 0.92rem; }
+.sd-files { list-style: none; padding: 0; margin: 0.5rem 0 0; font-size: 0.9rem; }
+.sd-files li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem; padding: 0.2rem 0; word-break: break-all; }
+.sd-x { margin-left: auto; background: none; border: 0; color: #b91c1c; font: inherit; font-size: 0.85rem; cursor: pointer; padding: 0.2rem 0; }
+.sd-up { margin-top: 0.6rem; }
+.sd-other-row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+.sd-other-row select { padding: 0.5rem 0.7rem; border: 1px solid var(--border); border-radius: 10px; font: inherit; max-width: 100%; }
+.sd-foot { font-size: 0.85rem; }
+@media (max-width: 560px) { .sd-row { flex-direction: column; gap: 0.35rem; } }

@@ -356,6 +356,7 @@ func (s *Server) purgeVisits(ctx context.Context) {
 	} else if n > 0 {
 		s.log.Info("purged old visitor logs", "rows", n)
 	}
+	s.documentReminders(ctx, now)
 	if n, err := s.store.ExpireQuotations(ctx); err != nil {
 		s.log.Error("expire quotations", "err", err)
 	} else if n > 0 {

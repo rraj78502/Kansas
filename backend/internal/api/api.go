@@ -36,6 +36,9 @@ type Config struct {
 	// FilesDir holds the admin file store (any file, private to admins).
 	// Empty disables it.
 	FilesDir string
+	// DocsDir holds students' application documents (passports, statements…).
+	// Private: only served through the documents API. Empty disables uploads.
+	DocsDir string
 	// RevalidateURL is called (with RevalidateSecret) after website content
 	// changes, so the Next.js site re-renders. Empty disables it.
 	RevalidateURL    string
@@ -71,6 +74,7 @@ type Server struct {
 	quoteLimiter *limiter // shared quote links, per IP
 	// replies to one quote link, keyed by token
 	quoteReplyLimiter *limiter
+	docUploadLimiter  *limiter
 	ieltsDrafts       sync.Map // admin AI draft jobs, by id
 	mailer            notify.Mailer
 	analytics         *analytics
@@ -98,6 +102,7 @@ func New(s store.Store, cfg Config, log *slog.Logger) *Server {
 		ieltsLimiter:      newLimiter(60, time.Minute),
 		quoteLimiter:      newLimiter(60, time.Minute),
 		quoteReplyLimiter: newLimiter(5, time.Hour),
+		docUploadLimiter:  newLimiter(30, time.Hour),
 		analytics:         &analytics{online: map[string]onlineVisitor{}},
 		mailer:            cfg.Mailer,
 	}
@@ -148,6 +153,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/student/enquiries", s.requireStudent(s.studentEnquiries))
 	mux.HandleFunc("GET /api/student/plans", s.requireStudent(s.studentPlans))
 	mux.HandleFunc("GET /api/student/quotes", s.requireStudent(s.studentQuotes))
+	mux.HandleFunc("GET /api/student/documents", s.requireStudent(s.studentDocuments))
+	mux.HandleFunc("POST /api/student/documents", s.requireStudent(s.studentUploadDocument))
+	mux.HandleFunc("GET /api/student/documents/{id}", s.requireStudent(s.studentDownloadDocument))
+	mux.HandleFunc("DELETE /api/student/documents/{id}", s.requireStudent(s.studentDeleteDocument))
 	mux.HandleFunc("GET /api/student/departures", s.requireStudent(s.studentDepartures))
 	mux.HandleFunc("PUT /api/student/departures/{id}", s.requireStudent(s.studentUpdateDeparture))
 	mux.HandleFunc("PUT /api/student/departures/{id}/tasks/{key}", s.requireStudent(s.studentTickTask))
@@ -222,6 +231,19 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/quotations/{id}/revise", s.need("quotations.manage", s.reviseQuotation))
 	mux.HandleFunc("POST /api/admin/quotations/{id}/revoke", s.need("quotations.manage", s.revokeQuotation))
 	mux.HandleFunc("POST /api/admin/quotations/{id}/handled", s.need("quotations.manage", s.handledQuotation))
+	mux.HandleFunc("GET /api/admin/document-types", s.need("documents.view|settings.manage", s.listDocumentTypes))
+	mux.HandleFunc("POST /api/admin/document-types", s.need("settings.manage", s.saveDocumentType))
+	mux.HandleFunc("PUT /api/admin/document-types/{id}", s.need("settings.manage", s.saveDocumentType))
+	mux.HandleFunc("GET /api/admin/document-checklists", s.need("documents.view|settings.manage", s.listDocumentChecklists))
+	mux.HandleFunc("POST /api/admin/document-checklists", s.need("settings.manage", s.saveDocumentChecklist))
+	mux.HandleFunc("PUT /api/admin/document-checklists/{id}", s.need("settings.manage", s.saveDocumentChecklist))
+	mux.HandleFunc("DELETE /api/admin/document-checklists/{id}", s.need("settings.manage", s.deleteDocumentChecklist))
+	mux.HandleFunc("GET /api/admin/applications/{id}/documents", s.need("documents.view|applications.manage", s.applicationDocuments))
+	mux.HandleFunc("POST /api/admin/applications/{id}/documents", s.need("documents.manage", s.uploadApplicationDocument))
+	mux.HandleFunc("PUT /api/admin/applications/{id}/documents/{type}", s.need("documents.manage", s.reviewApplicationDocument))
+	mux.HandleFunc("GET /api/admin/documents/review-count", s.need("documents.view", s.documentsToReview))
+	mux.HandleFunc("GET /api/admin/documents/{id}", s.need("documents.view", s.downloadDocument))
+	mux.HandleFunc("DELETE /api/admin/documents/{id}", s.need("documents.manage", s.deleteDocument))
 	mux.HandleFunc("GET /api/admin/departures", s.need("departures.manage|enquiries.manage", s.listDepartures))
 	mux.HandleFunc("GET /api/admin/departures/export", s.need("departures.manage", s.exportDepartures))
 	mux.HandleFunc("GET /api/admin/departures/{id}", s.need("departures.manage|enquiries.manage", s.getDeparture))

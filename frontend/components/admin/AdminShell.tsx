@@ -48,6 +48,8 @@ export const groups: { title?: string; links: NavLink[] }[] = [
       { href: "/admin/blog", label: "Blog", icon: "file", perm: "content.manage" },
       { href: "/admin/guides", label: "Guides", icon: "book", perm: "content.manage" },
       { href: "/admin/country-guides", label: "Country guides", icon: "globe", perm: "departures.manage|content.manage" },
+      { href: "/admin/document-checklists", label: "Document checklists", icon: "file", perm: "documents.view|settings.manage" },
+      { href: "/admin/document-types", label: "Document types", icon: "file", perm: "documents.view|settings.manage" },
       { href: "/admin/departure-tasks", label: "Pre-departure tasks", icon: "check", perm: "departures.manage|settings.manage" },
     ],
   },

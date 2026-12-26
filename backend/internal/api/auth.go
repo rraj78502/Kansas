@@ -73,7 +73,7 @@ func (s *Server) sameOrigin(next http.HandlerFunc) http.HandlerFunc {
 			// carry a custom header, which a cross-site form can't send
 			// without a CORS preflight.
 			upload := (strings.HasPrefix(ct, "multipart/form-data") || ct == "application/octet-stream") &&
-				r.Header.Get("X-Requested-With") == "kansas-admin"
+				(r.Header.Get("X-Requested-With") == "kansas-admin" || r.Header.Get("X-Requested-With") == "kansas-student")
 			if r.Method != http.MethodDelete && !upload && !strings.HasPrefix(ct, "application/json") {
 				writeJSON(w, http.StatusUnsupportedMediaType, map[string]string{"error": "Expected JSON."})
 				return
