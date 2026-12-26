@@ -7,7 +7,8 @@ import { StudentApiError, studentApi } from "@/lib/student";
 
 type DocFile = { id: number; fileName: string; sizeBytes: number; createdAt: string; byStaff: boolean; locked: boolean };
 type Doc = { typeId: number; name: string; help: string; maxFiles: number; stage: string; required: boolean; note: string; status: string; reason: string; files: DocFile[] };
-type App = { id: number; service: string; country: string; university: string; stage: string; stageKey: string; checklist: boolean; items: Doc[] };
+type Req = { id: number; dueOn: string; text: string; documents: string[]; typeIds: number[] };
+type App = { id: number; service: string; country: string; university: string; stage: string; stageKey: string; checklist: boolean; items: Doc[]; requests: Req[] };
 type DocType = { id: number; name: string; help: string };
 type Resp = { applications: App[]; types: DocType[]; uploadsReady: boolean };
 
@@ -127,6 +128,13 @@ export default function DocumentsPage() {
                 </>
               )}
             </p>
+            {a.requests.map((r) => (
+              <div key={r.id} className="sd-request" role="note">
+                <strong>The visa office asked for more information. Deadline: {new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" }).format(new Date(r.dueOn + "T00:00:00"))}</strong>
+                {r.text && <p>{r.text}</p>}
+                {r.documents.length > 0 && <p>Please upload: {r.documents.join(", ")}. They are marked below.</p>}
+              </div>
+            ))}
             {!a.checklist && a.items.length === 0 && <p className="muted-text">Your counsellor will tell you which documents to send.</p>}
             {groups.map((g) => {
               const later = g && path.indexOf(g) > at;

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/AdminShell";
 import DocumentsPanel from "@/components/admin/documents/DocumentsPanel";
+import VisaPanel from "@/components/admin/visa/VisaPanel";
 import { HistoryList, useInterestLists } from "@/components/admin/interests/InterestsPanel";
 import Icon from "@/components/Icon";
 import {
@@ -34,6 +35,7 @@ export default function ApplicationPage() {
   const [opening, setOpening] = useState(false);
   const [blocked, setBlocked] = useState<{ missing: string[]; canOverride: boolean } | null>(null);
   const [overrideReason, setOverrideReason] = useState("");
+  const [docsVersion, setDocsVersion] = useState(0);
 
   const loadDeparture = () =>
     adminApi<{ id: number | null }>(`/applications/${id}/departure`)
@@ -249,7 +251,19 @@ export default function ApplicationPage() {
         </section>
       </div>
 
-      <DocumentsPanel applicationId={Number(id)} onChange={load} />
+      <div id="documents">
+        <DocumentsPanel key={docsVersion} applicationId={Number(id)} onChange={load} />
+      </div>
+      {can(user, "visas.manage") && (
+        <VisaPanel
+          applicationId={Number(id)}
+          stage={data.application.stage}
+          onChange={() => {
+            setDocsVersion((n) => n + 1);
+            void load();
+          }}
+        />
+      )}
 
       {blocked && (
         <div className="modal-backdrop" onClick={() => setBlocked(null)}>

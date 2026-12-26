@@ -63,6 +63,7 @@ function EnquiryDashboard() {
   const [follow, setFollow] = useState<InterestStats | null>(null);
   const [quotes, setQuotes] = useState<QuoteStats | null>(null);
   const [docs, setDocs] = useState<{ all: number; mine: number } | null>(null);
+  const [visa, setVisa] = useState<{ today: number; requests: number; late: number; refused: number; full: boolean } | null>(null);
 
   useEffect(() => {
     Promise.all([adminApi<Stats>("/stats"), adminApi<Paged<Enquiry>>("/enquiries?pageSize=6")])
@@ -77,6 +78,19 @@ function EnquiryDashboard() {
     if (can(user, "documents.view"))
       Promise.all([adminApi<{ toReview: number }>("/documents/review-count"), adminApi<{ toReview: number }>("/documents/review-count?owner=me")])
         .then(([a, m]) => setDocs({ all: a.toReview, mine: m.toReview }))
+        .catch(() => {});
+    if (can(user, "visas.view|visas.manage"))
+      adminApi<{ week: { appointments: { startsAt: string }[]; requests: { dueOn: string }[]; refused: unknown[] }; full: boolean }>("/visa/week?days=1")
+        .then((d) => {
+          const t = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kathmandu" }).format(new Date());
+          setVisa({
+            today: d.week.appointments.length,
+            requests: d.week.requests.length,
+            late: d.week.requests.filter((r) => r.dueOn < t).length,
+            refused: d.week.refused.length,
+            full: d.full,
+          });
+        })
         .catch(() => {});
     if (can(user, "quotations.manage"))
       adminApi<QuoteStats>("/quotations/stats")
@@ -151,6 +165,33 @@ function EnquiryDashboard() {
             <span className="muted follow-team">
               Whole team: {formatNumber(follow.dueToday)} due today, {formatNumber(follow.overdue)} overdue
             </span>
+          </div>
+        </section>
+      )}
+
+      {visa && (visa.today > 0 || visa.requests > 0 || visa.refused > 0) && (
+        <section className="panel dash-follow" aria-labelledby="visa-title">
+          <div className="panel-head">
+            <h2 id="visa-title">Visa</h2>
+            <Link href="/admin/visa" className="link-btn">
+              This week
+            </Link>
+          </div>
+          <div className="follow-row">
+            <Link href="/admin/visa" className={visa.today ? "follow-item follow-hot" : "follow-item"}>
+              <strong>{formatNumber(visa.today)}</strong> appointments today
+            </Link>
+            {visa.full && (
+              <Link href="/admin/visa" className={visa.late ? "follow-item follow-late" : "follow-item"}>
+                <strong>{formatNumber(visa.requests)}</strong> visa office requests due by tomorrow
+                {visa.late > 0 && <span className="sub"> ({formatNumber(visa.late)} overdue)</span>}
+              </Link>
+            )}
+            {visa.full && visa.refused > 0 && (
+              <Link href="/admin/visa" className="follow-item follow-late">
+                <strong>{formatNumber(visa.refused)}</strong> refusals to follow up
+              </Link>
+            )}
           </div>
         </section>
       )}

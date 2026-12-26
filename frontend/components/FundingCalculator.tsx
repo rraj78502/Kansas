@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Tools } from "@/lib/content";
+import { auFunds, ukFunds } from "@/lib/funding";
 import { flagUrl } from "@/lib/site";
 
 const gbp = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
@@ -36,20 +37,11 @@ export default function FundingCalculator({ tools }: { tools: Tools }) {
   const [partner, setPartner] = useState(false);
   const [children, setChildren] = useState("0");
 
-  const uk = useMemo(() => {
-    const m = Math.min(Math.max(1, Math.round(num(months))), tools.uk.maxMonths);
-    const monthly = london ? tools.uk.londonMonthly : tools.uk.outsideMonthly;
-    const feesOwed = Math.max(0, num(fee) - num(paid));
-    const living = monthly * m;
-    return { m, monthly, feesOwed, living, total: feesOwed + living };
-  }, [london, months, fee, paid, tools.uk]);
-
-  const au = useMemo(() => {
-    const kids = Math.min(10, Math.max(0, Math.round(num(children))));
-    const living = tools.au.living + (partner ? tools.au.partner : 0) + kids * tools.au.child;
-    const total = living + num(auFee) + num(travel);
-    return { kids, living, total };
-  }, [auFee, travel, partner, children, tools.au]);
+  const uk = useMemo(() => ukFunds(tools.uk, { london, months: num(months), fee: num(fee), paid: num(paid) }), [london, months, fee, paid, tools.uk]);
+  const au = useMemo(
+    () => auFunds(tools.au, { auFee: num(auFee), travel: num(travel), partner, children: num(children) }),
+    [auFee, travel, partner, children, tools.au],
+  );
 
   return (
     <div className="calc">

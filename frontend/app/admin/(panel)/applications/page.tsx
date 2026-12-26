@@ -6,7 +6,34 @@ import { Suspense, useEffect, useState } from "react";
 import Pager from "@/components/admin/Pager";
 import { useInterestLists } from "@/components/admin/interests/InterestsPanel";
 import Icon from "@/components/Icon";
-import { AdminApiError, adminApi, applicationStages, formatDateTime, formatMonth, stageLabel, type Application, type DocCount, type Paged } from "@/lib/admin";
+import { AdminApiError, adminApi, applicationStages, formatDateTime, formatMonth, stageLabel, type Application, type DocCount, type Paged, type VisaFlag, appointmentKindLabel, formatDay } from "@/lib/admin";
+
+function VisaChips({ f }: { f?: VisaFlag }) {
+  if (!f) return null;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kathmandu" }).format(new Date());
+  return (
+    <>
+      {f.requestDue && (
+        <span className={`ad-chip${f.requestDue < today ? " vp-chip-late" : " vp-chip"}`} title="Visa office request deadline">
+          info due {formatDay(f.requestDue)}
+        </span>
+      )}
+      {f.nextAppointment && (
+        <span className="ad-chip vp-chip" title={appointmentKindLabel(f.nextKind)}>
+          {appointmentKindLabel(f.nextKind).split(" ")[0].toLowerCase()}{" "}
+          {new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kathmandu", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(
+            new Date(f.nextAppointment),
+          )}
+        </span>
+      )}
+      {f.waitingDays != null && (
+        <span className={`ad-chip${f.delayed ? " vp-chip-late" : " vp-chip"}`} title="Days since the visa was lodged">
+          waiting {f.waitingDays} days
+        </span>
+      )}
+    </>
+  );
+}
 
 function DocChip({ c }: { c?: DocCount }) {
   if (!c || (!c.required && !c.toReview)) return null;
@@ -38,7 +65,7 @@ function Applications() {
   const q = params.get("q") ?? "";
   const docs = params.get("docs") ?? "";
   const page = Number(params.get("page") ?? "1") || 1;
-  const [data, setData] = useState<(Paged<Application> & { docs?: Record<string, DocCount> }) | null>(null);
+  const [data, setData] = useState<(Paged<Application> & { docs?: Record<string, DocCount>; visa?: Record<string, VisaFlag> }) | null>(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState(q);
   const [moving, setMoving] = useState(0);
@@ -46,7 +73,7 @@ function Applications() {
   const load = () => {
     const qs = new URLSearchParams({ q, owner, docs, stage: view === "board" ? "" : stage, page: String(page) });
     if (view === "board") qs.set("board", "1");
-    return adminApi<Paged<Application> & { docs?: Record<string, DocCount> }>(`/applications?${qs}`)
+    return adminApi<Paged<Application> & { docs?: Record<string, DocCount>; visa?: Record<string, VisaFlag> }>(`/applications?${qs}`)
       .then((d) => {
         setData(d);
         setError("");
@@ -163,6 +190,7 @@ function Applications() {
                     <span className="sub">{facts(a)}</span>
                     {a.ownerName && <span className="sub">Owner: {a.ownerName}</span>}
                     <DocChip c={data.docs?.[a.id]} />
+                    <VisaChips f={data.visa?.[a.id]} />
                     <select
                       aria-label={`Move ${title(a)} to stage`}
                       value={a.stage}
@@ -215,6 +243,8 @@ function Applications() {
                       <td>
                         <span className="tag">{stageLabel(a.stage)}</span>
                         <DocChip c={data.docs?.[a.id]} />
+                        <VisaChips f={data.visa?.[a.id]} />
+                    <VisaChips f={data.visa?.[a.id]} />
                       </td>
                       <td>{a.ownerName || <span className="muted">Nobody</span>}</td>
                       <td className="muted" style={{ whiteSpace: "nowrap" }}>

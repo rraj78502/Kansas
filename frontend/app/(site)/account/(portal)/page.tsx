@@ -36,7 +36,7 @@ export default function AccountHome() {
   const [plans, setPlans] = useState<Plans | null>(null);
   const [quotes, setQuotes] = useState<PublicQuote[]>([]);
   const [departures, setDepartures] = useState<StudentDeparture[]>([]);
-  const [docsNeeded, setDocsNeeded] = useState({ missing: 0, rejected: 0 });
+  const [next, setNext] = useState<{ text: string; href: string; late?: boolean } | null>(null);
 
   useEffect(() => {
     studentApi<{ items: Enquiry[] }>("/enquiries").then((d) => setEnquiries(d.items)).catch(() => setEnquiries([]));
@@ -47,18 +47,8 @@ export default function AccountHome() {
     studentApi<Plans>("/plans").then(setPlans).catch(() => {});
     studentApi<{ items: PublicQuote[] }>("/quotes").then((d) => setQuotes(d.items)).catch(() => {});
     studentApi<{ items: StudentDeparture[] }>("/departures").then((d) => setDepartures(d.items)).catch(() => {});
-    const now = ["documents", "applied", "offer", "deposit", "cas_coe", "visa_lodged", "visa_granted", "ready_to_fly", "departed"];
-    studentApi<{ applications: { stageKey: string; items: { stage: string; required: boolean; status: string }[] }[] }>("/documents")
-      .then((d) => {
-        let missing = 0,
-          rejected = 0;
-        for (const a of d.applications)
-          for (const i of a.items) {
-            if (i.status === "rejected") rejected++;
-            else if (i.status === "missing" && i.required && now.indexOf(i.stage) <= now.indexOf(a.stageKey)) missing++;
-          }
-        setDocsNeeded({ missing, rejected });
-      })
+    studentApi<{ next: { text: string; href: string; late?: boolean } | null }>("/visa")
+      .then((d) => setNext(d.next))
       .catch(() => {});
   }, []);
 
@@ -89,25 +79,11 @@ export default function AccountHome() {
         </div>
       )}
 
-      {(docsNeeded.missing > 0 || docsNeeded.rejected > 0) && (
-        <div className="alert alert-info sd-home">
-          <Icon name="file" size={18} />
-          <span>
-            {docsNeeded.rejected > 0 && (
-              <>
-                <strong>
-                  {docsNeeded.rejected} {docsNeeded.rejected === 1 ? "document needs" : "documents need"} a new copy.
-                </strong>{" "}
-              </>
-            )}
-            {docsNeeded.missing > 0 && (
-              <>
-                {docsNeeded.missing} {docsNeeded.missing === 1 ? "document is" : "documents are"} still needed for your application.{" "}
-              </>
-            )}
-            <Link href="/account/documents">Upload them</Link>
-          </span>
-        </div>
+      {next && (
+        <Link href={next.href} className={`sv-next${next.late ? " sv-next-late" : ""}`}>
+          <span>Next step</span>
+          <strong>{next.text}</strong>
+        </Link>
       )}
 
       {departures

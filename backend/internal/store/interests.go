@@ -617,6 +617,18 @@ func (p *Postgres) UpdateApplication(ctx context.Context, id int64, u Applicatio
 		return Application{}, err
 	}
 	defer tx.Rollback(ctx) //nolint:errcheck
+	if old, err := updateApplicationTx(ctx, tx, id, u, by); err != nil {
+		return old, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return Application{}, err
+	}
+	return p.GetApplication(ctx, id)
+}
+
+// updateApplicationTx applies u inside tx: the documents gate, history, and
+// opening the visa record and departure when the stage gets there.
+func updateApplicationTx(ctx context.Context, tx pgx.Tx, id int64, u ApplicationUpdate, by int64) (Application, error) {
 	old, err := scanApplication(tx.QueryRow(ctx, `SELECT `+appCols+appFrom+`WHERE a.id = $1 FOR UPDATE OF a`, id), false)
 	if err != nil {
 		return old, err
@@ -673,10 +685,20 @@ func (p *Postgres) UpdateApplication(ctx context.Context, id int64, u Applicatio
 			return old, err
 		}
 	}
-	if err := tx.Commit(ctx); err != nil {
-		return old, err
+	// From CAS / CoE the visa is being prepared: open its record. Lodging sets the date.
+	if slices.Contains(VisaStages, now.Stage) {
+		if _, err := tx.Exec(ctx, `INSERT INTO visas (application_id, person_key) VALUES ($1, $2)
+			ON CONFLICT (application_id) DO NOTHING`, id, now.PersonKey); err != nil {
+			return old, err
+		}
+		if now.Stage == "visa_lodged" && old.Stage != "visa_lodged" {
+			if _, err := tx.Exec(ctx, `UPDATE visas SET lodged_on = COALESCE(lodged_on, `+nepalToday+`), updated_at = now()
+				WHERE application_id = $1`, id); err != nil {
+				return old, err
+			}
+		}
 	}
-	return p.GetApplication(ctx, id)
+	return now, nil
 }
 
 func (p *Postgres) ApplicationEvents(ctx context.Context, id int64) ([]Event, error) {

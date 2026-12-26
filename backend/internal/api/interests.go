@@ -701,7 +701,12 @@ func (s *Server) listApplications(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, "document counts", err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": items, "total": total, "page": pageNum, "pageSize": size, "stages": store.ApplicationStages, "docs": docs})
+	visa, err := s.store.VisaFlags(r.Context(), ids)
+	if err != nil {
+		s.serverError(w, "visa flags", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": items, "total": total, "page": pageNum, "pageSize": size, "stages": store.ApplicationStages, "docs": docs, "visa": visa})
 }
 
 func (s *Server) getApplication(w http.ResponseWriter, r *http.Request) {
