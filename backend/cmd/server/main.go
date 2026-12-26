@@ -131,6 +131,7 @@ func run(log *slog.Logger) error {
 	srv.RefreshWebsiteOnStart(ctx)
 	go srv.RunAnalyticsJobs(ctx)
 	go srv.RunFileJobs(ctx)
+	go srv.RunCampaignJobs(ctx)
 
 	addr := envOr("LISTEN_ADDR", ":"+envOr("PORT", "8080"))
 	httpServer := &http.Server{

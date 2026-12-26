@@ -61,10 +61,15 @@ func renderMessage(text string, vals map[string]string) string {
 }
 
 func (s *Server) messageValues(ctx context.Context, e store.Enquiry, u store.User) map[string]string {
-	v := map[string]string{
-		"first_name": firstName(e.Name), "full_name": e.Name, "country": e.Country, "course": e.Course,
-		"staff_name": u.Name, "staff_email": u.Email,
-	}
+	v := s.officeValues(ctx)
+	v["first_name"], v["full_name"], v["country"], v["course"] = firstName(e.Name), e.Name, e.Country, e.Course
+	v["staff_name"], v["staff_email"] = u.Name, u.Email
+	return v
+}
+
+// officeValues are the company placeholders, from the website settings.
+func (s *Server) officeValues(ctx context.Context) map[string]string {
+	v := map[string]string{"office": "Kansas", "office_short": "Kansas"}
 	if settings, _, err := s.store.GetSettings(ctx); err == nil {
 		c := settings.Company
 		v["office"], v["office_phone"], v["office_email"], v["office_address"] = cmpOr(c.Name, "Kansas"), c.Phone, c.Email, c.Address
