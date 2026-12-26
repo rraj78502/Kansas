@@ -1034,3 +1034,40 @@ td .ad-chip { margin-left: 0.4rem; }
   .ci-poster h2 { font-size: 2.6rem; }
   .ci-poster img { max-width: 480px; }
 }
+
+/* ---------- Email and SMS ---------- */
+.mg-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.mg-list { list-style: none; padding: 0; margin: 0; }
+.mg-row { display: flex; gap: 0.85rem; align-items: flex-start; padding: 0.75rem 0; border-bottom: 1px solid var(--a-border, #eef0f3); }
+.mg-row:last-child { border-bottom: 0; }
+.mg-ch { flex: none; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.04em; padding: 0.2rem 0.45rem; border-radius: 6px; background: #e0f2fe; color: #075985; margin-top: 0.15rem; min-width: 3.1rem; text-align: center; }
+.mg-ch-sms { background: #fef3c7; color: #92400e; }
+.mg-main { flex: 1; min-width: 0; }
+.mg-head { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; text-align: left; cursor: pointer; color: inherit; overflow-wrap: anywhere; }
+.mg-head:hover { text-decoration: underline; }
+.mg-meta { display: flex; flex-wrap: wrap; gap: 0.15rem 0.8rem; font-size: 0.82rem; color: #4b5563; margin-top: 0.2rem; }
+.mg-status { font-weight: 700; }
+.mg-status-sent { color: #166534; }
+.mg-status-failed, .mg-status-expired { color: #b91c1c; }
+.mg-status-queued, .mg-status-sending { color: #92400e; }
+.mg-status-cancelled { color: #6b7280; }
+.mg-error { color: #b91c1c; font-size: 0.85rem; margin-top: 0.25rem; overflow-wrap: anywhere; }
+.mg-body { white-space: pre-wrap; font: inherit; font-size: 0.9rem; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 8px; padding: 0.7rem 0.8rem; margin: 0.5rem 0 0; overflow-wrap: anywhere; }
+.mg-body-short { max-height: 7.5rem; overflow: hidden; color: #374151; }
+.mg-actions { display: flex; gap: 0.5rem; align-items: center; flex: none; }
+.mg-compose { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.mg-preview { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 12px; padding: 0.9rem; align-self: start; }
+.mg-preview .mg-body { background: #fff; }
+.mg-preview-label { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; margin-bottom: 0.4rem; }
+.mg-preview-to { font-size: 0.85rem; color: #4b5563; overflow-wrap: anywhere; }
+.mg-preview-subject { font-weight: 700; margin-top: 0.35rem; }
+.mg-count { font-size: 0.82rem; color: #4b5563; margin-top: 0.45rem; }
+.mg-count-warn { color: #92400e; font-weight: 600; }
+.mg-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.2rem 0 0.8rem; }
+.mg-chip { font: inherit; font-size: 0.78rem; padding: 0.2rem 0.55rem; border-radius: 999px; border: 1px dashed #94a3b8; background: #fff; cursor: pointer; color: #334155; }
+.mg-chip:hover { border-style: solid; border-color: #0f4c5c; color: #0f4c5c; }
+.modal.modal-wide:has(.mg-compose) { width: min(100%, 920px); }
+@media (max-width: 760px) {
+  .mg-compose { grid-template-columns: 1fr; }
+  .mg-row { flex-wrap: wrap; }
+}

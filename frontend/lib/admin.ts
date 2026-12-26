@@ -1268,3 +1268,36 @@ export const visitReasonLabels: Record<string, string> = {
   payment: "Payment",
   other: "Other",
 };
+
+// ---------- Email and SMS ----------
+
+export type Channel = "email" | "sms";
+export type MessageTemplate = { id: number; name: string; channel: Channel; subject: string; body: string; archived: boolean; updatedAt: string };
+export type Placeholder = { Key: string; Label: string };
+export type MessageStatus = "queued" | "sending" | "sent" | "failed" | "cancelled" | "expired";
+export type SentMessage = {
+  id: number;
+  enquiryId: number | null;
+  enquiryName: string;
+  channel: Channel;
+  to: string;
+  subject: string;
+  body: string;
+  templateId: number | null;
+  templateName: string;
+  status: MessageStatus;
+  error: string;
+  segments: number;
+  sentBy: number | null;
+  sentByName: string;
+  createdAt: string;
+  sentAt: string | null;
+};
+export const messageStatusLabels: Record<MessageStatus, string> = {
+  queued: "Waiting for set-up",
+  sending: "Sending",
+  sent: "Sent",
+  failed: "Failed",
+  cancelled: "Cancelled",
+  expired: "Not sent (expired)",
+};

@@ -328,6 +328,17 @@ type Store interface {
 	VisitByToken(ctx context.Context, token string) (VisitorStatus, error)
 	VisitStatsBetween(ctx context.Context, from, to string) (VisitStats, error)
 	CloseOldVisits(ctx context.Context) (int64, error)
+
+	ListTemplates(ctx context.Context, archived bool) ([]MessageTemplate, error)
+	GetTemplate(ctx context.Context, id int64) (MessageTemplate, error)
+	SaveTemplate(ctx context.Context, t MessageTemplate, by int64) (MessageTemplate, error)
+	GetMessage(ctx context.Context, id int64) (Message, error)
+	CreateMessage(ctx context.Context, m Message) (Message, error)
+	FinishMessage(ctx context.Context, id int64, sendErr string) error
+	MoveMessage(ctx context.Context, id int64, from, to string) (Message, error)
+	ListMessages(ctx context.Context, f MessageFilter) ([]Message, int, error)
+	ClaimQueuedMessages(ctx context.Context, channel string, limit int) ([]Message, int, error)
+	MessagesSentSince(ctx context.Context, by int64, since time.Time) (int, error)
 	DocCounts(ctx context.Context, ids []int64) (map[int64]DocCount, error)
 	DocumentsToReview(ctx context.Context, owner int64) (int, error)
 	DueDocumentReminders(ctx context.Context, every time.Duration) ([]DocumentReminder, error)

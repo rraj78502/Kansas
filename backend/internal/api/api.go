@@ -49,6 +49,8 @@ type Config struct {
 	Mailer notify.Mailer
 	// Pusher sends browser push notifications. Nil disables them.
 	Pusher notify.Pusher
+	// SMS sends text messages to students. Nil or unconfigured queues them.
+	SMS notify.SMSSender
 	// InternalSecret authenticates the website's server-to-server calls
 	// (Google sign-in). Empty disables those routes.
 	InternalSecret string
@@ -272,6 +274,15 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/check-ins/setup", s.need("checkins.manage|checkins.setup", s.getCheckinSetup))
 	mux.HandleFunc("PUT /api/admin/check-ins/setup", s.need("checkins.setup", s.saveCheckinSetup))
 	mux.HandleFunc("POST /api/admin/check-ins/{id}", s.need("checkins.manage", s.updateCheckin))
+
+	// Email and SMS to students
+	mux.HandleFunc("GET /api/admin/message-templates", s.need("messages.send|messages.templates", s.listTemplates))
+	mux.HandleFunc("POST /api/admin/message-templates", s.need("messages.templates", s.saveTemplate))
+	mux.HandleFunc("PUT /api/admin/message-templates/{id}", s.need("messages.templates", s.saveTemplate))
+	mux.HandleFunc("GET /api/admin/messages", s.need("messages.send", s.listMessages))
+	mux.HandleFunc("POST /api/admin/messages/preview", s.need("messages.send", s.previewMessage))
+	mux.HandleFunc("POST /api/admin/messages/{id}/{action}", s.need("messages.send", s.messageAction))
+	mux.HandleFunc("POST /api/admin/enquiries/{id}/messages", s.need("messages.send", s.sendEnquiryMessage))
 	// Tasks
 	mux.HandleFunc("GET /api/admin/tasks", s.need("tasks.use|tasks.all", s.listTasks))
 	mux.HandleFunc("POST /api/admin/tasks", s.need("tasks.use|tasks.all", s.createTask))

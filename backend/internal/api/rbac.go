@@ -35,6 +35,8 @@ var Permissions = []Permission{
 	{"tasks.all", "Tasks: whole team", "See and reassign everyone's tasks, and the team overview.", "Enquiries"},
 	{"checkins.manage", "Office check-in", "See the reception queue, add walk-ins, call visitors in and close visits.", "Enquiries"},
 	{"checkins.setup", "Office check-in: set up", "Turn QR check-in on or off, print the poster and replace its code.", "Enquiries"},
+	{"messages.send", "Email and SMS", "Email or text a student from their record, using templates.", "Enquiries"},
+	{"messages.templates", "Message templates", "Write and change the shared email and SMS templates.", "Enquiries"},
 	{"departures.manage", "Pre-departure", "Departures board, travel details, briefings and ticking tasks for students.", "Enquiries"},
 	{"quotations.manage", "Quotations", "Build cost estimates for leads and share them by link.", "Enquiries"},
 	{"subscribers.manage", "Subscribers", "Newsletter subscribers: list, export and delete.", "Enquiries"},
