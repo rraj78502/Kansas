@@ -530,7 +530,7 @@ func (p *Postgres) ReviseQuotation(ctx context.Context, id, by int64) (Quotation
 		err = tx.QueryRow(ctx, `INSERT INTO quotations (person_key, interest_id, enquiry_id, template_id, title, university, intake, intro, terms,
 				token, revision, revision_of, valid_until, created_by)
 			SELECT person_key, interest_id, enquiry_id, template_id, title, university, intake, intro, terms,
-				token, (SELECT max(revision) FROM quotations WHERE token = $1) + 1, id, NULL, NULLIF($3, 0)
+				token, (SELECT max(revision) FROM quotations WHERE token = $1) + 1, id, `+nepalToday+` + 30, NULLIF($3, 0)
 			FROM quotations WHERE id = $2 RETURNING id`, token, id, by).Scan(&newID)
 		if err != nil {
 			return Quotation{}, err
@@ -754,7 +754,7 @@ func (p *Postgres) RespondQuotation(ctx context.Context, id int64, response, not
 				return err
 			}
 			if err := logEvents(ctx, tx, "lead_interest_events", "interest_id", *interestID, 0,
-				[][3]string{{"next_follow_up", deref(oldFollow), today}}); err != nil {
+				[][3]string{{"follow-up", deref(oldFollow), today}}); err != nil {
 				return err
 			}
 		} else if !errors.Is(err, pgx.ErrNoRows) {

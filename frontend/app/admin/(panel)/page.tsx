@@ -17,6 +17,7 @@ import {
   statuses,
   type Enquiry,
   type InterestStats,
+  type QuoteStats,
   type Paged,
   type Stats,
 } from "@/lib/admin";
@@ -60,6 +61,7 @@ function EnquiryDashboard() {
   const [recent, setRecent] = useState<Enquiry[]>([]);
   const [error, setError] = useState("");
   const [follow, setFollow] = useState<InterestStats | null>(null);
+  const [quotes, setQuotes] = useState<QuoteStats | null>(null);
 
   useEffect(() => {
     Promise.all([adminApi<Stats>("/stats"), adminApi<Paged<Enquiry>>("/enquiries?pageSize=6")])
@@ -71,7 +73,11 @@ function EnquiryDashboard() {
     adminApi<InterestStats>("/interests/stats")
       .then(setFollow)
       .catch(() => {});
-  }, []);
+    if (can(user, "quotations.manage"))
+      adminApi<QuoteStats>("/quotations/stats")
+        .then(setQuotes)
+        .catch(() => {});
+  }, [user]);
 
   if (error) return <div className="alert alert-error">{error}</div>;
   if (!stats) return <div className="loading">Loading dashboard…</div>;
@@ -139,6 +145,32 @@ function EnquiryDashboard() {
             </Link>
             <span className="muted follow-team">
               Whole team: {formatNumber(follow.dueToday)} due today, {formatNumber(follow.overdue)} overdue
+            </span>
+          </div>
+        </section>
+      )}
+
+      {quotes && (
+        <section className="panel dash-follow" aria-labelledby="quotes-title">
+          <div className="panel-head">
+            <h2 id="quotes-title">Quotes</h2>
+            <Link href="/admin/quotations" className="link-btn">
+              All quotes
+            </Link>
+          </div>
+          <div className="follow-row">
+            <Link href="/admin/quotations?view=replies" className={quotes.replies ? "follow-item follow-hot" : "follow-item"}>
+              <strong>{formatNumber(quotes.replies)}</strong> replies waiting
+              {quotes.myReplies > 0 && <span className="sub"> ({formatNumber(quotes.myReplies)} yours)</span>}
+            </Link>
+            <Link href="/admin/quotations?view=expiring" className={quotes.expiring ? "follow-item follow-late" : "follow-item"}>
+              <strong>{formatNumber(quotes.expiring)}</strong> expiring this week
+            </Link>
+            <Link href="/admin/quotations?view=drafts" className="follow-item">
+              <strong>{formatNumber(quotes.drafts)}</strong> of your drafts
+            </Link>
+            <span className="muted follow-team">
+              Last 30 days: {formatNumber(quotes.sent30)} sent, {formatNumber(quotes.accepted30)} accepted
             </span>
           </div>
         </section>

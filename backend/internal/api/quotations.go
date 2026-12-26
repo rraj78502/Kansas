@@ -176,7 +176,32 @@ func (s *Server) listQuoteTemplates(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, "list quote templates", err)
 		return
 	}
+	services, err := s.store.ListServices(r.Context(), false)
+	if err != nil {
+		s.serverError(w, "list services", err)
+		return
+	}
+	for n := range items {
+		linkServices(items[n].Items, services)
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": items})
+}
+
+// linkServices turns the service names in seeded template lines into ids, so
+// editing a template keeps the link to the service (and its price).
+func linkServices(items []store.QuoteItem, services []store.Service) {
+	for n, it := range items {
+		if it.ServiceID == nil && it.ServiceName != "" {
+			for _, sv := range services {
+				if strings.EqualFold(sv.Name, it.ServiceName) {
+					id := sv.ID
+					items[n].ServiceID = &id
+					break
+				}
+			}
+		}
+		items[n].ServiceName = ""
+	}
 }
 
 func (s *Server) saveQuoteTemplate(w http.ResponseWriter, r *http.Request) {
@@ -389,9 +414,9 @@ func (s *Server) createQuotation(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, "list services", err)
 		return
 	}
-	byName, byID := map[string]store.Service{}, map[int64]store.Service{}
+	byID := map[int64]store.Service{}
 	for _, sv := range services {
-		byName[strings.ToLower(sv.Name)], byID[sv.ID] = sv, sv
+		byID[sv.ID] = sv
 	}
 	if req.TemplateID > 0 {
 		t, err := s.store.GetQuoteTemplate(ctx, req.TemplateID)
@@ -404,15 +429,8 @@ func (s *Server) createQuotation(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		q.TemplateID, q.Intro, q.Terms = &t.ID, t.Intro, t.Terms
-		for _, it := range t.Items {
-			if it.ServiceID == nil && it.ServiceName != "" {
-				if sv, ok := byName[strings.ToLower(it.ServiceName)]; ok {
-					it.ServiceID = &sv.ID
-				}
-			}
-			it.ServiceName = ""
-			q.Items = append(q.Items, it)
-		}
+		linkServices(t.Items, services)
+		q.Items = append(q.Items, t.Items...)
 	} else if in != nil {
 		sid := in.ServiceID
 		q.Items = append(q.Items, store.QuoteItem{Kind: "kansas", Label: in.ServiceName + " service", Currency: "NPR", ServiceID: &sid})
@@ -433,7 +451,7 @@ func (s *Server) createQuotation(w http.ResponseWriter, r *http.Request) {
 	}
 	q.Title = "Option " + string(rune('A'+min(len(existing), 25)))
 	if in != nil {
-		q.Title += ": " + strings.Join(nonEmpty(in.ServiceName, in.Country, in.StudyLevel, in.University), " · ")
+		q.Title += ": " + strings.Join(nonEmpty(in.ServiceName, in.Country, in.StudyLevel), " · ") // the university shows under the title
 	}
 	q.Title = trimTo(q.Title, 120)
 	valid := time.Now().In(nepal).AddDate(0, 0, quoteValidDays).Format("2006-01-02")
@@ -804,7 +822,7 @@ func (s *Server) quotePage(r *http.Request, q store.Quotation, preview bool) (ma
 	}
 	contact := map[string]string{}
 	if st, _, err := s.store.GetSettings(ctx); err == nil {
-		contact["whatsapp"], contact["phone"] = st.Social.WhatsApp, st.Company.Phone
+		contact["whatsapp"], contact["whatsappLink"], contact["phone"] = st.WhatsApp.Number, st.Social.WhatsApp, st.Company.Phone
 	}
 	return map[string]any{"quote": main, "others": others, "firstName": name,
 		"counsellor": firstName(cmpOr(q.SentByName, q.CreatedByName)), "contact": contact, "preview": preview}, nil

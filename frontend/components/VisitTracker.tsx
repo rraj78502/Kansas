@@ -32,7 +32,8 @@ export default function VisitTracker() {
     const track = () => {
       if (doNotTrack() || getConsent() !== "accepted" || last.current === pathname) return;
       last.current = pathname;
-      send(pathname);
+      // Quote links are private: count the visit without the token.
+      send(pathname.startsWith("/q/") ? "/q/(quote)" : pathname);
     };
     track();
     window.addEventListener(CONSENT_EVENT, track);

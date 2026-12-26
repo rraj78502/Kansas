@@ -241,6 +241,9 @@ func TestQuotations(t *testing.T) {
 		t.Fatalf("revise: %d %v", code, out)
 	}
 	rid := strconv.Itoa(int(out["quotation"].(map[string]any)["id"].(float64)))
+	if rq, _ := st.GetQuotation(ctx, mustID(t, rid)); rq.ValidUntil == nil || *rq.ValidUntil <= nepalToday() {
+		t.Fatalf("revision valid until: %v", rq.ValidUntil)
+	}
 	_, out = pub.call("GET", "/api/quotes/"+token, "")
 	if out["quote"].(map[string]any)["title"] != "Option A: Leeds" {
 		t.Fatalf("link shows draft: %v", out["quote"])

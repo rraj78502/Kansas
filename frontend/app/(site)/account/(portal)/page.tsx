@@ -7,6 +7,7 @@ import { useAccount } from "@/components/account/AccountProvider";
 import { type Academics, completeness } from "@/lib/academics";
 import { checklists } from "@/lib/checklists";
 import { formatDay, scoreBand, studentApi, type InterviewKind, type PracticeSession } from "@/lib/student";
+import { longDay, npr, type PublicQuote } from "@/lib/quotes";
 
 type Enquiry = { id: number; source: string; country: string; course: string; visaType: string; message: string; status: string; createdAt: string };
 type Plan = { service: string; country: string; studyLevel: string; course: string; university: string; intake: string | null; status: string };
@@ -31,6 +32,7 @@ export default function AccountHome() {
   const [done, setDone] = useState<Record<string, string[]>>({});
   const [academics, setAcademics] = useState<Academics | null>(null);
   const [plans, setPlans] = useState<Plans | null>(null);
+  const [quotes, setQuotes] = useState<PublicQuote[]>([]);
 
   useEffect(() => {
     studentApi<{ items: Enquiry[] }>("/enquiries").then((d) => setEnquiries(d.items)).catch(() => setEnquiries([]));
@@ -39,6 +41,7 @@ export default function AccountHome() {
     studentApi<{ done: Record<string, string[]> }>("/checklist").then((d) => setDone(d.done)).catch(() => {});
     studentApi<{ academics: Academics }>("/academics").then((d) => setAcademics(d.academics)).catch(() => {});
     studentApi<Plans>("/plans").then(setPlans).catch(() => {});
+    studentApi<{ items: PublicQuote[] }>("/quotes").then((d) => setQuotes(d.items)).catch(() => {});
   }, []);
 
   const scored = (sessions ?? []).filter((s) => s.status === "scored");
@@ -143,6 +146,33 @@ export default function AccountHome() {
                   <span>{[p.studyLevel, p.course, p.university, p.intake && `${monthName(p.intake)} intake`].filter(Boolean).join(" · ") || "Details to be discussed"}</span>
                 </div>
                 <span className="status-pill status-new">{p.status}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {quotes.length > 0 && (
+        <div className="account-card">
+          <h2>
+            <Icon name="wallet" size={18} /> Your quotes
+          </h2>
+          <p className="muted-text">Cost estimates from your counsellor. Open one to see the details, compare options or reply.</p>
+          <ul className="enquiry-list">
+            {quotes.map((q) => (
+              <li key={q.token}>
+                <div>
+                  <a href={`/q/${q.token}`}>
+                    <strong>{q.title}</strong>
+                  </a>
+                  <span>
+                    {q.totalNpr != null && `About ${npr(q.totalNpr)}`}
+                    {q.validUntil && ` · valid until ${longDay(q.validUntil)}`}
+                  </span>
+                </div>
+                <span className={`status-pill ${q.status === "accepted" ? "status-converted" : "status-new"}`}>
+                  {q.status === "accepted" ? "You chose this" : q.status === "declined" ? "Not for you" : "Open"}
+                </span>
               </li>
             ))}
           </ul>

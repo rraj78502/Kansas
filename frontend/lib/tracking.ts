@@ -29,7 +29,7 @@ function fromUrl(): Tracking {
     utmMedium: q.get("utm_medium") ?? "",
     utmCampaign: q.get("utm_campaign") ?? "",
     referrer,
-    landing: window.location.pathname,
+    landing: window.location.pathname.startsWith("/q/") ? "/q/(quote)" : window.location.pathname,
     channel: q.get("ch") ?? "",
   };
 }
