@@ -279,6 +279,31 @@ type Store interface {
 	MarkVisaReminded(ctx context.Context, r VisaReminder) error
 	VisaDigests(ctx context.Context) ([]VisaDigest, error)
 	RefusalRecipients(ctx context.Context, appID int64) ([]string, error)
+
+	// Partners and invoicing
+	ListPartners(ctx context.Context, q string, all bool) ([]Partner, error)
+	GetPartner(ctx context.Context, id int64) (Partner, error)
+	SavePartner(ctx context.Context, pt *Partner) error
+	SavePartnerCommission(ctx context.Context, c *PartnerCommission) error
+	DeletePartnerCommission(ctx context.Context, partnerID, id int64) error
+	ApplicationMoney(ctx context.Context, appID int64) (AppMoney, error)
+	UpdateApplicationMoney(ctx context.Context, appID int64, u AppMoneyUpdate, by int64) error
+	AddInvoiceSchedule(ctx context.Context, s *InvoiceSchedule, by int64) error
+	DeleteInvoiceSchedule(ctx context.Context, appID, id int64) error
+	InvoicesDue(ctx context.Context) ([]DueItem, error)
+	ListInvoices(ctx context.Context, f InvoiceFilter) ([]Invoice, int, error)
+	GetInvoice(ctx context.Context, id int64) (Invoice, error)
+	InvoiceEvents(ctx context.Context, id int64) ([]Event, error)
+	SaveDraftInvoice(ctx context.Context, inv *Invoice, scheduleIDs []int64, by int64) error
+	DeleteDraftInvoice(ctx context.Context, id int64) error
+	IssueInvoice(ctx context.Context, id int64, prefix, issueDate, dueDate string, by int64) (string, error)
+	AddInvoicePayment(ctx context.Context, invoiceID int64, pay *InvoicePayment, by int64) error
+	DeleteInvoicePayment(ctx context.Context, invoiceID, paymentID, by int64) error
+	VoidInvoice(ctx context.Context, id int64, reason string, by int64) error
+	MarkInvoiceEmailed(ctx context.Context, id, by int64, to string) error
+	InvoiceStats(ctx context.Context) (InvoiceStats, error)
+	PersonKeyForEnquiry(ctx context.Context, enquiryID int64) (string, string, error)
+	PersonEmail(ctx context.Context, key string) (string, error)
 	DocCounts(ctx context.Context, ids []int64) (map[int64]DocCount, error)
 	DocumentsToReview(ctx context.Context, owner int64) (int, error)
 	DueDocumentReminders(ctx context.Context, every time.Duration) ([]DocumentReminder, error)

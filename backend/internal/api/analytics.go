@@ -358,6 +358,7 @@ func (s *Server) purgeVisits(ctx context.Context) {
 	}
 	s.documentReminders(ctx, now)
 	s.visaReminders(ctx, now)
+	s.invoiceDigest(ctx, now)
 	if n, err := s.store.ExpireQuotations(ctx); err != nil {
 		s.log.Error("expire quotations", "err", err)
 	} else if n > 0 {

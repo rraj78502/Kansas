@@ -1074,3 +1074,110 @@ export const appointmentKinds: { value: VisaAppointment["kind"]; label: string }
 ];
 export const appointmentKindLabel = (k: string) => appointmentKinds.find((x) => x.value === k)?.label ?? k;
 export const appointmentStatuses: VisaAppointment["status"][] = ["booked", "attended", "missed", "rescheduled", "cancelled"];
+
+// ---------- Partners and invoicing ----------
+
+export type CurrencyAmount = { currency: string; amount: number };
+export type PartnerContact = { id?: number; name: string; role: string; email: string; phone: string; isBilling: boolean };
+export type PartnerCommission = {
+  id: number;
+  partnerId: number;
+  serviceId: number | null;
+  serviceName: string;
+  label: string;
+  basis: "gross" | "net";
+  kind: "percent" | "fixed";
+  rate: number;
+  currency: string;
+  triggerStage: string;
+  notes: string;
+  active: boolean;
+};
+export type Partner = {
+  id: number;
+  name: string;
+  kind: string;
+  country: string;
+  city: string;
+  website: string;
+  agreementStart: string | null;
+  agreementEnd: string | null;
+  billingAddress: string;
+  notes: string;
+  active: boolean;
+  applications: number;
+  outstanding: CurrencyAmount[] | null;
+  contacts?: PartnerContact[];
+  commissions?: PartnerCommission[] | null;
+};
+export type InvoiceItem = { description: string; quantity: number; unitAmount: number; amount?: number };
+export type InvoicePayment = { id: number; amount: number; paidOn: string; method: string; reference: string; by: string; createdAt: string };
+export type Invoice = {
+  id: number;
+  number: string | null;
+  kind: "commission" | "client";
+  partnerId: number | null;
+  partnerName: string;
+  personName: string;
+  enquiryId: number | null;
+  applicationId: number | null;
+  commissionId: number | null;
+  billTo: string;
+  status: "draft" | "issued" | "part_paid" | "paid" | "void";
+  currency: string;
+  issueDate: string | null;
+  dueDate: string | null;
+  taxLabel: string;
+  taxPercent: number;
+  subtotal: number;
+  discount: number;
+  tax: number;
+  total: number;
+  paid: number;
+  notes: string;
+  internalNote: string;
+  voidReason: string;
+  emailedAt: string | null;
+  createdBy: string;
+  createdAt: string;
+  overdue: boolean;
+  items?: InvoiceItem[];
+  payments?: InvoicePayment[];
+  scheduleIds?: number[];
+};
+export type InvoiceSchedule = {
+  id: number;
+  applicationId: number;
+  description: string;
+  amount: number;
+  currency: string;
+  dueStage: string;
+  dueOn: string | null;
+  invoiceId: number | null;
+  invoiceNumber: string;
+};
+export type DueItem = {
+  kind: "commission" | "schedule";
+  applicationId: number;
+  personName: string;
+  partnerId: number | null;
+  partnerName: string;
+  commissionId: number | null;
+  scheduleId: number | null;
+  description: string;
+  amount: number | null;
+  currency: string;
+  stage: string;
+  since: string;
+};
+export type InvoicingSettings = { prefix: string; taxNumber: string; bankDetails: string; footer: string; dueDays: number };
+export const invoiceStatusLabels: Record<Invoice["status"], string> = { draft: "Draft", issued: "Issued", part_paid: "Part paid", paid: "Paid", void: "Void" };
+export const partnerKindLabels: Record<string, string> = { university: "University", college: "College", school: "School", aggregator: "Aggregator", other: "Other" };
+export function formatMoney(currency: string, n: number) {
+  try {
+    return new Intl.NumberFormat("en-GB", { style: "currency", currency, currencyDisplay: "code", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+  } catch {
+    return `${currency} ${n.toFixed(2)}`;
+  }
+}
+export const amounts = (list: CurrencyAmount[] | null | undefined) => (list?.length ? list.map((x) => formatMoney(x.currency, x.amount)).join(" · ") : "—");
