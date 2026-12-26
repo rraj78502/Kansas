@@ -33,6 +33,8 @@ var Permissions = []Permission{
 	{"invoices.manage", "Invoices", "Create, issue and void invoices, and record payments.", "Enquiries"},
 	{"tasks.use", "Tasks", "Keep a task list, give tasks to colleagues and see tasks about students.", "Enquiries"},
 	{"tasks.all", "Tasks: whole team", "See and reassign everyone's tasks, and the team overview.", "Enquiries"},
+	{"checkins.manage", "Office check-in", "See the reception queue, add walk-ins, call visitors in and close visits.", "Enquiries"},
+	{"checkins.setup", "Office check-in: set up", "Turn QR check-in on or off, print the poster and replace its code.", "Enquiries"},
 	{"departures.manage", "Pre-departure", "Departures board, travel details, briefings and ticking tasks for students.", "Enquiries"},
 	{"quotations.manage", "Quotations", "Build cost estimates for leads and share them by link.", "Enquiries"},
 	{"subscribers.manage", "Subscribers", "Newsletter subscribers: list, export and delete.", "Enquiries"},

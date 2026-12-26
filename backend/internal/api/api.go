@@ -75,6 +75,7 @@ type Server struct {
 	// replies to one quote link, keyed by token
 	quoteReplyLimiter *limiter
 	docUploadLimiter  *limiter
+	checkinLimiter    *limiter
 	ieltsDrafts       sync.Map // admin AI draft jobs, by id
 	mailer            notify.Mailer
 	analytics         *analytics
@@ -103,8 +104,10 @@ func New(s store.Store, cfg Config, log *slog.Logger) *Server {
 		quoteLimiter:      newLimiter(60, time.Minute),
 		quoteReplyLimiter: newLimiter(5, time.Hour),
 		docUploadLimiter:  newLimiter(30, time.Hour),
-		analytics:         &analytics{online: map[string]onlineVisitor{}},
-		mailer:            cfg.Mailer,
+		// The office wifi is one address for every visitor, so allow a busy morning.
+		checkinLimiter: newLimiter(60, 10*time.Minute),
+		analytics:      &analytics{online: map[string]onlineVisitor{}},
+		mailer:         cfg.Mailer,
 	}
 }
 
@@ -121,6 +124,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/quotes/{token}/respond", s.sameOrigin(s.rateLimited(s.formLimiter, s.respondQuote)))
 	mux.HandleFunc("POST /api/visa-check", s.rateLimited(s.formLimiter, s.visaCheck))
 	mux.HandleFunc("POST /api/newsletter", s.rateLimited(s.formLimiter, s.subscribe))
+	mux.HandleFunc("GET /api/check-in/{key}", s.rateLimited(s.checkinLimiter, s.publicCheckinForm))
+	mux.HandleFunc("POST /api/check-in/{key}", s.sameOrigin(s.rateLimited(s.checkinLimiter, s.publicCheckin)))
+	mux.HandleFunc("GET /api/check-in/status/{token}", s.rateLimited(s.quoteLimiter, s.publicVisitStatus))
 	mux.HandleFunc("GET /api/content", s.publicContent)
 	mux.HandleFunc("GET /api/pages/{slug}", s.publicPage)
 	mux.HandleFunc("GET /api/uploads/{name}", s.serveUpload)
@@ -259,6 +265,13 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/visa/week", s.need("visas.view|visas.manage", s.visaWeek))
 	mux.HandleFunc("GET /api/admin/visa-waits", s.need("visas.manage|settings.manage", s.listVisaWaits))
 	mux.HandleFunc("PUT /api/admin/visa-waits", s.need("settings.manage", s.saveVisaWaits))
+	// Office check-in
+	mux.HandleFunc("GET /api/admin/check-ins", s.need("checkins.manage", s.listCheckins))
+	mux.HandleFunc("POST /api/admin/check-ins", s.need("checkins.manage", s.deskCheckin))
+	mux.HandleFunc("GET /api/admin/check-ins/stats", s.need("checkins.manage", s.checkinStats))
+	mux.HandleFunc("GET /api/admin/check-ins/setup", s.need("checkins.manage|checkins.setup", s.getCheckinSetup))
+	mux.HandleFunc("PUT /api/admin/check-ins/setup", s.need("checkins.setup", s.saveCheckinSetup))
+	mux.HandleFunc("POST /api/admin/check-ins/{id}", s.need("checkins.manage", s.updateCheckin))
 	// Tasks
 	mux.HandleFunc("GET /api/admin/tasks", s.need("tasks.use|tasks.all", s.listTasks))
 	mux.HandleFunc("POST /api/admin/tasks", s.need("tasks.use|tasks.all", s.createTask))

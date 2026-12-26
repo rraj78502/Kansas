@@ -31,7 +31,7 @@ func enquiryFilter(r *http.Request) store.EnquiryFilter {
 	if slices.Contains(store.EnquiryStatuses, q.Get("status")) {
 		f.Status = q.Get("status")
 	}
-	if src := q.Get("source"); src == "contact" || src == "visa" || src == "visa-check" || src == "popup" || src == "form" {
+	if src := q.Get("source"); src == "contact" || src == "visa" || src == "visa-check" || src == "popup" || src == "form" || src == "walk-in" {
 		f.Source = src
 	}
 	if id, err := strconv.ParseInt(q.Get("form"), 10, 64); err == nil && id > 0 {
