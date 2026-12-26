@@ -68,9 +68,12 @@ type Server struct {
 	chatLimiter  *limiter
 	trackLimiter *limiter
 	ieltsLimiter *limiter
-	ieltsDrafts  sync.Map // admin AI draft jobs, by id
-	mailer       notify.Mailer
-	analytics    *analytics
+	quoteLimiter *limiter // shared quote links, per IP
+	// replies to one quote link, keyed by token
+	quoteReplyLimiter *limiter
+	ieltsDrafts       sync.Map // admin AI draft jobs, by id
+	mailer            notify.Mailer
+	analytics         *analytics
 }
 
 func New(s store.Store, cfg Config, log *slog.Logger) *Server {
@@ -84,17 +87,19 @@ func New(s store.Store, cfg Config, log *slog.Logger) *Server {
 		cfg.SessionTTL = 7 * 24 * time.Hour
 	}
 	return &Server{
-		store:        s,
-		cfg:          cfg,
-		log:          log,
-		formLimiter:  newLimiter(cfg.RateLimit, cfg.RateWindow),
-		loginLimiter: newLimiter(10, 15*time.Minute),
-		pushLimiter:  newLimiter(20, 10*time.Minute),
-		chatLimiter:  newLimiter(20, 5*time.Minute),
-		trackLimiter: newLimiter(60, time.Minute),
-		ieltsLimiter: newLimiter(60, time.Minute),
-		analytics:    &analytics{online: map[string]onlineVisitor{}},
-		mailer:       cfg.Mailer,
+		store:             s,
+		cfg:               cfg,
+		log:               log,
+		formLimiter:       newLimiter(cfg.RateLimit, cfg.RateWindow),
+		loginLimiter:      newLimiter(10, 15*time.Minute),
+		pushLimiter:       newLimiter(20, 10*time.Minute),
+		chatLimiter:       newLimiter(20, 5*time.Minute),
+		trackLimiter:      newLimiter(60, time.Minute),
+		ieltsLimiter:      newLimiter(60, time.Minute),
+		quoteLimiter:      newLimiter(60, time.Minute),
+		quoteReplyLimiter: newLimiter(5, time.Hour),
+		analytics:         &analytics{online: map[string]onlineVisitor{}},
+		mailer:            cfg.Mailer,
 	}
 }
 
@@ -107,6 +112,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/enquiries", s.rateLimited(s.formLimiter, s.createEnquiry))
 	mux.HandleFunc("GET /api/forms/{slug}", s.publicGetForm)
 	mux.HandleFunc("POST /api/forms/{slug}/submit", s.rateLimited(s.formLimiter, s.submitForm))
+	mux.HandleFunc("GET /api/quotes/{token}", s.rateLimited(s.quoteLimiter, s.publicQuote))
+	mux.HandleFunc("POST /api/quotes/{token}/respond", s.sameOrigin(s.rateLimited(s.formLimiter, s.respondQuote)))
 	mux.HandleFunc("POST /api/visa-check", s.rateLimited(s.formLimiter, s.visaCheck))
 	mux.HandleFunc("POST /api/newsletter", s.rateLimited(s.formLimiter, s.subscribe))
 	mux.HandleFunc("GET /api/content", s.publicContent)
@@ -140,6 +147,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/student/logout", s.sameOrigin(s.studentLogout))
 	mux.HandleFunc("GET /api/student/enquiries", s.requireStudent(s.studentEnquiries))
 	mux.HandleFunc("GET /api/student/plans", s.requireStudent(s.studentPlans))
+	mux.HandleFunc("GET /api/student/quotes", s.requireStudent(s.studentQuotes))
 	mux.HandleFunc("GET /api/student/checklist", s.requireStudent(s.studentChecklist))
 	mux.HandleFunc("PUT /api/student/checklist", s.requireStudent(s.setStudentChecklist))
 	mux.HandleFunc("GET /api/student/practice/options", s.requireStudent(s.practiceOptions))
@@ -193,6 +201,24 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/applications", s.need("applications.manage", s.listApplications))
 	mux.HandleFunc("GET /api/admin/applications/{id}", s.need("applications.manage", s.getApplication))
 	mux.HandleFunc("PATCH /api/admin/applications/{id}", s.need("applications.manage", s.updateApplication))
+	mux.HandleFunc("GET /api/admin/exchange-rates", s.need("quotations.manage|settings.manage", s.listRates))
+	mux.HandleFunc("PUT /api/admin/exchange-rates", s.need("settings.manage", s.saveRates))
+	mux.HandleFunc("GET /api/admin/quote-templates", s.need("quotations.manage|settings.manage", s.listQuoteTemplates))
+	mux.HandleFunc("POST /api/admin/quote-templates", s.need("settings.manage", s.saveQuoteTemplate))
+	mux.HandleFunc("PUT /api/admin/quote-templates/{id}", s.need("settings.manage", s.saveQuoteTemplate))
+	mux.HandleFunc("DELETE /api/admin/quote-templates/{id}", s.need("settings.manage", s.deleteQuoteTemplate))
+	mux.HandleFunc("GET /api/admin/quotations", s.need("quotations.manage", s.listQuotations))
+	mux.HandleFunc("GET /api/admin/quotations/export", s.need("quotations.manage", s.exportQuotations))
+	mux.HandleFunc("GET /api/admin/quotations/stats", s.need("quotations.manage", s.quoteStats))
+	mux.HandleFunc("POST /api/admin/quotations", s.need("quotations.manage", s.createQuotation))
+	mux.HandleFunc("GET /api/admin/quotations/{id}", s.need("quotations.manage", s.getQuotation))
+	mux.HandleFunc("GET /api/admin/quotations/{id}/preview", s.need("quotations.manage", s.previewQuotation))
+	mux.HandleFunc("PUT /api/admin/quotations/{id}", s.need("quotations.manage", s.updateQuotation))
+	mux.HandleFunc("DELETE /api/admin/quotations/{id}", s.need("quotations.manage", s.deleteQuotation))
+	mux.HandleFunc("POST /api/admin/quotations/{id}/send", s.need("quotations.manage", s.sendQuotation))
+	mux.HandleFunc("POST /api/admin/quotations/{id}/revise", s.need("quotations.manage", s.reviseQuotation))
+	mux.HandleFunc("POST /api/admin/quotations/{id}/revoke", s.need("quotations.manage", s.revokeQuotation))
+	mux.HandleFunc("POST /api/admin/quotations/{id}/handled", s.need("quotations.manage", s.handledQuotation))
 	mux.HandleFunc("GET /api/admin/subscribers", s.need("subscribers.manage", s.listSubscribers))
 	mux.HandleFunc("GET /api/admin/subscribers/export", s.need("subscribers.manage", s.exportSubscribers))
 	mux.HandleFunc("DELETE /api/admin/subscribers/{id}", s.need("subscribers.manage", s.deleteSubscriber))
