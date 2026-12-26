@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import StatusBadge from "@/components/admin/StatusBadge";
 import InterestsPanel from "@/components/admin/interests/InterestsPanel";
+import { TasksPanel } from "@/components/admin/tasks/Tasks";
 import { useAdmin } from "@/components/admin/AdminShell";
 import Icon from "@/components/Icon";
 import { AdminApiError, adminApi, can, formatDateTime, sourceLabel, statuses, type Enquiry } from "@/lib/admin";
@@ -98,6 +99,7 @@ export default function EnquiryDetailPage() {
       </div>
 
       <InterestsPanel enquiryId={enquiry.id} onConverted={loadEnquiry} />
+      {can(user, "tasks.use|tasks.all") && <TasksPanel enquiryId={enquiry.id} />}
 
       <div className="detail-grid">
         <section className="panel">

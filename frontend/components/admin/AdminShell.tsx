@@ -7,7 +7,7 @@ import Icon, { type IconName } from "@/components/Icon";
 import ChangePasswordForm from "@/components/admin/ChangePasswordForm";
 import { adminApi, can, type AdminUser, type Stats } from "@/lib/admin";
 
-type Ctx = { user: AdminUser; newCount: number | null; refreshCounts: () => void };
+type Ctx = { user: AdminUser; newCount: number | null; refreshCounts: () => void; refreshTasks: () => void };
 const AdminContext = createContext<Ctx | null>(null);
 
 export function useAdmin() {
@@ -17,12 +17,13 @@ export function useAdmin() {
 }
 
 /** perm is the permission a link needs ("" = everyone, "a|b" = either). */
-export type NavLink = { href: string; label: string; icon: IconName; badge?: boolean; perm: string };
+export type NavLink = { href: string; label: string; icon: IconName; badge?: boolean; taskBadge?: boolean; perm: string };
 export const groups: { title?: string; links: NavLink[] }[] = [
   {
     links: [
       { href: "/admin", label: "Dashboard", icon: "dashboard", perm: "" },
       { href: "/admin/enquiries", label: "Enquiries", icon: "inbox", badge: true, perm: "enquiries.manage" },
+      { href: "/admin/tasks", label: "Tasks", icon: "check", taskBadge: true, perm: "tasks.use|tasks.all" },
       { href: "/admin/interests", label: "Interests", icon: "star", perm: "enquiries.manage" },
       { href: "/admin/applications", label: "Applications", icon: "briefcase", perm: "applications.manage" },
       { href: "/admin/visa", label: "Visa", icon: "badge", perm: "visas.view|visas.manage" },
@@ -93,9 +94,15 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const [newCount, setNewCount] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const [taskCount, setTaskCount] = useState(0);
   const refreshCounts = useCallback(() => {
     adminApi<Stats>("/stats")
       .then((s) => setNewCount(s.newEnquiries))
+      .catch(() => {});
+  }, []);
+  const refreshTasks = useCallback(() => {
+    adminApi<{ counts: { overdue: number; today: number } }>("/tasks/summary")
+      .then((s) => setTaskCount(s.counts.overdue + s.counts.today))
       .catch(() => {});
   }, []);
 
@@ -104,9 +111,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       .then((r) => {
         setUser(r.user);
         if (!r.user.mustChangePassword && can(r.user, "enquiries.manage")) refreshCounts();
+        if (!r.user.mustChangePassword && can(r.user, "tasks.use|tasks.all")) refreshTasks();
       })
       .catch(() => {}); // 401 redirects to the login page
-  }, [refreshCounts]);
+  }, [refreshCounts, refreshTasks]);
   useEffect(loadMe, [loadMe]);
 
   useEffect(() => setMenuOpen(false), [pathname]);
@@ -144,7 +152,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
 
   return (
-    <AdminContext.Provider value={{ user, newCount, refreshCounts }}>
+    <AdminContext.Provider value={{ user, newCount, refreshCounts, refreshTasks }}>
       <div className="admin-shell">
         <aside className={`admin-side${menuOpen ? " open" : ""}`}>
           <Link href="/admin" className="brand">
@@ -168,6 +176,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                     {l.badge && newCount ? (
                       <span className="count" aria-label={`${newCount} new`}>
                         {newCount}
+                      </span>
+                    ) : null}
+                    {l.taskBadge && taskCount ? (
+                      <span className="count" aria-label={`${taskCount} due today or overdue`}>
+                        {taskCount}
                       </span>
                     ) : null}
                   </Link>

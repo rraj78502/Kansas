@@ -304,6 +304,21 @@ type Store interface {
 	InvoiceStats(ctx context.Context) (InvoiceStats, error)
 	PersonKeyForEnquiry(ctx context.Context, enquiryID int64) (string, string, error)
 	PersonEmail(ctx context.Context, key string) (string, error)
+
+	// Tasks
+	ListTasks(ctx context.Context, f TaskFilter) ([]Task, int, error)
+	MyTaskCounts(ctx context.Context, userID int64) (TaskCounts, error)
+	TeamTaskLoad(ctx context.Context) ([]TeamLoad, error)
+	GetTask(ctx context.Context, id int64) (Task, error)
+	TaskEvents(ctx context.Context, id int64) ([]Event, error)
+	CreateTask(ctx context.Context, t *Task, link TaskLink, by int64) error
+	UpdateTask(ctx context.Context, id int64, u TaskUpdate, by int64) (Task, Task, error)
+	SetTaskStatus(ctx context.Context, id int64, status string, by int64, today string) (*int64, error)
+	AddTaskComment(ctx context.Context, taskID int64, body string, by int64) error
+	DeleteTaskComment(ctx context.Context, taskID, commentID, by int64, anyAuthor bool) error
+	FollowUpsDue(ctx context.Context, ownerID int64, days int) ([]FollowUp, error)
+	TaskDigests(ctx context.Context) ([]TaskDigest, error)
+	StaffEmail(ctx context.Context, id int64) (string, string, error)
 	DocCounts(ctx context.Context, ids []int64) (map[int64]DocCount, error)
 	DocumentsToReview(ctx context.Context, owner int64) (int, error)
 	DueDocumentReminders(ctx context.Context, every time.Duration) ([]DocumentReminder, error)

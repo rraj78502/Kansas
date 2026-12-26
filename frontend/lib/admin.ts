@@ -1181,3 +1181,41 @@ export function formatMoney(currency: string, n: number) {
   }
 }
 export const amounts = (list: CurrencyAmount[] | null | undefined) => (list?.length ? list.map((x) => formatMoney(x.currency, x.amount)).join(" · ") : "—");
+
+// ---------- Tasks ----------
+
+export type TaskComment = { id: number; body: string; author: string; authorId: number | null; createdAt: string };
+export type Task = {
+  id: number;
+  title: string;
+  details: string;
+  kind: "todo" | "call" | "email" | "meeting" | "document" | "payment";
+  priority: "low" | "normal" | "high";
+  status: "open" | "done" | "cancelled";
+  personName: string;
+  enquiryId: number | null;
+  applicationId: number | null;
+  application: string;
+  assigneeId: number | null;
+  assigneeName: string;
+  dueOn: string | null;
+  dueTime: string | null;
+  repeat: "" | "daily" | "weekly" | "monthly";
+  doneAt: string | null;
+  doneBy: string;
+  nextTaskId: number | null;
+  createdById: number | null;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+  overdue: boolean;
+  commentCount: number;
+  comments?: TaskComment[];
+};
+export type TaskStaff = { id: number; name: string; role: string };
+export type TaskCounts = { overdue: number; today: number; week: number; noDate: number };
+export type TeamLoad = { userId: number | null; name: string; open: number; overdue: number; today: number; done7: number };
+export type FollowUp = { interestId: number; enquiryId: number | null; personName: string; service: string; country: string; status: string; nextFollowUp: string; overdue: boolean };
+export type TaskSummary = { counts: TaskCounts; staff: TaskStaff[]; kinds: string[]; me: number; all: boolean; followUps?: FollowUp[]; team?: TeamLoad[] };
+export const taskKindLabels: Record<Task["kind"], string> = { todo: "To-do", call: "Call", email: "Email", meeting: "Meeting", document: "Document", payment: "Payment" };
+export const taskRepeatLabels: Record<Task["repeat"], string> = { "": "Doesn't repeat", daily: "Every day", weekly: "Every week", monthly: "Every month" };

@@ -259,6 +259,15 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/visa/week", s.need("visas.view|visas.manage", s.visaWeek))
 	mux.HandleFunc("GET /api/admin/visa-waits", s.need("visas.manage|settings.manage", s.listVisaWaits))
 	mux.HandleFunc("PUT /api/admin/visa-waits", s.need("settings.manage", s.saveVisaWaits))
+	// Tasks
+	mux.HandleFunc("GET /api/admin/tasks", s.need("tasks.use|tasks.all", s.listTasks))
+	mux.HandleFunc("POST /api/admin/tasks", s.need("tasks.use|tasks.all", s.createTask))
+	mux.HandleFunc("GET /api/admin/tasks/summary", s.need("tasks.use|tasks.all", s.taskSummary))
+	mux.HandleFunc("GET /api/admin/tasks/{id}", s.need("tasks.use|tasks.all", s.getTask))
+	mux.HandleFunc("PATCH /api/admin/tasks/{id}", s.need("tasks.use|tasks.all", s.updateTask))
+	mux.HandleFunc("POST /api/admin/tasks/{id}/status", s.need("tasks.use|tasks.all", s.setTaskStatus))
+	mux.HandleFunc("POST /api/admin/tasks/{id}/comments", s.need("tasks.use|tasks.all", s.addTaskComment))
+	mux.HandleFunc("DELETE /api/admin/tasks/{id}/comments/{cid}", s.need("tasks.use|tasks.all", s.deleteTaskComment))
 	// Partners and invoicing
 	mux.HandleFunc("GET /api/admin/partners", s.need("partners.view|partners.manage|invoices.manage", s.listPartners))
 	mux.HandleFunc("POST /api/admin/partners", s.need("partners.manage", s.savePartner))

@@ -7,6 +7,7 @@ import { useAdmin } from "@/components/admin/AdminShell";
 import DocumentsPanel from "@/components/admin/documents/DocumentsPanel";
 import VisaPanel from "@/components/admin/visa/VisaPanel";
 import MoneyPanel from "@/components/admin/invoicing/MoneyPanel";
+import { TasksPanel } from "@/components/admin/tasks/Tasks";
 import { HistoryList, useInterestLists } from "@/components/admin/interests/InterestsPanel";
 import Icon from "@/components/Icon";
 import {
@@ -266,6 +267,7 @@ export default function ApplicationPage() {
         />
       )}
 
+      {can(user, "tasks.use|tasks.all") && <TasksPanel applicationId={Number(id)} />}
       {can(user, "applications.manage") && <MoneyPanel applicationId={Number(id)} stage={data.application.stage} />}
 
       {blocked && (
