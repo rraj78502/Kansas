@@ -23,6 +23,7 @@ var Permissions = []Permission{
 	{"dashboard.view", "Analytics", "Visitor analytics and charts.", "Overview"},
 	{"enquiries.manage", "Enquiries", "Read, update, export and delete enquiries.", "Enquiries"},
 	{"applications.manage", "Applications", "Turn interests into applications and move them through their stages.", "Enquiries"},
+	{"quotations.manage", "Quotations", "Build cost estimates for leads and share them by link.", "Enquiries"},
 	{"subscribers.manage", "Subscribers", "Newsletter subscribers: list, export and delete.", "Enquiries"},
 	{"students.view", "View student accounts", "See student accounts, their profiles and practice history.", "Students"},
 	{"students.manage", "Manage student accounts", "Set a student's password or delete their account.", "Students"},

@@ -23,6 +23,7 @@ type Service struct {
 	Public      bool   `json:"public"`
 	Active      bool   `json:"active"`
 	Sort        int    `json:"sort"`
+	FeeNPR      *int64 `json:"feeNpr"` // Kansas's own price; nil = not priced yet
 }
 
 var (
@@ -179,7 +180,7 @@ func (p *Postgres) ListServices(ctx context.Context, onlyActive bool) ([]Service
 	if onlyActive {
 		where = "WHERE active"
 	}
-	rows, err := p.pool.Query(ctx, `SELECT id, name, category, description, public, active, sort FROM services `+where+` ORDER BY sort, name`)
+	rows, err := p.pool.Query(ctx, `SELECT id, name, category, description, public, active, sort, fee_npr FROM services `+where+` ORDER BY sort, name`)
 	if err != nil {
 		return nil, err
 	}
@@ -189,12 +190,12 @@ func (p *Postgres) ListServices(ctx context.Context, onlyActive bool) ([]Service
 func (p *Postgres) SaveService(ctx context.Context, s *Service) error {
 	var err error
 	if s.ID == 0 {
-		err = p.pool.QueryRow(ctx, `INSERT INTO services (name, category, description, public, active, sort)
-			VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`, s.Name, s.Category, s.Description, s.Public, s.Active, s.Sort).Scan(&s.ID)
+		err = p.pool.QueryRow(ctx, `INSERT INTO services (name, category, description, public, active, sort, fee_npr)
+			VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`, s.Name, s.Category, s.Description, s.Public, s.Active, s.Sort, s.FeeNPR).Scan(&s.ID)
 	} else {
 		var tag pgconn.CommandTag
 		tag, err = p.pool.Exec(ctx, `UPDATE services SET name = $2, category = $3, description = $4, public = $5, active = $6, sort = $7,
-			updated_at = now() WHERE id = $1`, s.ID, s.Name, s.Category, s.Description, s.Public, s.Active, s.Sort)
+			fee_npr = $8, updated_at = now() WHERE id = $1`, s.ID, s.Name, s.Category, s.Description, s.Public, s.Active, s.Sort, s.FeeNPR)
 		if err == nil && tag.RowsAffected() == 0 {
 			return ErrNotFound
 		}
@@ -746,7 +747,8 @@ func (p *Postgres) DeletePerson(ctx context.Context, key string) (int64, error) 
 		return 0, err
 	}
 	defer tx.Rollback(ctx) //nolint:errcheck
-	for _, q := range []string{`DELETE FROM applications WHERE person_key = $1`, `DELETE FROM lead_interests WHERE person_key = $1`} {
+	for _, q := range []string{`DELETE FROM quotations WHERE person_key = $1`, `DELETE FROM applications WHERE person_key = $1`,
+		`DELETE FROM lead_interests WHERE person_key = $1`} {
 		if _, err := tx.Exec(ctx, q, key); err != nil {
 			return 0, err
 		}

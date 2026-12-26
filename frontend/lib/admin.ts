@@ -625,7 +625,16 @@ export function assessFit(req: UniversityRequirement | null | undefined, level: 
 
 // ---------- Interested services ----------
 
-export type Service = { id: number; name: string; category: string; description: string; public: boolean; active: boolean; sort: number };
+export type Service = {
+  id: number;
+  name: string;
+  category: string;
+  description: string;
+  public: boolean;
+  active: boolean;
+  sort: number;
+  feeNpr: number | null; // Kansas's own price, used to fill quotes
+};
 export const serviceCategories: Record<string, string> = {
   visa: "Visa",
   admission: "Admission",
@@ -750,3 +759,126 @@ export const formatBudget = (n: number | null) =>
 /** The facts of an interest in one line: service · country · level · course · intake. */
 export const interestLine = (i: Pick<Interest, "serviceName" | "country" | "studyLevel" | "course" | "intake">) =>
   [i.serviceName, i.country, i.studyLevel, i.course, i.intake && `${formatMonth(i.intake)} intake`].filter(Boolean).join(" · ");
+
+// ---------- Quotations ----------
+
+export type QuoteItemKind = "kansas" | "third_party" | "discount";
+export type QuoteItem = {
+  kind: QuoteItemKind;
+  label: string;
+  paidTo: string;
+  note: string;
+  currency: string;
+  amount: number | null;
+  optional: boolean;
+  serviceId: number | null;
+};
+export type QuoteStatus = "draft" | "sent" | "viewed" | "accepted" | "declined" | "expired" | "superseded" | "revoked";
+export type Quotation = {
+  id: number;
+  interestId: number | null;
+  enquiryId: number | null;
+  templateId: number | null;
+  title: string;
+  university: string;
+  intake: string | null;
+  intro: string;
+  terms: string;
+  status: QuoteStatus;
+  token: string;
+  revision: number;
+  revisionOf: number | null;
+  validUntil: string | null;
+  rates: Record<string, number> | null;
+  ratesOn: string | null;
+  totalNpr: number | null;
+  optionalNpr: number | null;
+  sentAt: string | null;
+  firstViewedAt: string | null;
+  viewCount: number;
+  respondedAt: string | null;
+  response: "" | "accepted" | "declined" | "question";
+  responseNote: string;
+  replyHandled: boolean;
+  createdByName: string;
+  sentByName: string;
+  createdAt: string;
+  updatedAt: string;
+  serviceName: string;
+  country: string;
+  budgetNpr: number | null;
+  ownerName: string;
+  items: QuoteItem[];
+  person?: PersonRef;
+};
+export type QuoteTemplate = {
+  id: number;
+  name: string;
+  serviceId: number | null;
+  serviceName: string;
+  country: string;
+  studyLevel: string;
+  intro: string;
+  terms: string;
+  items: (QuoteItem & { serviceName?: string })[];
+  active: boolean;
+  sort: number;
+  usedBy: number;
+};
+export type ExchangeRate = { currency: string; nprPerUnit: number | null; updatedAt: string; updatedByName: string };
+export type QuoteStats = {
+  replies: number;
+  myReplies: number;
+  sent30: number;
+  accepted30: number;
+  expiring: number;
+  drafts: number;
+  averageNpr: number;
+  overBudget: number;
+  sentWithBudget: number;
+  byService: { service: string; sent: number; accepted: number; average: number }[];
+};
+export const quoteStatusLabels: Record<QuoteStatus, string> = {
+  draft: "Draft",
+  sent: "Sent, not opened",
+  viewed: "Opened",
+  accepted: "Accepted",
+  declined: "Declined",
+  expired: "Expired",
+  superseded: "Replaced",
+  revoked: "Withdrawn",
+};
+export const quoteKindLabels: Record<QuoteItemKind, string> = {
+  kansas: "Kansas fees",
+  third_party: "Paid to others (estimates)",
+  discount: "Discount",
+};
+/** Currencies a quote line can be in; NPR first. */
+export const quoteCurrencies = (rates: ExchangeRate[]) => ["NPR", ...rates.map((r) => r.currency)];
+/** Adds up a draft in NPR the same way the server does (rounded to 100). */
+export function quoteTotals(items: QuoteItem[], rates: Record<string, number>) {
+  let total = 0;
+  let optional = 0;
+  const missing = new Set<string>();
+  let blank = 0;
+  for (const it of items) {
+    if (it.amount == null) {
+      blank++;
+      continue;
+    }
+    const rate = it.currency === "NPR" ? 1 : rates[it.currency];
+    if (!rate) {
+      missing.add(it.currency);
+      continue;
+    }
+    const v = it.amount * rate;
+    if (it.kind === "discount") total -= v;
+    else if (it.optional) optional += v;
+    else total += v;
+  }
+  const round = (v: number) => Math.round(v / 100) * 100;
+  return { total: Math.max(round(total), 0), optional: round(optional), missing: [...missing], blank };
+}
+/** NPR in full or in lakh: 2850000 → "NPR 28.5 lakh". */
+export const formatNpr = (n: number | null | undefined) => (n == null ? "" : formatBudget(n));
+export const quoteLink = (token: string) => (typeof window === "undefined" ? "" : `${window.location.origin}/q/${token}`);

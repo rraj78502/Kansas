@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AdminApiError, adminApi, serviceCategories, type Service } from "@/lib/admin";
+import { AdminApiError, adminApi, formatNpr, serviceCategories, type Service } from "@/lib/admin";
 
-const blank: Service = { id: 0, name: "", category: "visa", description: "", public: true, active: true, sort: 0 };
+const blank: Service = { id: 0, name: "", category: "visa", description: "", public: true, active: true, sort: 0, feeNpr: null };
 
 /** The services Kansas offers. Public ones appear on website forms; archived ones can't be chosen for new interests. */
 export default function ServicesPage() {
@@ -63,6 +63,7 @@ export default function ServicesPage() {
               <th>Order</th>
               <th>Service</th>
               <th>Category</th>
+              <th>Our fee</th>
               <th>On website</th>
               <th>Status</th>
               <th />
@@ -71,7 +72,7 @@ export default function ServicesPage() {
           <tbody>
             {!items ? (
               <tr>
-                <td colSpan={6} className="empty">
+                <td colSpan={7} className="empty">
                   Loading…
                 </td>
               </tr>
@@ -91,6 +92,7 @@ export default function ServicesPage() {
                     {s.description && <span className="sub">{s.description}</span>}
                   </td>
                   <td>{serviceCategories[s.category] ?? s.category}</td>
+                  <td>{s.feeNpr != null ? formatNpr(s.feeNpr) : <span className="muted">Not set</span>}</td>
                   <td>
                     <label className="check">
                       <input type="checkbox" checked={s.public} onChange={(e) => quick(s, { public: e.target.checked })} /> {s.public ? "Shown" : "Hidden"}
@@ -159,6 +161,24 @@ function ServiceEditor({ initial, onDone }: { initial: Service; onDone: () => vo
             ))}
           </select>
         </div>
+      </div>
+      <div className="field">
+        <label htmlFor="sv-fee">Our fee (NPR)</label>
+        <input
+          id="sv-fee"
+          type="number"
+          min={0}
+          step={500}
+          inputMode="numeric"
+          value={s.feeNpr ?? ""}
+          onChange={(e) => setS({ ...s, feeNpr: e.target.value === "" ? null : Number(e.target.value) })}
+          aria-invalid={fields.feeNpr ? true : undefined}
+          aria-describedby="sv-fee-help"
+        />
+        <span className="hint" id="sv-fee-help">
+          What Kansas charges for this service. Quotes fill it in automatically; leave blank if it depends on the case.
+        </span>
+        {fields.feeNpr && <span className="field-error">{fields.feeNpr}</span>}
       </div>
       <div className="field">
         <label htmlFor="sv-desc">Description (staff only)</label>

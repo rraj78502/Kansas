@@ -216,6 +216,31 @@ type Store interface {
 	DeletePerson(ctx context.Context, key string) (int64, error)
 	InterestStats(ctx context.Context, me int64) (InterestStats, error)
 
+	// Quotations
+	ListRates(ctx context.Context) ([]ExchangeRate, error)
+	SetRates(ctx context.Context, rates map[string]*float64, by int64) error
+	ListQuoteTemplates(ctx context.Context, onlyActive bool) ([]QuoteTemplate, error)
+	GetQuoteTemplate(ctx context.Context, id int64) (QuoteTemplate, error)
+	SaveQuoteTemplate(ctx context.Context, t *QuoteTemplate, by int64) error
+	DeleteQuoteTemplate(ctx context.Context, id int64) error
+	GetQuotation(ctx context.Context, id int64) (Quotation, error)
+	CreateQuotation(ctx context.Context, q *Quotation, by int64) error
+	UpdateQuotation(ctx context.Context, q *Quotation) error
+	DeleteQuotation(ctx context.Context, id int64) error
+	SendQuotation(ctx context.Context, id int64, s QuoteSend, by int64) (Quotation, error)
+	ReviseQuotation(ctx context.Context, id, by int64) (Quotation, error)
+	RevokeQuotation(ctx context.Context, id, by int64) error
+	MarkQuoteReplyHandled(ctx context.Context, id, by int64) error
+	QuotationEvents(ctx context.Context, id int64) ([]Event, error)
+	QuotationsByPerson(ctx context.Context, key string) ([]Quotation, error)
+	ListQuotations(ctx context.Context, f QuotationFilter) ([]Quotation, int, error)
+	QuotationByToken(ctx context.Context, token string) (Quotation, error)
+	OpenQuotesForPerson(ctx context.Context, key string, exceptID int64) ([]Quotation, error)
+	RecordQuoteView(ctx context.Context, id int64) error
+	RespondQuotation(ctx context.Context, id int64, response, note string) error
+	ExpireQuotations(ctx context.Context) (int64, error)
+	QuoteStats(ctx context.Context, me int64) (QuoteStats, error)
+
 	Subscribe(ctx context.Context, email string) (created bool, err error)
 	ListSubscribers(ctx context.Context, query string, limit, offset int) (items []Subscriber, total int, err error)
 	DeleteSubscriber(ctx context.Context, id int64) error

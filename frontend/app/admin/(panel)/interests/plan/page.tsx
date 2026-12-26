@@ -5,19 +5,35 @@ import { useEffect, useState } from "react";
 import HBars from "@/components/admin/HBars";
 import Icon from "@/components/Icon";
 import { useAdmin } from "@/components/admin/AdminShell";
-import { adminApi, can, formatMonth, formatNumber, interestStatuses, interestStatusLabel, stageLabel, type InterestStats } from "@/lib/admin";
+import {
+  adminApi,
+  can,
+  formatMonth,
+  formatNpr,
+  formatNumber,
+  interestStatuses,
+  interestStatusLabel,
+  stageLabel,
+  type InterestStats,
+  type QuoteStats,
+} from "@/lib/admin";
 
 /** "Plan ahead": how many people want which intake, country and service, and why leads are lost. */
 export default function PlanAheadPage() {
   const { user } = useAdmin();
   const [stats, setStats] = useState<InterestStats | null>(null);
+  const [quotes, setQuotes] = useState<QuoteStats | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     adminApi<InterestStats>("/interests/stats")
       .then(setStats)
       .catch((e) => setError(e.message));
-  }, []);
+    if (can(user, "quotations.manage"))
+      adminApi<QuoteStats>("/quotations/stats")
+        .then(setQuotes)
+        .catch(() => {});
+  }, [user]);
 
   const back = (
     <Link href="/admin/interests" className="back-link">
@@ -144,6 +160,49 @@ export default function PlanAheadPage() {
           </div>
         )}
       </section>
+
+      {quotes && (
+        <section className="panel">
+          <h2>Quotes</h2>
+          <p className="muted">
+            Average quote in the last 90 days: <strong>{quotes.averageNpr ? formatNpr(quotes.averageNpr) : "—"}</strong>
+            {quotes.sentWithBudget > 0 && (
+              <>
+                {" "}
+                · {formatNumber(quotes.overBudget)} of {formatNumber(quotes.sentWithBudget)} quotes with a known budget were over it
+              </>
+            )}
+          </p>
+          {quotes.byService.length === 0 ? (
+            <p className="muted">No quotes sent in the last 12 months.</p>
+          ) : (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Service</th>
+                    <th>Quotes sent</th>
+                    <th>Accepted</th>
+                    <th>Acceptance rate</th>
+                    <th>Average total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {quotes.byService.map((s) => (
+                    <tr key={s.service}>
+                      <td>{s.service}</td>
+                      <td>{formatNumber(s.sent)}</td>
+                      <td>{formatNumber(s.accepted)}</td>
+                      <td>{s.sent ? `${Math.round((s.accepted / s.sent) * 100)}%` : "—"}</td>
+                      <td>{formatNpr(s.average)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
     </>
   );
 }

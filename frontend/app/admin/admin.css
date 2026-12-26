@@ -695,3 +695,61 @@ textarea.tall { min-height: 480px; }
 .ap-step { padding: 0.4rem 0.8rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700; border: 1px solid var(--a-border); color: var(--a-ink-3); background: var(--a-surface); }
 .ap-done.ap-step, .ap-step.ap-done { background: #dcfce7; color: #166534; border-color: #bbf7d0; opacity: 1; }
 .ap-current { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* ---------- Quotations ---------- */
+.badge.qs-draft { background: #f1f5f9; color: #475569; }
+.badge.qs-sent { background: #e0f2fe; color: #075985; }
+.badge.qs-viewed { background: #ede9fe; color: #5b21b6; }
+.badge.qs-accepted { background: #dcfce7; color: #166534; }
+.badge.qs-declined, .badge.qs-revoked { background: #fee2e2; color: #991b1b; }
+.badge.qs-expired, .badge.qs-superseded { background: #f1f5f9; color: #64748b; }
+.qe-start { background: var(--a-bg); }
+.in-quotes { list-style: none; margin: 0.6rem 0 0; padding: 0.5rem 0 0; border-top: 1px dashed var(--a-border); display: grid; gap: 0.35rem; }
+.in-quotes li { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-size: 0.9rem; }
+.qe { display: grid; gap: 1rem; }
+.qe-items { display: grid; gap: 1rem; }
+.qe-group { border: 1px solid var(--a-border); border-radius: 12px; padding: 0.75rem 1rem 0.9rem; margin: 0; display: grid; gap: 0.6rem; }
+.qe-group legend { font-weight: 800; padding: 0 0.35rem; }
+.qe-group legend small { font-weight: 500; color: var(--a-ink-3); }
+.qe-kansas { border-left: 4px solid #0891b2; }
+.qe-third_party { border-left: 4px solid #f59e0b; }
+.qe-discount { border-left: 4px solid #16a34a; }
+.qe-none { margin: 0; }
+.qe-line { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto; gap: 0.6rem; align-items: start; padding: 0.6rem; border-radius: 10px; background: var(--a-bg); }
+.qe-bad { outline: 2px solid #fca5a5; }
+.qe-main, .qe-money { display: grid; gap: 0.4rem; }
+.qe-money { grid-template-columns: 90px minmax(0, 1fr); }
+.qe-npr { grid-column: 1 / -1; font-size: 0.8rem; color: var(--a-ink-3); min-height: 1em; }
+.qe-side { display: grid; gap: 0.4rem; justify-items: end; }
+.qe-btns { display: flex; gap: 0.3rem; }
+.qe-err { grid-column: 1 / -1; }
+.qe-main input, .qe-main select, .qe-money input, .qe-money select { padding: 0.5rem 0.65rem; }
+@media (max-width: 760px) {
+  .qe-line { grid-template-columns: 1fr; }
+  .qe-side { justify-items: start; }
+}
+.qe-totals { display: grid; gap: 0.3rem; padding: 0.9rem 1rem; border-radius: 12px; background: var(--a-data-soft); }
+.qe-totals > div:first-child { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; }
+.qe-totals strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.qe-fit { color: #166534; font-weight: 700; }
+.qe-over { color: #b45309; font-weight: 700; }
+.qe-warn { color: #92400e; font-size: 0.9rem; }
+.qe-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.qe-share .qe-link { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+.qe-share .qe-link input { flex: 1; min-width: 0; font-family: ui-monospace, monospace; font-size: 0.85rem; }
+.qe-reply { border-left: 4px solid #0891b2; }
+.qe-reply-accepted { border-left-color: #16a34a; background: #f0fdf4; }
+.qe-reply-question { border-left-color: #f59e0b; background: #fffbeb; }
+.qe-reply blockquote { margin: 0.5rem 0 0.9rem; padding: 0.6rem 0.9rem; background: #fff; border-radius: 8px; border: 1px solid var(--a-border); }
+.qe-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.6rem 1rem; margin: 0 0 1rem; }
+.qe-facts dt { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--a-ink-3); font-weight: 700; }
+.qe-facts dd { margin: 0.15rem 0 0; }
+.qe-sent { width: 100%; }
+.qe-sent td { padding: 0.5rem 0.4rem; border-bottom: 1px solid var(--a-grid); }
+.qe-sent td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.qe-total-row td { font-weight: 800; border-bottom: 0; }
+.qv-preview-note { background: #fffbeb; border: 1px solid #fde68a; margin-bottom: 1rem; }
+.admin .qv { padding-bottom: 2rem; }
+@media print {
+  .admin-side, .admin-top, .qv-preview-note { display: none !important; }
+}

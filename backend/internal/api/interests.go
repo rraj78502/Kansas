@@ -85,6 +85,9 @@ func (s *Server) saveService(w http.ResponseWriter, r *http.Request) {
 	if !slices.Contains(store.ServiceCategories, sv.Category) {
 		errs["category"] = "Choose a category."
 	}
+	if sv.FeeNPR != nil && (*sv.FeeNPR < 0 || *sv.FeeNPR > 100_000_000) {
+		errs["feeNpr"] = "Enter the fee in rupees, or leave it blank."
+	}
 	if len(errs) > 0 {
 		fieldErrors(w, errs)
 		return
@@ -573,7 +576,8 @@ func (s *Server) enquiryPerson(w http.ResponseWriter, r *http.Request) {
 	if s.notFoundOr(w, err, "get enquiry") {
 		return
 	}
-	out := map[string]any{"interests": []store.Interest{}, "applications": []store.Application{}, "enquiries": []store.Enquiry{}}
+	out := map[string]any{"interests": []store.Interest{}, "applications": []store.Application{}, "enquiries": []store.Enquiry{},
+		"quotations": []store.Quotation{}}
 	if e.PersonKey == "" {
 		writeJSON(w, http.StatusOK, out)
 		return
@@ -603,6 +607,14 @@ func (s *Server) enquiryPerson(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		out["applications"] = apps
+	}
+	if currentUser(r).Can("quotations.manage") {
+		quotes, err := s.store.QuotationsByPerson(r.Context(), e.PersonKey)
+		if err != nil {
+			s.serverError(w, "person quotations", err)
+			return
+		}
+		out["quotations"] = quotes
 	}
 	writeJSON(w, http.StatusOK, out)
 }
