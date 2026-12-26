@@ -31,6 +31,8 @@ var Permissions = []Permission{
 	{"partners.view", "Partners: view", "See partner universities and colleges and link applications to them (no commission rates).", "Enquiries"},
 	{"partners.manage", "Partners: manage", "Add and edit partners, their contacts and commission rates.", "Enquiries"},
 	{"invoices.manage", "Invoices", "Create, issue and void invoices, and record payments.", "Enquiries"},
+	{"tasks.use", "Tasks", "Keep a task list, give tasks to colleagues and see tasks about students.", "Enquiries"},
+	{"tasks.all", "Tasks: whole team", "See and reassign everyone's tasks, and the team overview.", "Enquiries"},
 	{"departures.manage", "Pre-departure", "Departures board, travel details, briefings and ticking tasks for students.", "Enquiries"},
 	{"quotations.manage", "Quotations", "Build cost estimates for leads and share them by link.", "Enquiries"},
 	{"subscribers.manage", "Subscribers", "Newsletter subscribers: list, export and delete.", "Enquiries"},

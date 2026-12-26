@@ -63,6 +63,7 @@ function EnquiryDashboard() {
   const [follow, setFollow] = useState<InterestStats | null>(null);
   const [quotes, setQuotes] = useState<QuoteStats | null>(null);
   const [docs, setDocs] = useState<{ all: number; mine: number } | null>(null);
+  const [tasks, setTasks] = useState<{ overdue: number; today: number; week: number } | null>(null);
   const [visa, setVisa] = useState<{ today: number; requests: number; late: number; refused: number; full: boolean } | null>(null);
 
   useEffect(() => {
@@ -91,6 +92,10 @@ function EnquiryDashboard() {
             full: d.full,
           });
         })
+        .catch(() => {});
+    if (can(user, "tasks.use|tasks.all"))
+      adminApi<{ counts: { overdue: number; today: number; week: number } }>("/tasks/summary")
+        .then((d) => setTasks(d.counts))
         .catch(() => {});
     if (can(user, "quotations.manage"))
       adminApi<QuoteStats>("/quotations/stats")
@@ -140,6 +145,28 @@ function EnquiryDashboard() {
           <Link href="/admin/subscribers">View list →</Link>
         </div>
       </div>
+
+      {tasks && (
+        <section className="panel dash-follow" aria-labelledby="tasks-title">
+          <div className="panel-head">
+            <h2 id="tasks-title">Your tasks</h2>
+            <Link href="/admin/tasks" className="link-btn">
+              Open tasks
+            </Link>
+          </div>
+          <div className="follow-row">
+            <Link href="/admin/tasks?view=overdue" className={tasks.overdue ? "follow-item follow-late" : "follow-item"}>
+              <strong>{formatNumber(tasks.overdue)}</strong> overdue
+            </Link>
+            <Link href="/admin/tasks?view=today" className={tasks.today ? "follow-item follow-hot" : "follow-item"}>
+              <strong>{formatNumber(tasks.today)}</strong> due today
+            </Link>
+            <Link href="/admin/tasks?view=week" className="follow-item">
+              <strong>{formatNumber(tasks.week)}</strong> in the next 7 days
+            </Link>
+          </div>
+        </section>
+      )}
 
       {follow && (
         <section className="panel dash-follow" aria-labelledby="follow-title">

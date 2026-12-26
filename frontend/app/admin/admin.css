@@ -938,3 +938,61 @@ td .ad-chip { margin-left: 0.4rem; }
   .admin-content { padding: 0; max-width: none; }
   .admin .iv-doc { border: 0; padding: 0; max-width: none; margin: 0; }
 }
+
+/* ---------- Tasks ---------- */
+.tk-add-row { display: grid; grid-template-columns: 1fr 12rem 10rem auto; gap: 0.5rem; }
+.tk-quick { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.4rem; font-size: 0.85rem; }
+.tk-quick button { white-space: nowrap; }
+.tk-more { margin-top: 0.75rem; flex-wrap: wrap; }
+.tk-more .tk-wide { flex-basis: 100%; }
+.tk-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1.25rem; align-items: start; }
+.tk-tabs { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.tk-tabs button { border: 1px solid var(--a-border, #e5e7eb); background: #fff; border-radius: 999px; padding: 0.35rem 0.85rem; font-weight: 600; font-size: 0.85rem; cursor: pointer; display: inline-flex; gap: 0.4rem; align-items: center; color: inherit; }
+.tk-tabs button.on { background: #0f4c5c; color: #fff; border-color: #0f4c5c; }
+.tk-tabs button.late:not(.on) { border-color: #fca5a5; color: #991b1b; }
+.tk-n { background: rgba(0, 0, 0, 0.08); border-radius: 999px; padding: 0 0.45rem; font-size: 0.75rem; }
+.tk-tabs button.on .tk-n { background: rgba(255, 255, 255, 0.25); }
+.tk-list { list-style: none; margin: 0; padding: 0; }
+.tk-row { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.65rem 0.25rem; border-bottom: 1px solid var(--a-border, #eef0f3); }
+.tk-row:last-child { border-bottom: 0; }
+.tk-check { width: 1.15rem; height: 1.15rem; margin-top: 0.15rem; flex: none; cursor: pointer; }
+.tk-main { flex: 1; min-width: 0; }
+.tk-title { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; text-align: left; cursor: pointer; color: inherit; }
+.tk-title:hover { text-decoration: underline; }
+.tk-done .tk-title, .tk-cancelled .tk-title { text-decoration: line-through; color: #6b7280; font-weight: 500; }
+.tk-high { display: inline-block; background: #fee2e2; color: #991b1b; font-size: 0.7rem; font-weight: 800; border-radius: 4px; padding: 0.05rem 0.35rem; margin-right: 0.4rem; vertical-align: 0.1em; }
+.tk-meta { display: flex; flex-wrap: wrap; gap: 0 0.75rem; font-size: 0.8rem; color: #6b7280; margin-top: 0.15rem; }
+.tk-due { font-size: 0.82rem; font-weight: 600; white-space: nowrap; color: #4b5563; }
+.tk-today { color: #b45309; }
+.tk-late { color: #b91c1c !important; }
+.tk-group { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7280; margin: 0.75rem 0 0.1rem; }
+.tk-group:first-child { margin-top: 0; }
+.tk-empty { padding: 1rem 0; text-align: center; }
+.tk-side .panel h2 { font-size: 1rem; }
+.tk-fu { list-style: none; padding: 0; margin: 0 0 0.6rem; }
+.tk-fu li { padding: 0.4rem 0; border-bottom: 1px solid #eef0f3; }
+.tk-team { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.tk-team th, .tk-team td { padding: 0.35rem 0.25rem; text-align: left; }
+.tk-team .num { text-align: right; }
+.tk-modal { width: min(680px, 94vw); max-height: 90vh; overflow-y: auto; }
+.tk-modal-head { display: flex; justify-content: space-between; align-items: center; }
+.tk-modal-head h2 { margin: 0; }
+.tk-comments { list-style: none; padding: 0; margin: 0 0 0.5rem; }
+.tk-comments li { background: #f8fafc; border-radius: 8px; padding: 0.55rem 0.75rem; margin-bottom: 0.45rem; }
+.tk-comments p { margin: 0.25rem 0 0; }
+.tk-c-head { display: flex; gap: 0.5rem; align-items: baseline; font-size: 0.85rem; }
+.tk-c-head .vp-del { margin-left: auto; }
+.tk-comment-form { display: flex; gap: 0.5rem; align-items: flex-end; }
+.tk-comment-form textarea { flex: 1; }
+.tk-history { margin-top: 1rem; }
+.tk-history summary { cursor: pointer; font-weight: 600; }
+.tk-toggle { display: flex; align-items: center; gap: 0.4rem; font-weight: 500; font-size: 0.85rem; }
+.tk-toggle input { width: auto; margin: 0; }
+#tasks .tk-add { margin-bottom: 0.5rem; }
+@media (max-width: 960px) {
+  .tk-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .tk-add-row { grid-template-columns: 1fr 1fr; }
+  .tk-add-row input[aria-label="New task"] { grid-column: 1 / -1; }
+}
