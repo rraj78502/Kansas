@@ -884,3 +884,57 @@ td .ad-chip { margin-left: 0.4rem; }
 .vp-list.vp-plain li { display: block; }
 .vp-panel .check-row, .vp-form .check-row { display: flex; align-items: center; gap: 0.45rem; margin: 0.35rem 0; font-weight: 500; }
 .vp-panel .check-row input { width: auto; margin: 0; }
+
+/* ---------- Partners and invoicing ---------- */
+.pi-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.pi-contact { display: grid; grid-template-columns: 1.2fr 1fr 1.4fr 1fr auto auto; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+.pi-contact .field-error { grid-column: 1 / -1; }
+.iv-s { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 999px; background: #f3f4f6; color: #374151; vertical-align: middle; }
+.iv-issued { background: #e0e7ff; color: #3730a3; }
+.iv-part_paid { background: #fef3c7; color: #92400e; }
+.iv-paid { background: #d1fae5; color: #065f46; }
+.iv-void { background: #f3f4f6; color: #6b7280; text-decoration: line-through; }
+.iv-overdue { background: #fee2e2; color: #991b1b; }
+.iv-tile { font-size: 1.05rem !important; line-height: 1.35; }
+.iv-items { width: 100%; margin: 1rem 0 0.5rem; border-collapse: collapse; }
+.iv-items th { text-align: left; font-size: 0.8rem; color: var(--a-ink-3); padding: 0.3rem; }
+.iv-items td { padding: 0.3rem; vertical-align: top; }
+.iv-items td:first-child { width: 55%; }
+.iv-items td:first-child input { width: 100%; }
+.iv-items .num input { width: 7.5rem; text-align: right; }
+.iv-items th.num, .iv-items td.num, .iv-lines .num { text-align: right; }
+.iv-totals { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1.5rem; max-width: 340px; margin: 1rem 0 1rem auto; }
+.iv-totals dt { color: var(--a-ink-3, #6b7280); }
+.iv-totals dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.iv-totals .iv-total { font-weight: 800; color: inherit; border-top: 1px solid var(--a-border, #e5e7eb); padding-top: 0.25rem; }
+.iv-doc { background: #fff; border: 1px solid var(--a-border, #e5e7eb); border-radius: 14px; padding: 2rem 2.25rem; margin-bottom: 1.25rem; max-width: 860px; }
+.iv-doc.iv-void { text-decoration: none; opacity: 0.6; }
+.iv-doc-head { display: flex; justify-content: space-between; gap: 2rem; margin-bottom: 1.5rem; }
+.iv-co { font-size: 1.15rem; }
+.iv-doc-meta h2 { letter-spacing: 0.12em; margin: 0 0 0.5rem; text-align: right; }
+.iv-doc-meta dl { display: grid; grid-template-columns: auto auto; gap: 0.15rem 1rem; margin: 0; }
+.iv-doc-meta dt { color: #6b7280; }
+.iv-doc-meta dd { margin: 0; text-align: right; font-weight: 600; }
+.iv-billto, .iv-bank { margin-bottom: 1.25rem; }
+.iv-billto small, .iv-bank small { color: #6b7280; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem; }
+.iv-pre { white-space: pre-line; }
+.iv-lines { width: 100%; border-collapse: collapse; }
+.iv-lines th { text-align: left; border-bottom: 2px solid #111827; padding: 0.45rem 0.3rem; font-size: 0.85rem; }
+.iv-lines td { border-bottom: 1px solid #e5e7eb; padding: 0.5rem 0.3rem; font-variant-numeric: tabular-nums; }
+.iv-foot { margin-top: 1.5rem; color: #6b7280; font-size: 0.85rem; border-top: 1px solid #e5e7eb; padding-top: 0.75rem; }
+.mp-row { display: grid; grid-template-columns: 2fr 1.3fr 7rem auto; gap: 0.75rem; align-items: end; }
+.mp-cur { max-width: 7rem; }
+.pi-fieldset .check-row, .pi-contact .check-row, .toolbar .check-row, .vp-form .check-row { display: flex; align-items: center; gap: 0.45rem; margin: 0.35rem 0; font-weight: 500; white-space: nowrap; }
+.pi-fieldset .check-row input, .pi-contact .check-row input, .toolbar .check-row input, .vp-form .check-row input { width: auto; margin: 0; }
+@media (max-width: 720px) {
+  .pi-contact { grid-template-columns: 1fr 1fr; }
+  .mp-row { grid-template-columns: 1fr 1fr; }
+  .iv-doc { padding: 1.25rem; }
+  .iv-doc-head { flex-direction: column; }
+}
+.iv-doc-meta dd { white-space: nowrap; }
+@media print {
+  .admin-shell { display: block; }
+  .admin-content { padding: 0; max-width: none; }
+  .admin .iv-doc { border: 0; padding: 0; max-width: none; margin: 0; }
+}

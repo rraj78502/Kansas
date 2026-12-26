@@ -215,7 +215,7 @@ func (p *Postgres) SaveJSONSetting(ctx context.Context, key string, v any, userI
 		return err
 	}
 	_, err = p.pool.Exec(ctx, `
-		INSERT INTO site_settings (key, value, updated_at, updated_by) VALUES ($1, $2, now(), $3)
+		INSERT INTO site_settings (key, value, updated_at, updated_by) VALUES ($1, $2, now(), NULLIF($3, 0))
 		ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now(), updated_by = EXCLUDED.updated_by`,
 		key, raw, userID)
 	return err
