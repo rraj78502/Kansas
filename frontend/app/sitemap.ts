@@ -34,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...posts.map((p) => entry(`/blog/${p.slug}`, 0.7, "monthly", p.updatedAt)),
     entry("/success-stories", 0.6, "monthly", newestStudent),
     entry("/contact", 0.8, "monthly", settingsUpdatedAt),
+    entry("/pre-departure", 0.7, "monthly"),
     entry("/tools", 0.7, "monthly"),
     entry("/tools/funding-calculator", 0.8, "monthly"),
     entry("/tools/document-checklist", 0.8, "monthly"),

@@ -25,6 +25,8 @@ export const groups: { title?: string; links: NavLink[] }[] = [
       { href: "/admin/enquiries", label: "Enquiries", icon: "inbox", badge: true, perm: "enquiries.manage" },
       { href: "/admin/interests", label: "Interests", icon: "star", perm: "enquiries.manage" },
       { href: "/admin/applications", label: "Applications", icon: "briefcase", perm: "applications.manage" },
+      { href: "/admin/departures", label: "Departures", icon: "plane", perm: "departures.manage|enquiries.manage" },
+      { href: "/admin/briefings", label: "Briefings", icon: "users", perm: "departures.manage" },
       { href: "/admin/quotations", label: "Quotations", icon: "wallet", perm: "quotations.manage" },
       { href: "/admin/lead-forms", label: "Lead forms", icon: "link", perm: "enquiries.manage" },
       { href: "/admin/courses", label: "Course finder", icon: "globe", perm: "courses.manage" },
@@ -45,6 +47,8 @@ export const groups: { title?: string; links: NavLink[] }[] = [
       { href: "/admin/notifications", label: "Notifications", icon: "bell", perm: "notifications.send" },
       { href: "/admin/blog", label: "Blog", icon: "file", perm: "content.manage" },
       { href: "/admin/guides", label: "Guides", icon: "book", perm: "content.manage" },
+      { href: "/admin/country-guides", label: "Country guides", icon: "globe", perm: "departures.manage|content.manage" },
+      { href: "/admin/departure-tasks", label: "Pre-departure tasks", icon: "check", perm: "departures.manage|settings.manage" },
     ],
   },
   {

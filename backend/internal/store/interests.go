@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -30,7 +31,8 @@ var (
 	InterestStatuses  = []string{"interested", "discussed", "quoted", "converted", "on_hold", "dropped"}
 	OpenInterest      = []string{"interested", "discussed", "quoted", "on_hold"}
 	Priorities        = []string{"low", "normal", "high"}
-	ApplicationStages = []string{"documents", "applied", "offer", "deposit", "cas_coe", "visa_lodged", "visa_granted", "visa_refused", "enrolled", "withdrawn"}
+	ApplicationStages = []string{"documents", "applied", "offer", "deposit", "cas_coe", "visa_lodged", "visa_granted", "ready_to_fly", "departed",
+		"visa_refused", "enrolled", "withdrawn"}
 	ServiceCategories = []string{"visa", "admission", "test-prep", "documentation", "other"}
 )
 
@@ -642,6 +644,13 @@ func (p *Postgres) UpdateApplication(ctx context.Context, id int64, u Applicatio
 	}); err != nil {
 		return old, err
 	}
+	// From the visa onwards the student is getting ready to fly: open their departure.
+	if slices.Contains(PostVisaStages, now.Stage) {
+		if _, err := tx.Exec(ctx, `INSERT INTO departures (application_id, person_key, country) VALUES ($1, $2, $3)
+			ON CONFLICT (application_id) DO NOTHING`, id, now.PersonKey, now.Country); err != nil {
+			return old, err
+		}
+	}
 	if err := tx.Commit(ctx); err != nil {
 		return old, err
 	}
@@ -656,7 +665,7 @@ func (p *Postgres) ListApplications(ctx context.Context, f ApplicationFilter) ([
 	var w whereBuilder
 	switch {
 	case f.Stage == "open":
-		w.add(`a.stage NOT IN ('visa_granted', 'visa_refused', 'enrolled', 'withdrawn')`)
+		w.add(`a.stage NOT IN ('visa_granted', 'ready_to_fly', 'departed', 'visa_refused', 'enrolled', 'withdrawn')`)
 	case f.Stage != "":
 		w.add(`a.stage = ?`, f.Stage)
 	}
@@ -747,7 +756,7 @@ func (p *Postgres) DeletePerson(ctx context.Context, key string) (int64, error) 
 		return 0, err
 	}
 	defer tx.Rollback(ctx) //nolint:errcheck
-	for _, q := range []string{`DELETE FROM quotations WHERE person_key = $1`, `DELETE FROM applications WHERE person_key = $1`,
+	for _, q := range []string{`DELETE FROM quotations WHERE person_key = $1`, `DELETE FROM departures WHERE person_key = $1`, `DELETE FROM applications WHERE person_key = $1`,
 		`DELETE FROM lead_interests WHERE person_key = $1`} {
 		if _, err := tx.Exec(ctx, q, key); err != nil {
 			return 0, err

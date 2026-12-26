@@ -752,6 +752,7 @@ var (
 		"quoted": "Quote sent", "converted": "Application started", "on_hold": "On hold", "dropped": "Closed"}
 	planStage = map[string]string{"documents": "Collecting documents", "applied": "Applied", "offer": "Offer received",
 		"deposit": "Deposit paid", "cas_coe": "CAS / CoE received", "visa_lodged": "Visa applied", "visa_granted": "Visa granted",
+		"ready_to_fly": "Ready to fly", "departed": "On your way",
 		"visa_refused": "Visa refused", "enrolled": "Enrolled", "withdrawn": "Withdrawn"}
 )
 

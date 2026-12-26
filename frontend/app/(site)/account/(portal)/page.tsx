@@ -8,6 +8,8 @@ import { type Academics, completeness } from "@/lib/academics";
 import { checklists } from "@/lib/checklists";
 import { formatDay, scoreBand, studentApi, type InterviewKind, type PracticeSession } from "@/lib/student";
 import { longDay, npr, type PublicQuote } from "@/lib/quotes";
+import { countdown, daysBetween, nepalToday, shortDay } from "@/lib/departure";
+import type { StudentDeparture } from "@/lib/departure-student";
 
 type Enquiry = { id: number; source: string; country: string; course: string; visaType: string; message: string; status: string; createdAt: string };
 type Plan = { service: string; country: string; studyLevel: string; course: string; university: string; intake: string | null; status: string };
@@ -33,6 +35,7 @@ export default function AccountHome() {
   const [academics, setAcademics] = useState<Academics | null>(null);
   const [plans, setPlans] = useState<Plans | null>(null);
   const [quotes, setQuotes] = useState<PublicQuote[]>([]);
+  const [departures, setDepartures] = useState<StudentDeparture[]>([]);
 
   useEffect(() => {
     studentApi<{ items: Enquiry[] }>("/enquiries").then((d) => setEnquiries(d.items)).catch(() => setEnquiries([]));
@@ -42,6 +45,7 @@ export default function AccountHome() {
     studentApi<{ academics: Academics }>("/academics").then((d) => setAcademics(d.academics)).catch(() => {});
     studentApi<Plans>("/plans").then(setPlans).catch(() => {});
     studentApi<{ items: PublicQuote[] }>("/quotes").then((d) => setQuotes(d.items)).catch(() => {});
+    studentApi<{ items: StudentDeparture[] }>("/departures").then((d) => setDepartures(d.items)).catch(() => {});
   }, []);
 
   const scored = (sessions ?? []).filter((s) => s.status === "scored");
@@ -70,6 +74,55 @@ export default function AccountHome() {
           </span>
         </div>
       )}
+
+      {departures
+        .filter((d) => !d.flightDate || daysBetween(nepalToday(), d.flightDate) >= -30)
+        .slice(0, 1)
+        .map((d) => {
+          const pct = d.requiredTotal ? Math.round((d.requiredDone * 100) / d.requiredTotal) : 0;
+          const today = nepalToday();
+          const next = d.tasks
+            .filter((t) => !t.done && t.dueDate)
+            .sort((a, b) => (a.dueDate! < b.dueDate! ? -1 : 1))
+            .slice(0, 3);
+          return (
+            <div key={d.id} className="account-card dp-home">
+              <h2>
+                <Icon name="plane" size={18} /> Getting ready to fly
+              </h2>
+              <p className="dp-home-when">
+                {d.flightDate ? (
+                  <>
+                    <strong>{[d.city, d.country].filter(Boolean).join(", ")}</strong> · flight {shortDay(d.flightDate)}, {countdown(d.flightDate)}
+                  </>
+                ) : (
+                  <>
+                    <strong>{d.university || d.country}</strong> · add your flight date to start the countdown
+                  </>
+                )}
+              </p>
+              <div className="mini-progress">
+                <span>Ready</span>
+                <div className="progress-bar">
+                  <span style={{ width: `${pct}%` }} />
+                </div>
+                <small>{pct}%</small>
+              </div>
+              {next.length > 0 && (
+                <ul className="dp-home-next">
+                  {next.map((t) => (
+                    <li key={t.key} className={t.dueDate! < today ? "dp-late" : undefined}>
+                      {t.label} <small>by {shortDay(t.dueDate)}</small>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Link className="btn btn-primary" href="/account/departure">
+                Open my checklist
+              </Link>
+            </div>
+          );
+        })}
 
       <div className="account-cards">
         <div className="account-card">

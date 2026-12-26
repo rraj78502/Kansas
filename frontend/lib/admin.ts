@@ -694,6 +694,8 @@ export type ApplicationStage =
   | "cas_coe"
   | "visa_lodged"
   | "visa_granted"
+  | "ready_to_fly"
+  | "departed"
   | "visa_refused"
   | "enrolled"
   | "withdrawn";
@@ -705,8 +707,10 @@ export const applicationStages: { value: ApplicationStage; label: string; done?:
   { value: "cas_coe", label: "CAS / CoE" },
   { value: "visa_lodged", label: "Visa lodged" },
   { value: "visa_granted", label: "Visa granted", done: true },
-  { value: "visa_refused", label: "Visa refused", done: true },
+  { value: "ready_to_fly", label: "Ready to fly", done: true },
+  { value: "departed", label: "Departed", done: true },
   { value: "enrolled", label: "Enrolled", done: true },
+  { value: "visa_refused", label: "Visa refused", done: true },
   { value: "withdrawn", label: "Withdrawn", done: true },
 ];
 export const stageLabel = (s: string) => applicationStages.find((x) => x.value === s)?.label ?? s;
@@ -882,3 +886,68 @@ export function quoteTotals(items: QuoteItem[], rates: Record<string, number>) {
 /** NPR in full or in lakh: 2850000 → "NPR 28.5 lakh". */
 export const formatNpr = (n: number | null | undefined) => (n == null ? "" : formatBudget(n));
 export const quoteLink = (token: string) => (typeof window === "undefined" ? "" : `${window.location.origin}/q/${token}`);
+
+// ---------- Pre-departure ----------
+
+export type DepartureSection = "documents" | "travel" | "money" | "health" | "packing" | "arrival";
+export type Departure = {
+  id: number;
+  applicationId: number;
+  country: string;
+  city: string;
+  flightDate: string | null;
+  flightDetails: string;
+  arrivalDate: string | null;
+  accommodation: string;
+  airportPickup: string;
+  enrolmentDate: string | null;
+  emergencyContact: string;
+  briefingId: number | null;
+  briefingTitle: string;
+  briefingAt: string | null;
+  briefingPlace: string;
+  briefingAttended: boolean;
+  ownerId: number | null;
+  ownerName: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+  stage: ApplicationStage;
+  serviceName: string;
+  university: string;
+  course: string;
+  intake: string | null;
+  enquiryId: number | null;
+  requiredTotal: number;
+  requiredDone: number;
+  nextTask: string;
+  nextDue: string | null;
+  overdue: number;
+  person?: PersonRef;
+};
+export type DepartureTask = {
+  id: number;
+  key: string;
+  country: string;
+  section: DepartureSection;
+  label: string;
+  help: string;
+  dueDays: number | null;
+  required: boolean;
+  active: boolean;
+  sort: number;
+};
+export type TaskState = DepartureTask & { dueDate: string | null; done: boolean; doneAt: string | null; doneBy: string };
+export type GuideSectionKey = "weather" | "transport" | "emergency" | "healthcare" | "work" | "money_sim";
+export type GuideSection = {
+  country: string;
+  section: GuideSectionKey;
+  body: string;
+  sources: string;
+  checkedOn: string | null;
+  updatedByName: string;
+  updatedAt: string | null;
+};
+export type Briefing = { id: number; title: string; startsAt: string; place: string; notes: string; invited: number; attended: number; createdAt: string };
+export const readiness = (d: { requiredTotal: number; requiredDone: number }) =>
+  d.requiredTotal ? Math.round((d.requiredDone * 100) / d.requiredTotal) : 0;

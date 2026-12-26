@@ -357,7 +357,7 @@ function InterestCard({
   );
 }
 
-export function HistoryList({ items }: { items: HistoryEvent[] }) {
+export function HistoryList({ items, nobody = "The system" }: { items: HistoryEvent[]; nobody?: string }) {
   if (!items.length) return <p className="muted in-history">No changes yet.</p>;
   const show = (field: string, v: string) =>
     !v ? "—" : field === "status" ? interestStatusLabel(v) : field === "stage" ? stageLabel(v) : field === "follow-up" ? formatDay(v) : field === "intake" ? formatMonth(v) : v;
@@ -365,7 +365,7 @@ export function HistoryList({ items }: { items: HistoryEvent[] }) {
     <ol className="in-history">
       {items.map((e, n) => (
         <li key={n}>
-          <span className="muted">{formatDateTime(e.at)}</span> {e.by || "The system"} changed <strong>{e.field}</strong> from {show(e.field, e.old)} to {show(e.field, e.new)}
+          <span className="muted">{formatDateTime(e.at)}</span> {e.by || nobody} changed <strong>{e.field}</strong> from {show(e.field, e.old)} to {show(e.field, e.new)}
         </li>
       ))}
     </ol>
