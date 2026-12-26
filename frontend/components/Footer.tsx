@@ -26,6 +26,7 @@ export default function Footer({ content }: { content: SiteContent }) {
     { href: "/success-stories", label: "Success Stories" },
     { href: "/visa", label: "Our Services" },
     { href: "/visa-check", label: "Free Visa Check" },
+    { href: "/pre-departure", label: "Pre-departure Support" },
     { href: "/blog", label: "Blog" },
     { href: "/guides", label: "Guides" },
     { href: "/tools", label: "Free Tools" },

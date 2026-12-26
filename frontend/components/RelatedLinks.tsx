@@ -7,6 +7,7 @@ const all: { href: string; icon: IconName; title: string; text: string }[] = [
   { href: "/visa", icon: "shield", title: "Student visa help", text: "Documents, funds and interview preparation, plus common questions." },
   { href: "/tools/funding-calculator", icon: "wallet", title: "Funding calculator", text: "The bank balance you need for a UK or Australian visa, in rupees." },
   { href: "/tools/document-checklist", icon: "check", title: "Document checklist", text: "Every document for your student visa, ticked off as you go." },
+  { href: "/pre-departure", icon: "plane", title: "Getting ready to fly", text: "After the visa: your checklist, briefing and first two weeks." },
   { href: "/blog", icon: "book", title: "Study abroad blog", text: "Advice on visas, costs, SOPs and choosing a country." },
   { href: "/about", icon: "users", title: "About us", text: "Who we are and how our four-step process works." },
   { href: "/contact", icon: "pin", title: "Free counselling", text: "Visit us in Lokanthali, Bhaktapur, or send an enquiry." },

@@ -241,6 +241,27 @@ type Store interface {
 	ExpireQuotations(ctx context.Context) (int64, error)
 	QuoteStats(ctx context.Context, me int64) (QuoteStats, error)
 
+	// Pre-departure
+	GetDeparture(ctx context.Context, id int64) (Departure, error)
+	EnsureDeparture(ctx context.Context, applicationID int64) (Departure, error)
+	DepartureIDForApplication(ctx context.Context, applicationID int64) (int64, error)
+	DeparturesByPerson(ctx context.Context, key string) ([]Departure, error)
+	ListDepartures(ctx context.Context, f DepartureFilter) ([]Departure, int, error)
+	UpdateDeparture(ctx context.Context, id int64, u DepartureUpdate, by int64) (Departure, error)
+	DepartureEvents(ctx context.Context, id int64) ([]Event, error)
+	DepartureTaskStates(ctx context.Context, id int64) ([]TaskState, error)
+	SetDepartureTask(ctx context.Context, id int64, key string, done bool, by int64) error
+	ListDepartureTasks(ctx context.Context) ([]DepartureTask, error)
+	SaveDepartureTask(ctx context.Context, t *DepartureTask) error
+	CountryGuide(ctx context.Context, country string) ([]GuideSection, error)
+	SaveGuideSection(ctx context.Context, g GuideSection, by int64) error
+	GuideCountries(ctx context.Context) ([]GuideCountry, error)
+	ListBriefings(ctx context.Context) ([]Briefing, error)
+	GetBriefing(ctx context.Context, id int64) (Briefing, error)
+	SaveBriefing(ctx context.Context, b *Briefing, by int64) error
+	DeleteBriefing(ctx context.Context, id int64) error
+	InviteToBriefing(ctx context.Context, briefingID int64, departureIDs []int64, by int64) (int64, error)
+
 	Subscribe(ctx context.Context, email string) (created bool, err error)
 	ListSubscribers(ctx context.Context, query string, limit, offset int) (items []Subscriber, total int, err error)
 	DeleteSubscriber(ctx context.Context, id int64) error

@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useAdmin } from "@/components/admin/AdminShell";
 import { HistoryList, useInterestLists } from "@/components/admin/interests/InterestsPanel";
 import Icon from "@/components/Icon";
 import {
   AdminApiError,
   adminApi,
   applicationStages,
+  can,
   formatDateTime,
   stageLabel,
   type Application,
@@ -26,9 +28,16 @@ export default function ApplicationPage() {
   const [fields, setFields] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const { user } = useAdmin();
+  const [departureId, setDepartureId] = useState<number | null | undefined>(undefined);
+  const [opening, setOpening] = useState(false);
 
+  const loadDeparture = () =>
+    adminApi<{ id: number | null }>(`/applications/${id}/departure`)
+      .then((d) => setDepartureId(d.id))
+      .catch(() => setDepartureId(null));
   const load = () =>
-    adminApi<Detail>(`/applications/${id}`)
+    (void loadDeparture(), adminApi<Detail>(`/applications/${id}`))
       .then((d) => {
         setData(d);
         const a = d.application;
@@ -37,6 +46,18 @@ export default function ApplicationPage() {
       .catch((e) => setError(e instanceof AdminApiError && e.status === 404 ? "This application doesn't exist." : e.message));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => void load(), [id]);
+
+  async function openDeparture() {
+    setOpening(true);
+    try {
+      const d = await adminApi<{ id: number }>(`/applications/${id}/departure`, { method: "POST", body: {} });
+      setDepartureId(d.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't start pre-departure.");
+    } finally {
+      setOpening(false);
+    }
+  }
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -74,6 +95,8 @@ export default function ApplicationPage() {
     setForm((f) => ({ ...f, [k]: k === "ownerId" ? Number(e.target.value) : e.target.value }));
   };
   const at = applicationStages.findIndex((s) => s.value === a.stage);
+  const offPath = a.stage === "visa_refused" || a.stage === "withdrawn";
+  const lastMain = applicationStages.findIndex((s) => s.value === "visa_lodged");
 
   return (
     <>
@@ -96,10 +119,10 @@ export default function ApplicationPage() {
 
       <ol className="ap-steps" aria-label="Stages">
         {applicationStages
-          .filter((s) => !s.done || s.value === a.stage || (s.value === "visa_granted" && at < 6))
+          .filter((s, i) => (offPath ? i <= lastMain || s.value === a.stage : s.value !== "visa_refused" && s.value !== "withdrawn"))
           .map((s) => {
             const i = applicationStages.findIndex((x) => x.value === s.value);
-            const state = s.value === a.stage ? "current" : i < at ? "done" : "todo";
+            const state = s.value === a.stage ? "current" : offPath ? (i <= lastMain ? "done" : "todo") : i < at ? "done" : "todo";
             return (
               <li key={s.value} className={`ap-step ap-${state}`} aria-current={state === "current" ? "step" : undefined}>
                 {s.label}
@@ -164,6 +187,25 @@ export default function ApplicationPage() {
           </div>
         </form>
         <section className="panel">
+          {departureId ? (
+            <div className="alert alert-info dp-app-link">
+              <Icon name="plane" size={18} />
+              <span>
+                Getting ready to fly: travel details, tasks and briefing. <Link href={`/admin/departures/${departureId}`}>Open pre-departure</Link>
+              </span>
+            </div>
+          ) : (
+            departureId === null &&
+            can(user, "departures.manage") &&
+            !offPath && (
+              <p className="muted dp-app-link">
+                Pre-departure opens by itself at <strong>Visa granted</strong>.{" "}
+                <button type="button" className="link-btn" onClick={openDeparture} disabled={opening}>
+                  {opening ? "Starting…" : "Start it now"}
+                </button>
+              </p>
+            )
+          )}
           <h2>Contact</h2>
           {a.person ? (
             <dl className="dl">
