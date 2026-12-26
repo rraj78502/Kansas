@@ -1012,3 +1012,65 @@ export async function adminUploadDocument<T>(path: string, fields: Record<string
   if (!res.ok) throw new AdminApiError(data.fields?.file ?? data.fields?.typeId ?? data.error ?? "Upload failed.", res.status, data.fields ?? {}, data);
   return data as T;
 }
+
+// ---------- Visa stage ----------
+
+export type VisaAppointment = {
+  id: number;
+  visaId: number;
+  kind: "biometrics" | "medical" | "submission" | "interview" | "other";
+  startsAt: string;
+  place: string;
+  bring: string;
+  studentNote: string;
+  status: "booked" | "attended" | "missed" | "rescheduled" | "cancelled";
+};
+export type VisaRequest = {
+  id: number;
+  visaId: number;
+  receivedOn: string;
+  dueOn: string;
+  summary: string;
+  studentText: string;
+  status: "open" | "answered" | "closed";
+  answeredOn: string | null;
+  typeIds: number[];
+  typeNames: string[];
+};
+export type Visa = {
+  id: number;
+  applicationId: number;
+  lodgedOn: string | null;
+  reference: string;
+  plannedLodgeOn: string | null;
+  funds: import("@/lib/funding").FundsInput;
+  fundsNote: string;
+  fundsCheckedBy: string;
+  fundsCheckedAt: string | null;
+  decision: "" | "granted" | "refused" | "withdrawn";
+  decidedOn: string | null;
+  validFrom: string | null;
+  validTo: string | null;
+  enterBy: string | null;
+  conditions: string;
+  refusalReason: string;
+  reviewPossible: boolean;
+  reviewDeadline: string | null;
+  notes: string;
+  stage: string;
+  country: string;
+  usualDays: number | null;
+  appointments: VisaAppointment[];
+  requests: VisaRequest[];
+};
+export type NextStep = { kind: string; text: string; href: string; due?: string; late?: boolean };
+export type VisaFlag = { nextAppointment: string | null; nextKind: string; requestDue: string | null; waitingDays: number | null; delayed: boolean };
+export const appointmentKinds: { value: VisaAppointment["kind"]; label: string }[] = [
+  { value: "biometrics", label: "Biometrics" },
+  { value: "medical", label: "Medical / TB test" },
+  { value: "submission", label: "Document submission" },
+  { value: "interview", label: "Visa interview" },
+  { value: "other", label: "Other" },
+];
+export const appointmentKindLabel = (k: string) => appointmentKinds.find((x) => x.value === k)?.label ?? k;
+export const appointmentStatuses: VisaAppointment["status"][] = ["booked", "attended", "missed", "rescheduled", "cancelled"];

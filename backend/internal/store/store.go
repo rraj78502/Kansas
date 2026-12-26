@@ -258,6 +258,27 @@ type Store interface {
 	ApplicationDocuments(ctx context.Context, appID int64) (AppDocuments, error)
 	SetDocumentStatus(ctx context.Context, appID, typeID int64, status, reason string, by int64) error
 	MissingForStage(ctx context.Context, appID int64, target string) ([]string, error)
+
+	// Visa stage
+	GetVisa(ctx context.Context, id int64) (Visa, error)
+	VisaForApplication(ctx context.Context, appID int64) (Visa, error)
+	EnsureVisa(ctx context.Context, appID int64) (Visa, error)
+	VisasByPerson(ctx context.Context, key string) ([]Visa, error)
+	UpdateVisa(ctx context.Context, id int64, u VisaUpdate, by int64) (Visa, error)
+	GetVisaAppointment(ctx context.Context, id int64) (VisaAppointment, error)
+	SaveVisaAppointment(ctx context.Context, a *VisaAppointment, by int64) error
+	DeleteVisaAppointment(ctx context.Context, id, by int64) error
+	GetVisaRequest(ctx context.Context, id int64) (VisaRequest, error)
+	SaveVisaRequest(ctx context.Context, r *VisaRequest, by int64) error
+	RecordVisaDecision(ctx context.Context, visaID int64, d VisaDecision, by int64) (Visa, error)
+	ListVisaWaits(ctx context.Context) ([]VisaWait, error)
+	SaveVisaWaits(ctx context.Context, list []VisaWait) error
+	VisaFlags(ctx context.Context, appIDs []int64) (map[int64]VisaFlag, error)
+	VisaWeekView(ctx context.Context, from, to time.Time, owner int64) (VisaWeek, error)
+	DueVisaReminders(ctx context.Context, now time.Time) ([]VisaReminder, error)
+	MarkVisaReminded(ctx context.Context, r VisaReminder) error
+	VisaDigests(ctx context.Context) ([]VisaDigest, error)
+	RefusalRecipients(ctx context.Context, appID int64) ([]string, error)
 	DocCounts(ctx context.Context, ids []int64) (map[int64]DocCount, error)
 	DocumentsToReview(ctx context.Context, owner int64) (int, error)
 	DueDocumentReminders(ctx context.Context, every time.Duration) ([]DocumentReminder, error)

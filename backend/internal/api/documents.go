@@ -523,6 +523,8 @@ type studentDocApp struct {
 	StageKey   string       `json:"stageKey"`
 	Checklist  bool         `json:"checklist"`
 	Items      []studentDoc `json:"items"`
+	// Open requests from the visa office, with their deadline.
+	Requests []studentVisaRequest `json:"requests"`
 }
 
 func (s *Server) studentDocuments(w http.ResponseWriter, r *http.Request) {
@@ -564,7 +566,17 @@ func (s *Server) studentDocuments(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		sa := studentDocApp{ID: a.ID, Service: a.ServiceName, Country: a.Country, University: a.University, Stage: planStage[a.Stage],
-			StageKey: a.Stage, Checklist: docs.ChecklistID != nil, Items: []studentDoc{}}
+			StageKey: a.Stage, Checklist: docs.ChecklistID != nil, Items: []studentDoc{}, Requests: []studentVisaRequest{}}
+		if v, err := s.store.VisaForApplication(ctx, a.ID); err == nil {
+			for _, rq := range v.Requests {
+				if rq.Status == "open" {
+					sa.Requests = append(sa.Requests, studentVisaRequest{rq.ID, rq.DueOn, rq.StudentText, rq.TypeNames, rq.TypeIDs})
+				}
+			}
+		} else if !errors.Is(err, store.ErrNotFound) {
+			s.serverError(w, "visa requests", err)
+			return
+		}
 		for _, d := range docs.Items {
 			if d.Status == "approved" {
 				approved[d.TypeID] = true

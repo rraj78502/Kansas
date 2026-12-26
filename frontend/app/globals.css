@@ -907,3 +907,39 @@ textarea { resize: vertical; }
 .sd-other-row select { padding: 0.5rem 0.7rem; border: 1px solid var(--border); border-radius: 10px; font: inherit; max-width: 100%; }
 .sd-foot { font-size: 0.85rem; }
 @media (max-width: 560px) { .sd-row { flex-direction: column; gap: 0.35rem; } }
+
+/* ---------- Student visa (portal) and visa guidance ---------- */
+.sv-next { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.9rem 1.1rem; border-radius: 14px; background: #eef6ff; border: 1px solid #bfdbfe; color: #0b3a6e; text-decoration: none; }
+.sv-next span { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #1d4ed8; }
+.sv-next strong { font-size: 1rem; }
+.sv-next:hover { border-color: #60a5fa; }
+.sv-next-late { background: #fff7ed; border-color: #fdba74; color: #7c2d12; }
+.sv-next-late span { color: #c2410c; }
+.sv-app h2 { margin-bottom: 0.2rem; }
+.sv-h { font-size: 0.95rem; color: #0b3a6e; margin: 1.1rem 0 0.4rem; }
+.sv-box { border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem 1rem; margin-top: 0.75rem; background: #fff; }
+.sv-box h3 { font-size: 1rem; margin: 0 0 0.4rem; display: flex; gap: 0.4rem; align-items: center; }
+.sv-box p { margin: 0.3rem 0; }
+.sv-box ul { margin: 0.3rem 0 0.5rem; padding-left: 1.1rem; }
+.sv-ok { border-color: #a7f3d0; background: #f0fdf4; }
+.sv-req { border-color: #fcd34d; background: #fffbeb; }
+.sv-late { border-color: #fca5a5; background: #fff7f7; }
+.sv-dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.8rem; margin: 0.3rem 0 0.6rem; }
+.sv-dl dt { color: var(--muted); }
+.sv-dl dd { margin: 0; }
+.sv-wait { display: flex; gap: 0.4rem; align-items: flex-start; color: #075985; background: #f0f9ff; border-radius: 10px; padding: 0.6rem 0.8rem; margin-top: 0.75rem; }
+.sv-appts { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.sv-appts li { border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 0.9rem; display: flex; flex-direction: column; gap: 0.15rem; }
+.sv-appts p { margin: 0.25rem 0 0; font-size: 0.92rem; }
+.sv-when { font-weight: 600; color: #0b3a6e; }
+.sv-cal { display: inline-flex; gap: 0.3rem; align-items: center; margin-top: 0.4rem; font-size: 0.88rem; font-weight: 600; }
+.sv-past { font-size: 0.85rem; margin-top: 0.4rem; }
+.sv-amount { font-size: 1.4rem; font-weight: 800; color: #0b3a6e; }
+.sv-amount small { font-size: 0.85rem; font-weight: 500; color: var(--muted); margin-left: 0.4rem; }
+.sv-checked { display: flex; gap: 0.3rem; align-items: center; color: #065f46; }
+.sv-practice { margin-top: 1rem; font-size: 0.92rem; }
+.sd-request { border: 1px solid #fcd34d; background: #fffbeb; border-radius: 12px; padding: 0.7rem 0.9rem; margin: 0.6rem 0; }
+.sd-request p { margin: 0.25rem 0 0; }
+.vg-card h3 { margin-bottom: 0.6rem; }
+.vg-list { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.55rem; }
+.vg-list li { line-height: 1.5; }

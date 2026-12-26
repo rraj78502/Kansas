@@ -11,6 +11,22 @@ import JsonLd from "@/components/JsonLd";
 import { faqGraph, pageMeta } from "@/lib/seo";
 import { visaFaqs, visaHighlights, visaTypes } from "@/lib/site";
 
+const prepare: [string, string][] = [
+  ["Be truthful and consistent.", "Your forms, documents and interview answers should tell the same story: names, dates, course and money."],
+  ["Follow the official instructions.", "Rules change. We work from the immigration authority's current guidance, and so should you."],
+  ["Start early.", "Leave time for documents, payments, appointments and any request for more information."],
+  ["Keep copies.", "Save every form, receipt, letter and email, on paper and online."],
+  ["Nobody can guarantee a visa.", "The decision belongs to the visa office alone. Be wary of anyone who promises one."],
+];
+const mistakes: [string, string, [string, string] | null][] = [
+  ["Starting too late.", "Appointments and bank statements need weeks, not days.", null],
+  ["Missing documents.", "Check every item before you submit.", ["/tools/document-checklist", "Document checklist"]],
+  ["Details that don't match.", "A different spelling or date between documents raises questions.", null],
+  ["Unclear bank statements.", "Wrong account holder, a short holding period, or an amount that dips below the minimum.", ["/tools/funding-calculator", "Funding calculator"]],
+  ["Missed appointments.", "Note the date, time and place, and what to bring.", null],
+  ["Learned-by-heart answers.", "Officers notice. Know your plans and say them in your own words.", ["/account/practice", "Interview practice"]],
+];
+
 export const metadata: Metadata = pageMeta({
   title: "Student Visa Assistance Nepal | UK, USA, Australia, Canada Visa Help",
   absolute: true,
@@ -75,6 +91,43 @@ export default async function VisaPage() {
                 <p>{h.text}</p>
               </Reveal>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <Reveal className="section-head">
+            <span className="eyebrow">Before you apply</span>
+            <h2>Prepare honestly, prepare early</h2>
+          </Reveal>
+          <div className="grid grid-2 vg-grid">
+            <Reveal className="card vg-card">
+              <h3>Prepare responsibly</h3>
+              <ul className="vg-list">
+                {prepare.map(([t, d]) => (
+                  <li key={t}>
+                    <strong>{t}</strong> {d}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+            <Reveal className="card vg-card" delay={0.08}>
+              <h3>Mistakes we see most often</h3>
+              <ul className="vg-list">
+                {mistakes.map(([t, d, link]) => (
+                  <li key={t}>
+                    <strong>{t}</strong> {d}
+                    {link && (
+                      <>
+                        {" "}
+                        <Link href={link[0]}>{link[1]}</Link>
+                      </>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
           </div>
         </div>
       </section>

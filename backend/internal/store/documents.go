@@ -373,6 +373,8 @@ func (p *Postgres) ApplicationDocuments(ctx context.Context, appID int64) (AppDo
 		WHERE i.type_id IS NOT NULL
 		   OR (ad.type_id IS NOT NULL AND ad.status <> 'missing')
 		   OR EXISTS (SELECT 1 FROM person_documents d WHERE d.person_key = $3 AND d.type_id = t.id)
+		   OR EXISTS (SELECT 1 FROM visa_request_documents rd JOIN visa_requests r ON r.id = rd.request_id JOIN visas v ON v.id = r.visa_id
+				WHERE v.application_id = $1 AND rd.type_id = t.id AND r.status = 'open')
 		ORDER BY i.stage IS NULL, array_position($4::text[], i.stage), i.sort, t.sort`, appID, out.ChecklistID, key, StagePath)
 	if err != nil {
 		return out, err

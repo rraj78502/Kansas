@@ -841,3 +841,46 @@ td .ad-chip { margin-left: 0.4rem; }
 .dc-items input:not([type="checkbox"]), .dc-items select { width: 100%; }
 .dc-items input[type="checkbox"] { width: auto; }
 .dc-stage { font-size: 0.9rem; padding: 0.2rem 0; }
+
+/* ---------- Visa stage ---------- */
+.vp-badges { display: flex; gap: 0.4rem; }
+.vp-refused { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 999px; background: #fee2e2; color: #991b1b; margin-left: 0.3rem; }
+.vp-next { background: #eef6ff; border-radius: 10px; padding: 0.55rem 0.8rem; margin: 0.6rem 0 0.9rem; }
+.vp-next.vp-late { background: #fff7ed; color: #7c2d12; }
+.vp-h { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted, #6b7280); margin: 1.3rem 0 0.4rem; }
+.vp-list { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.vp-list li { display: flex; justify-content: space-between; gap: 0.75rem; align-items: flex-start; border: 1px solid var(--border, #e5e7eb); border-radius: 10px; padding: 0.55rem 0.75rem; }
+.vp-list li .tag { margin-left: 0.4rem; }
+.vp-list li.vp-late { border-color: #fca5a5; background: #fff7f7; }
+.vp-cancelled, .vp-rescheduled { opacity: 0.6; }
+.vp-form { border: 1px solid var(--border, #e5e7eb); border-radius: 12px; padding: 0.9rem; margin: 0.5rem 0; background: #fafbfc; }
+.vp-form h4 { margin: 0 0 0.5rem; }
+.vp-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
+.vp-del { color: #b91c1c !important; margin-left: auto; }
+.vp-types { border: 0; padding: 0; margin: 0.4rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.2rem 0.8rem; }
+.vp-types legend { font-weight: 600; margin-bottom: 0.3rem; }
+.vp-types input { width: auto; }
+.vp-hint { font-size: 0.85rem; }
+.vp-funds { border: 1px solid #bfdbfe; background: #f8fbff; border-radius: 10px; padding: 0.7rem 0.9rem; margin: 0.5rem 0; }
+.vp-funds small { font-weight: 400; color: var(--muted, #6b7280); margin-left: 0.4rem; }
+.vp-funds ul { margin: 0.3rem 0; padding-left: 1.1rem; }
+.vp-funds p { margin: 0.3rem 0; }
+.vp-decision { border-radius: 10px; padding: 0.6rem 0.8rem; margin-bottom: 0.5rem; }
+.vp-decision p { margin: 0.3rem 0 0; }
+.vp-d-granted { background: #f0fdf4; border: 1px solid #a7f3d0; }
+.vp-d-refused { background: #fff7f7; border: 1px solid #fca5a5; }
+.vp-d-withdrawn { background: #f8fafc; border: 1px solid #e2e8f0; }
+.vp-chip { background: #e0f2fe; color: #075985; margin-left: 0.3rem; }
+.vp-chip-late { background: #fee2e2; color: #991b1b; margin-left: 0.3rem; }
+.vp-filters { display: flex; gap: 0.5rem; align-items: center; }
+.vp-day h3 { font-size: 0.9rem; margin: 1rem 0 0.3rem; color: #0b3a6e; }
+.vp-day table { width: 100%; }
+.vp-time { font-weight: 700; width: 4.5rem; }
+.vp-alert { border-color: #fca5a5; }
+.vp-wait { display: flex; gap: 0.5rem; align-items: center; margin: 0.35rem 0; }
+.vp-wait input { max-width: 220px; }
+.vp-wait input[type="number"] { max-width: 90px; }
+@media print { .vp-wait, .no-print { display: none !important; } }
+.vp-list.vp-plain li { display: block; }
+.vp-panel .check-row, .vp-form .check-row { display: flex; align-items: center; gap: 0.45rem; margin: 0.35rem 0; font-weight: 500; }
+.vp-panel .check-row input { width: auto; margin: 0; }

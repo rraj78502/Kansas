@@ -26,6 +26,8 @@ var Permissions = []Permission{
 	{"documents.view", "Student documents: open", "Open and download students' documents (passports, statements). Every opening is logged.", "Enquiries"},
 	{"documents.manage", "Student documents: review", "Upload for students, approve documents or ask for a new copy.", "Enquiries"},
 	{"documents.override", "Student documents: override", "Move an application on even though required documents aren't approved, with a reason.", "Enquiries"},
+	{"visas.view", "Visa appointments: today", "See today's visa appointments (times and names only), for the front desk.", "Enquiries"},
+	{"visas.manage", "Visa stage", "Record visa appointments, visa office requests, decisions and the funds check.", "Enquiries"},
 	{"departures.manage", "Pre-departure", "Departures board, travel details, briefings and ticking tasks for students.", "Enquiries"},
 	{"quotations.manage", "Quotations", "Build cost estimates for leads and share them by link.", "Enquiries"},
 	{"subscribers.manage", "Subscribers", "Newsletter subscribers: list, export and delete.", "Enquiries"},
