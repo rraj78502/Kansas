@@ -13,6 +13,7 @@ export type AdminUser = {
   role: string;
   permissions: string[];
   mustChangePassword: boolean;
+  weeklySummary: boolean;
 };
 
 export type Permission = { key: string; label: string; description: string; group: string };
@@ -1326,3 +1327,75 @@ export type Campaign = {
 export type CampaignRecipient = { id: number; enquiryId: number | null; name: string; address: string; status: string; error: string; sentAt: string | null; unsubscribedAt: string | null };
 export type OptOut = { id: number; address: string; channel: Channel; via: "link" | "staff"; note: string; byName: string; createdAt: string };
 export const campaignStatusLabels: Record<CampaignStatus, string> = { draft: "Draft", sending: "Sending", paused: "Paused", done: "Sent", cancelled: "Cancelled" };
+
+// ---------- Business reports ----------
+
+export type ReportRange = { from: string; to: string };
+export type ReportHeadline = {
+  leads: number;
+  enquiries: number;
+  applications: number;
+  visasGranted: number;
+  visasRefused: number;
+  departed: number;
+  received?: CurrencyAmount[];
+};
+export type ReportSourceRow = { source: string; leads: number; applied: number; granted: number };
+export type ReportFunnel = { leads: number; interest: number; applied: number; offer: number; lodged: number; granted: number; departed: number };
+export type VisaDecisionRow = { country: string; granted: number; refused: number };
+export type TeamRow = {
+  userId: number;
+  name: string;
+  interests: number;
+  applications: number;
+  stageMoves: number;
+  visasGranted: number;
+  tasksDone: number;
+  tasksOverdue: number;
+  visitorsSeen: number;
+  messagesSent: number;
+};
+export type ReportMoney = { invoiced: CurrencyAmount[]; received: CurrencyAmount[]; outstanding: CurrencyAmount[]; overdue: CurrencyAmount[]; overdueCount: number };
+export type BusinessReport = {
+  headline: ReportHeadline;
+  series: { day: string; count: number }[];
+  bySource: LabelCount[];
+  byCountry: LabelCount[];
+  sources: ReportSourceRow[];
+  funnel: ReportFunnel;
+  stagesReached: LabelCount[];
+  pipeline: LabelCount[];
+  visaDecisions: VisaDecisionRow[];
+  team: TeamRow[];
+  money?: ReportMoney;
+};
+export type ReportResponse = {
+  range: ReportRange;
+  previous: ReportRange;
+  report: BusinessReport;
+  previousHeadline: ReportHeadline;
+  weekly: boolean;
+  money: boolean;
+};
+export type WeeklyPreview = { subject: string; body: string; range: ReportRange; emailReady: boolean; on: boolean };
+
+/** A CSV file from rows of cells; quotes every cell so commas and quotes are safe. */
+export function downloadCSV(filename: string, rows: (string | number)[][]) {
+  const text = rows
+    .map((r) =>
+      r
+        .map((c) => {
+          let v = String(c);
+          if (typeof c === "string" && /^[=+\-@\t\r]/.test(v)) v = "'" + v; // never let a spreadsheet run it as a formula
+          return `"${v.replace(/"/g, '""')}"`;
+        })
+        .join(","),
+    )
+    .join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

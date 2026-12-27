@@ -187,6 +187,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/admin/auth/logout", s.sameOrigin(s.logout))
 	mux.HandleFunc("GET /api/admin/auth/me", s.need("", s.me))
 	mux.HandleFunc("POST /api/admin/auth/password", s.need("", s.changePassword))
+	mux.HandleFunc("PUT /api/admin/auth/weekly-summary", s.need("reports.view", s.setWeeklySummary))
+	mux.HandleFunc("GET /api/admin/reports", s.need("reports.view", s.report))
+	mux.HandleFunc("GET /api/admin/reports/weekly", s.need("reports.view", s.previewWeekly))
+	mux.HandleFunc("POST /api/admin/reports/weekly/send", s.need("reports.view", s.sendWeeklyToMe))
 
 	// Admin: data
 	mux.HandleFunc("GET /api/admin/stats", s.need("", s.stats))

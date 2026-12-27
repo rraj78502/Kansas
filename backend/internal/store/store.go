@@ -99,6 +99,7 @@ type User struct {
 	RoleName           string     `json:"role"`
 	Permissions        []string   `json:"permissions"`
 	MustChangePassword bool       `json:"mustChangePassword"`
+	WeeklySummary      bool       `json:"weeklySummary"`
 }
 
 // Can reports whether the user's role grants perm ("*" grants everything).
@@ -417,6 +418,7 @@ type Store interface {
 	PushStore
 	PortalStore
 	AnalyticsStore
+	ReportStore
 	CourseStore
 	UniversityStore
 	AcademicStore

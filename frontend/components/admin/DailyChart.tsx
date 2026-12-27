@@ -21,8 +21,18 @@ const dayFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short"
 const fullFmt = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 const parse = (d: string) => new Date(`${d}T00:00:00Z`);
 
-/** Enquiries per day: single-series column chart with per-bar hover and a table view. */
-export default function DailyChart({ data }: { data: Day[] }) {
+/** Enquiries per day (or per week): single-series column chart with per-bar hover and a table view. */
+export default function DailyChart({
+  data,
+  title = "Enquiries per day",
+  note = "Last 30 days",
+  weekly = false,
+}: {
+  data: Day[];
+  title?: string;
+  note?: string;
+  weekly?: boolean;
+}) {
   const [hover, setHover] = useState<number | null>(null);
   const [asTable, setAsTable] = useState(false);
 
@@ -34,13 +44,16 @@ export default function DailyChart({ data }: { data: Day[] }) {
   const barW = Math.min(MAX_BAR, slot - 2); // at least a 2px gap between bars
   const y = (v: number) => PAD.top + plotH - (v / max) * plotH;
   const total = data.reduce((s, d) => s + d.count, 0);
+  const when = (d: string) => (weekly ? `Week from ${dayFmt.format(parse(d))}` : fullFmt.format(parse(d)));
 
   return (
     <div>
       <div className="panel-head">
         <div>
-          <h2>Enquiries per day</h2>
-          <span className="muted">Last 30 days · {formatNumber(total)} total · Nepal time</span>
+          <h2>{title}</h2>
+          <span className="muted">
+            {note} · {formatNumber(total)} total · Nepal time
+          </span>
         </div>
         <button className="link-btn" onClick={() => setAsTable((t) => !t)}>
           {asTable ? "View as chart" : "View as table"}
@@ -52,14 +65,14 @@ export default function DailyChart({ data }: { data: Day[] }) {
           <table>
             <thead>
               <tr>
-                <th>Date</th>
+                <th>{weekly ? "Week from" : "Date"}</th>
                 <th className="num">Enquiries</th>
               </tr>
             </thead>
             <tbody>
               {[...data].reverse().map((d) => (
                 <tr key={d.day}>
-                  <td>{fullFmt.format(parse(d.day))}</td>
+                  <td>{weekly ? dayFmt.format(parse(d.day)) : fullFmt.format(parse(d.day))}</td>
                   <td className="num">{d.count}</td>
                 </tr>
               ))}
@@ -68,7 +81,7 @@ export default function DailyChart({ data }: { data: Day[] }) {
         </div>
       ) : (
         <div className="chart-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Column chart of enquiries per day over the last 30 days, ${total} in total`}>
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Column chart: ${title}, ${note}, ${total} in total`}>
             {ticks.map((t) => (
               <g key={t}>
                 <line className="grid-line" x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} />
@@ -95,7 +108,7 @@ export default function DailyChart({ data }: { data: Day[] }) {
                   key={d.day}
                   className="col"
                   tabIndex={0}
-                  aria-label={`${fullFmt.format(parse(d.day))}: ${d.count} enquiries`}
+                  aria-label={`${when(d.day)}: ${d.count} enquiries`}
                   onMouseEnter={() => setHover(i)}
                   onMouseLeave={() => setHover(null)}
                   onFocus={() => setHover(i)}
@@ -120,7 +133,7 @@ export default function DailyChart({ data }: { data: Day[] }) {
                 top: `${(y(data[hover].count) / H) * 100}%`,
               }}
             >
-              {fullFmt.format(parse(data[hover].day))}: <strong>{data[hover].count}</strong>{" "}
+              {when(data[hover].day)}: <strong>{data[hover].count}</strong>{" "}
               {data[hover].count === 1 ? "enquiry" : "enquiries"}
             </div>
           )}

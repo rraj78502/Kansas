@@ -21,6 +21,7 @@ type Permission struct {
 
 var Permissions = []Permission{
 	{"dashboard.view", "Analytics", "Visitor analytics and charts.", "Overview"},
+	{"reports.view", "Business reports", "Lead, application, visa and team reports, and the weekly summary email. Money figures also need Invoices.", "Overview"},
 	{"enquiries.manage", "Enquiries", "Read, update, export and delete enquiries.", "Enquiries"},
 	{"applications.manage", "Applications", "Turn interests into applications and move them through their stages.", "Enquiries"},
 	{"documents.view", "Student documents: open", "Open and download students' documents (passports, statements). Every opening is logged.", "Enquiries"},
