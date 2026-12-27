@@ -1071,3 +1071,33 @@ td .ad-chip { margin-left: 0.4rem; }
   .mg-compose { grid-template-columns: 1fr; }
   .mg-row { flex-wrap: wrap; }
 }
+
+/* ---------- Campaigns ---------- */
+.seg button[aria-checked="true"] { background: #0e7490; color: #fff; }
+.seg button:disabled { opacity: 0.45; cursor: not-allowed; }
+.field-label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.35rem; }
+.cp-filters { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 1.25rem; margin-top: 1rem; }
+.cp-filters fieldset { border: 0; padding: 0; margin: 0; }
+.cp-filters legend { font-weight: 600; font-size: 0.85rem; margin-bottom: 0.35rem; }
+.cp-filters .check-row { display: flex; align-items: center; gap: 0.45rem; margin: 0.3rem 0; font-weight: 500; }
+.cp-filters .check-row input { width: auto; margin: 0; }
+.cp-count { margin-top: 1rem; padding: 0.8rem 1rem; background: #ecfeff; border: 1px solid #a5f3fc; border-radius: 10px; }
+.cp-count strong { font-size: 1.3rem; }
+.cp-sample { font-size: 0.85rem; color: #475569; margin-top: 0.3rem; }
+.cp-status { font-weight: 700; font-size: 0.8rem; padding: 0.15rem 0.5rem; border-radius: 6px; background: #f1f5f9; color: #334155; white-space: nowrap; }
+.cp-status-sending { background: #fef3c7; color: #92400e; }
+.cp-status-paused { background: #e0e7ff; color: #3730a3; }
+.cp-status-done { background: #dcfce7; color: #166534; }
+.cp-status-cancelled { background: #fee2e2; color: #991b1b; }
+.cp-progress-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+.cp-bar { height: 10px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+.cp-bar span { display: block; height: 100%; background: #0e7490; transition: width 0.4s; }
+.cp-tiles { margin-top: 1rem; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.cp-tile { text-align: left; font: inherit; cursor: pointer; }
+.cp-tile.on { outline: 2px solid #0e7490; }
+@media (max-width: 900px) {
+  .cp-filters { grid-template-columns: 1fr; }
+  .cp-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.cp-add { align-items: end; }
+.cp-add > .btn { margin-bottom: 1rem; }

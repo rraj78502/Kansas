@@ -25,6 +25,8 @@ type Message struct {
 	ReplyTo string
 	Subject string
 	Body    string
+	// ListUnsubscribe is an https link for mail apps' Unsubscribe button (bulk mail only).
+	ListUnsubscribe string
 }
 
 // SMTP sends through a server such as smtp.gmail.com:587 (STARTTLS) or :465 (TLS).
@@ -111,6 +113,9 @@ func (s *SMTP) Send(ctx context.Context, msg Message) error {
 	fmt.Fprintf(&b, "To: %s\r\n", clean(strings.Join(msg.To, ", ")))
 	if msg.ReplyTo != "" {
 		fmt.Fprintf(&b, "Reply-To: %s\r\n", clean(msg.ReplyTo))
+	}
+	if msg.ListUnsubscribe != "" {
+		fmt.Fprintf(&b, "List-Unsubscribe: <%s>\r\n", clean(msg.ListUnsubscribe))
 	}
 	fmt.Fprintf(&b, "Subject: %s\r\n", mime.QEncoding.Encode("utf-8", clean(msg.Subject)))
 	fmt.Fprintf(&b, "Date: %s\r\n", time.Now().Format(time.RFC1123Z))
