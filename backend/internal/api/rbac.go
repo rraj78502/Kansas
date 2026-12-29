@@ -39,6 +39,7 @@ var Permissions = []Permission{
 	{"messages.send", "Email and SMS", "Email or text a student from their record, using templates.", "Enquiries"},
 	{"messages.templates", "Message templates", "Write and change the shared email and SMS templates.", "Enquiries"},
 	{"campaigns.manage", "Campaigns", "Send an email or SMS to many students at once, and keep the do-not-contact list.", "Enquiries"},
+	{"automations.manage", "Automations", "Set up rules that give new enquiries to staff, add tasks and send templates on their own.", "Enquiries"},
 	{"departures.manage", "Pre-departure", "Departures board, travel details, briefings and ticking tasks for students.", "Enquiries"},
 	{"quotations.manage", "Quotations", "Build cost estimates for leads and share them by link.", "Enquiries"},
 	{"subscribers.manage", "Subscribers", "Newsletter subscribers: list, export and delete.", "Enquiries"},

@@ -25,6 +25,7 @@ export const groups: { title?: string; links: NavLink[] }[] = [
       { href: "/admin/enquiries", label: "Enquiries", icon: "inbox", badge: true, perm: "enquiries.manage" },
       { href: "/admin/campaigns", label: "Campaigns", icon: "send", perm: "campaigns.manage" },
       { href: "/admin/messages", label: "Messages", icon: "mail", perm: "messages.send|messages.templates" },
+      { href: "/admin/automations", label: "Automations", icon: "zap", perm: "automations.manage" },
       { href: "/admin/check-ins", label: "Reception", icon: "users", perm: "checkins.manage|checkins.setup" },
       { href: "/admin/tasks", label: "Tasks", icon: "check", taskBadge: true, perm: "tasks.use|tasks.all" },
       { href: "/admin/interests", label: "Interests", icon: "star", perm: "enquiries.manage" },

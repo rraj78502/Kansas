@@ -419,6 +419,7 @@ type Store interface {
 	PortalStore
 	AnalyticsStore
 	ReportStore
+	AutomationStore
 	CourseStore
 	UniversityStore
 	AcademicStore
