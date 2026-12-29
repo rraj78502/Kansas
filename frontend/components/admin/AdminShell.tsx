@@ -38,6 +38,7 @@ export const groups: { title?: string; links: NavLink[] }[] = [
       { href: "/admin/lead-forms", label: "Lead forms", icon: "link", perm: "enquiries.manage" },
       { href: "/admin/courses", label: "Course finder", icon: "globe", perm: "courses.manage" },
       { href: "/admin/universities", label: "Universities", icon: "building", perm: "courses.manage" },
+      { href: "/admin/reports", label: "Reports", icon: "columns", perm: "reports.view" },
       { href: "/admin/analytics", label: "Analytics", icon: "trend", perm: "dashboard.view" },
       { href: "/admin/subscribers", label: "Subscribers", icon: "mail", perm: "subscribers.manage" },
     ],

@@ -11,13 +11,13 @@ import (
 
 // userSelect reads users with their role; follow it with WHERE/ORDER clauses on u.
 const userSelect = `SELECT u.id, u.email, u.name, u.password_hash, u.created_at, u.last_login_at,
-	u.role_id, r.name, r.permissions, u.must_change_password
+	u.role_id, r.name, r.permissions, u.must_change_password, u.weekly_summary
 	FROM admin_users u JOIN admin_roles r ON r.id = u.role_id `
 
 func scanUser(row pgx.Row) (User, error) {
 	var u User
 	err := row.Scan(&u.ID, &u.Email, &u.Name, &u.PasswordHash, &u.CreatedAt, &u.LastLoginAt,
-		&u.RoleID, &u.RoleName, &u.Permissions, &u.MustChangePassword)
+		&u.RoleID, &u.RoleName, &u.Permissions, &u.MustChangePassword, &u.WeeklySummary)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return u, ErrNotFound
 	}
@@ -121,5 +121,14 @@ func (p *Postgres) DeleteSession(ctx context.Context, tokenHash []byte) error {
 
 func (p *Postgres) DeleteOtherSessions(ctx context.Context, userID int64, keep []byte) error {
 	_, err := p.pool.Exec(ctx, `DELETE FROM admin_sessions WHERE user_id = $1 AND token_hash <> $2`, userID, keep)
+	return err
+}
+
+// SetWeeklySummary turns the Sunday summary email on or off for one staff member.
+func (p *Postgres) SetWeeklySummary(ctx context.Context, id int64, on bool) error {
+	tag, err := p.pool.Exec(ctx, `UPDATE admin_users SET weekly_summary = $2 WHERE id = $1`, id, on)
+	if err == nil && tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
 	return err
 }
