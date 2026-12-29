@@ -132,6 +132,7 @@ func run(log *slog.Logger) error {
 	go srv.RunAnalyticsJobs(ctx)
 	go srv.RunFileJobs(ctx)
 	go srv.RunCampaignJobs(ctx)
+	go srv.RunAutomationJobs(ctx)
 
 	addr := envOr("LISTEN_ADDR", ":"+envOr("PORT", "8080"))
 	httpServer := &http.Server{

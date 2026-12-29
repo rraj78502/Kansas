@@ -37,6 +37,8 @@ type Message struct {
 	SentByName   string     `json:"sentByName"`
 	CreatedAt    time.Time  `json:"createdAt"`
 	SentAt       *time.Time `json:"sentAt"`
+	// AutomationID is set when a rule sent it; SentByName then names the rule.
+	AutomationID *int64 `json:"automationId"`
 	// ReplyTo is the sender's email, used when the message goes out. Not stored.
 	ReplyTo string `json:"-"`
 }
@@ -106,18 +108,19 @@ func (p *Postgres) SaveTemplate(ctx context.Context, t MessageTemplate, by int64
 }
 
 const messageCols = `m.id, m.enquiry_id, coalesce(e.name, ''), m.channel, m.to_addr, m.subject, m.body,
-	m.template_id, coalesce(t.name, ''), m.status, m.error, m.segments, m.sent_by, coalesce(u.name, ''),
-	m.created_at, m.sent_at`
+	m.template_id, coalesce(t.name, ''), m.status, m.error, m.segments, m.sent_by, coalesce(u.name, 'Automation: ' || au.name, ''),
+	m.created_at, m.sent_at, m.automation_id`
 const messageFrom = ` FROM messages m
 	LEFT JOIN enquiries e ON e.id = m.enquiry_id
 	LEFT JOIN message_templates t ON t.id = m.template_id
-	LEFT JOIN admin_users u ON u.id = m.sent_by`
+	LEFT JOIN admin_users u ON u.id = m.sent_by
+	LEFT JOIN automations au ON au.id = m.automation_id`
 
 func scanMessage(row pgx.Row) (Message, error) {
 	var m Message
 	err := row.Scan(&m.ID, &m.EnquiryID, &m.EnquiryName, &m.Channel, &m.To, &m.Subject, &m.Body,
 		&m.TemplateID, &m.TemplateName, &m.Status, &m.Error, &m.Segments, &m.SentBy, &m.SentByName,
-		&m.CreatedAt, &m.SentAt)
+		&m.CreatedAt, &m.SentAt, &m.AutomationID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return m, ErrNotFound
 	}
@@ -132,10 +135,10 @@ func (p *Postgres) GetMessage(ctx context.Context, id int64) (Message, error) {
 func (p *Postgres) CreateMessage(ctx context.Context, m Message) (Message, error) {
 	var id int64
 	err := p.pool.QueryRow(ctx, `
-		INSERT INTO messages (enquiry_id, person_key, channel, to_addr, subject, body, template_id, status, segments, sent_by)
-		VALUES ($1, coalesce((SELECT person_key FROM enquiries WHERE id = $1), ''), $2, $3, $4, $5, $6, $7, $8, $9)
+		INSERT INTO messages (enquiry_id, person_key, channel, to_addr, subject, body, template_id, status, segments, sent_by, automation_id)
+		VALUES ($1, coalesce((SELECT person_key FROM enquiries WHERE id = $1), ''), $2, $3, $4, $5, $6, $7, $8, $9, $10)
 		RETURNING id`,
-		m.EnquiryID, m.Channel, m.To, m.Subject, m.Body, m.TemplateID, m.Status, m.Segments, m.SentBy).Scan(&id)
+		m.EnquiryID, m.Channel, m.To, m.Subject, m.Body, m.TemplateID, m.Status, m.Segments, m.SentBy, m.AutomationID).Scan(&id)
 	if err != nil {
 		return m, err
 	}

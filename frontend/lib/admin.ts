@@ -1399,3 +1399,92 @@ export function downloadCSV(filename: string, rows: (string | number)[][]) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+// ---------- Automations ----------
+
+export type AutomationTrigger = "new_enquiry" | "stage";
+export type AutomationStepType = "assign" | "task" | "message";
+export type AutomationStep = {
+  type: AutomationStepType;
+  staffIds?: number[];
+  title?: string;
+  kind?: Task["kind"];
+  priority?: "low" | "normal" | "high";
+  dueDays?: number;
+  assigneeId?: number;
+  templateId?: number;
+};
+export type AutomationConditions = { sources: string[] | null; formId: number; countries: string[] | null; stages: string[] | null };
+export type Automation = {
+  id: number;
+  name: string;
+  trigger: AutomationTrigger;
+  conditions: AutomationConditions;
+  steps: AutomationStep[];
+  enabled: boolean;
+  activeSince: string | null;
+  updatedBy: string;
+  updatedAt: string;
+  runs30: number;
+  problems30: number;
+  lastRun: string | null;
+};
+export type AutomationRunStep = { type: string; outcome: "done" | "skipped" | "failed"; note: string };
+export type AutomationRun = {
+  id: number;
+  enquiryId: number | null;
+  applicationId: number | null;
+  personName: string;
+  status: "running" | "done" | "partly" | "failed";
+  steps: AutomationRunStep[];
+  createdAt: string;
+};
+export type AutomationOption = { id: number; name: string; note?: string };
+export type AutomationOptions = {
+  staff: AutomationOption[];
+  forms: AutomationOption[];
+  templates: AutomationOption[]; // note = "email" | "sms"
+  sources: string[];
+  stages: string[];
+  taskKinds: Task["kind"][];
+  email: boolean;
+  sms: boolean;
+};
+export const automationRunLabels: Record<AutomationRun["status"], string> = { running: "Running", done: "Done", partly: "Partly done", failed: "Failed" };
+
+const orList = (items: string[]) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} or ${items[items.length - 1]}`);
+
+/** automationWhen describes the trigger in plain words. */
+export function automationWhen(trigger: AutomationTrigger, c: AutomationConditions, o: AutomationOptions | null): string {
+  const countries = c.countries ?? [];
+  if (trigger === "stage") {
+    const stages = (c.stages ?? []).map((s) => stageLabel(s));
+    let s = `When an application reaches ${stages.length ? orList(stages.map((x) => `“${x}”`)) : "a stage (choose one)"}`;
+    if (countries.length) s += ` for ${orList(countries)}`;
+    return s;
+  }
+  let s = "When a new enquiry comes in";
+  const srcs = c.sources ?? [];
+  if (srcs.length) s += ` from the ${orList(srcs.map((x) => sourceLabel(x).replace(" (all)", "")))}`;
+  if (c.formId) s += ` through “${o?.forms.find((f) => f.id === c.formId)?.name ?? "a lead form"}”`;
+  if (countries.length) s += ` about ${orList(countries)}`;
+  return s;
+}
+
+/** automationStepText describes one step in plain words. */
+export function automationStepText(st: AutomationStep, o: AutomationOptions | null): string {
+  const staff = (id: number) => o?.staff.find((x) => x.id === id)?.name ?? "someone";
+  if (st.type === "assign") {
+    const ids = st.staffIds ?? [];
+    if (!ids.length) return "give it to staff (choose who)";
+    return `give it to ${orList(ids.map(staff))}${ids.length > 1 ? " in turn" : ""}, if nobody looks after it yet`;
+  }
+  if (st.type === "task") {
+    const d = st.dueDays ?? 0;
+    const due = d === 0 ? "due the same day" : d === 1 ? "due the next day" : `due in ${d} days`;
+    const kind = taskKindLabels[st.kind ?? "todo"].toLowerCase();
+    return `add a ${kind} task “${st.title || "…"}” for ${st.assigneeId ? staff(st.assigneeId) : "whoever looks after it"}, ${due}`;
+  }
+  const t = o?.templates.find((x) => x.id === st.templateId);
+  return t ? `send the ${t.note === "sms" ? "SMS" : "email"} “${t.name}” to the student` : "send a template (choose one)";
+}
